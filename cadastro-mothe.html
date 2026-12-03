@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cadastro do evento — DJ Mothé</title>
+<meta property="og:title" content="Cadastro do evento — DJ Mothé">
+<meta property="og:description" content="Alpha Produções • preencha os dados do seu evento (leva apenas 1 minutinho)">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--ink:#111827;--mut:#6b7280;--line:#d9d9d4;--y:#F5B301;--err:#b91c1c;--ok:#166534}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.top{text-align:center;padding:8px 0 18px}
+.top{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.top img{width:auto;height:auto}.top .la{max-height:78px;max-width:44%}.top .lb{max-height:78px;max-width:44%}.top .sep{width:1px;align-self:stretch;background:var(--line)}
+.top .nm{font-size:22px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h1{font-size:18px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.ev{background:#fafaf7;border:1px solid var(--line);border-left:4px solid var(--y);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:16px}
+.ev b{display:block;font-size:15px}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 5px}
+label .r{color:var(--err)}
+input,select{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--y);border-color:var(--y)}
+select{appearance:auto}
+.known{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f3f7f3;border:1px solid #cfe3cf;border-radius:10px;padding:9px 12px;margin-top:8px;font-size:14px}
+.known small{display:block;color:var(--mut);font-size:12px}
+.known button{background:none;border:0;color:#1d4ed8;font-weight:700;font-size:13px;cursor:pointer;padding:4px}
+.sec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:20px 0 2px}
+button.go{width:100%;margin-top:20px;background:var(--y);color:#111;border:0;border-radius:12px;font-size:17px;font-weight:900;padding:15px;cursor:pointer}
+button.go[disabled]{opacity:.6}
+.msg{border-radius:10px;padding:12px;font-size:14px;margin-top:14px}
+.msg.err{background:#fef2f2;border:1px solid #fecaca;color:var(--err)}
+.big{text-align:center;padding:26px 10px}
+.big .i{font-size:46px}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
+.hide{display:none}
+.ok{background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;border-radius:8px;padding:10px 12px;font-size:14px;margin:-6px 0 16px}.ok ul{margin:6px 0 4px;padding-left:18px}.ok li{margin:2px 0}.ok .vl{margin-top:6px}.ok .sn{color:var(--mut);font-size:12px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="top"></div>
+  <div class="card" id="box"><p class="sub">Carregando…</p></div>
+  <p class="foot">Seus dados são usados somente para a organização deste evento.<br>Alpha Produções</p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { initializeFirestore, doc, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+const cfg = { apiKey: "AIzaSyBR6gD3Bjo57qNhQqKE1rWb2LgmhJoWY9E", authDomain: "gestao-alpha-producoes.firebaseapp.com", projectId: "gestao-alpha-producoes", appId: "1:150155238523:web:aaaee132aaac270d8f96de" };
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const token = new URLSearchParams(location.search).get('t') || '';
+const brDate = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (d || ''); };
+function box(html) { $('box').innerHTML = html; }
+let IS_NOVO = false;
+function done(kind) {
+  if (kind === 'ok' && IS_NOVO) box('<div class="big"><div class="i">✅</div><h1>Dados enviados!</h1><p class="sub">Recebemos tudo certinho. A Alpha Produções vai organizar tudo e entrar em contato.<br><br>Precisa corrigir algo? É só avisar a Alpha Produções.</p></div>');
+  else if (kind === 'ok') box('<div class="big"><div class="i">✅</div><h1>Dados enviados!</h1><p class="sub">Recebemos tudo certinho. A Alpha Produções vai organizar tudo e entrar em contato.<br><br>Precisa corrigir algo? É só abrir este mesmo link de novo e reenviar.</p></div>');
+  else if (kind === 'closed') box('<div class="big"><div class="i">🔒</div><h1>Este link foi encerrado</h1><p class="sub">Fale com a Alpha Produções para receber um link novo.</p></div>');
+  else if (kind === 'bad') box('<div class="big"><div class="i">⚠️</div><h1>Link não encontrado</h1><p class="sub">Confira se o endereço foi copiado inteiro ou peça um novo link à Alpha Produções.</p></div>');
+  else box('<div class="big"><div class="i">📡</div><h1>Não consegui abrir agora</h1><p class="sub">Verifique sua internet e tente de novo em alguns instantes.</p></div>');
+}
+const digits = (v) => String(v || '').replace(/\D/g, '');
+function validate(key, v) {
+  if (!v) return '';
+  if (key === 'doc') { const n = digits(v).length; if (n !== 11 && n !== 14) return 'Informe um CPF (11 números) ou CNPJ (14 números).'; }
+  if (key === 'repCpf') { if (digits(v).length !== 11) return 'O CPF tem 11 números.'; }
+  if (key === 'telefone' || key === 'cerimTel') { if (digits(v).length < 10) return 'Informe o telefone com DDD.'; }
+  if (key === 'email') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'E-mail inválido.'; }
+  return '';
+}
+(async function main() {
+  if (!token || token.length < 16) return done('bad');
+  let ref, snap, db;
+  try {
+    const app = initializeApp(cfg);
+    db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    ref = doc(db, 'alpha_intake_v1', token);
+    snap = await getDoc(ref);
+  } catch (e) { return done(e && e.code === 'permission-denied' ? 'bad' : 'net'); }
+  if (!snap.exists()) return done('bad');
+  const d = snap.data();
+  if (d.status === 'closed') return done('closed');
+  const pf = d.prefill || {};
+  IS_NOVO = d.kind === 'novo_evento_padrao';
+  if (pf.artistName) { try { document.title = 'Cadastro do evento — ' + pf.artistName; } catch (e) {} }
+  $('top').innerHTML = '<img class="la" src="logo-alpha.png" alt="Alpha Produções" onerror="this.style.display=\'none\'">' + '<span class="sep"></span>' + (pf.logo ? '<img class="lb" src="' + esc(pf.logo) + '" alt="' + esc(pf.artistName || '') + '">' : '<div class="nm">' + esc(pf.artistName || '') + '</div>');
+  const fields = Array.isArray(d.fields) ? d.fields : [];
+  const missing = new Set(Array.isArray(d.missing) ? d.missing : []);
+  const known = d.known || {};
+  const prev = d.data || {};
+  const evLine = [brDate(pf.date), pf.city, pf.venue].filter(Boolean).join(' • ');
+  let h = pf.novo
+        ? '<h1>Cadastro do seu evento</h1><p class="sub">Preencha os dados abaixo para reservarmos a sua data e organizarmos tudo. Leva apenas 1 minutinho.</p><form id="f" novalidate>'
+        : '<h1>Dados do seu evento</h1><p class="sub">Preencha só o que falta. Leva apenas 1 minutinho.</p>'
+        + '<div class="ev"><b>' + esc(pf.title || 'Evento') + '</b>' + esc(evLine) + '</div>'
+        + (Array.isArray(pf.resumo) && pf.resumo.length ? '<div class="ok"><b>✅ O que você aprovou</b><ul>' + pf.resumo.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + (pf.valor ? '<div class="vl">Valor: <b>' + esc(pf.valor) + '</b></div>' : '') + (pf.sinal ? '<div class="sn">' + esc(pf.sinal) + '</div>' : '') + '</div>' : '')
+        + '<form id="f" novalidate>';
+  const miss = fields.filter(f => missing.has(f.key));
+  const have = fields.filter(f => !missing.has(f.key) && known[f.key]);
+  if (miss.length) { if (!pf.novo) h += '<div class="sec">Falta preencher</div>'; miss.forEach(f => { if (f.sec) h += '<div class="sec">' + esc(f.sec) + '</div>'; h += input(f, prev[f.key]); }); }
+  if (have.length) {
+    h += '<div class="sec">Já temos estes dados</div>';
+    have.forEach(f => { h += '<div class="known" id="k_' + f.key + '"><div><b>' + esc(f.label) + '</b><small>' + esc(known[f.key]) + '</small></div><button type="button" data-fix="' + f.key + '">Corrigir</button></div><div id="w_' + f.key + '" class="hide">' + input(f, prev[f.key], true) + '</div>'; });
+  }
+  if (!miss.length && !have.length) h += '<p class="sub">Não há nada a preencher no momento.</p>';
+  h += '<div id="err" class="msg err hide"></div><button class="go" id="go" type="submit">Enviar dados</button></form>';
+  box(h);
+  function input(f, val, opt) {
+    const t = f.type || ((f.key === 'telefone' || f.key === 'cerimTel') ? 'tel' : (f.key === 'email' ? 'email' : (f.key === 'hora' ? 'time' : 'text')));
+    const lab = '<label for="i_' + f.key + '">' + esc(f.label) + (f.req && !opt ? ' <span class="r">*</span>' : '') + '</label>';
+    if (f.type === 'select') return lab + '<select id="i_' + f.key + '" name="' + f.key + '"><option value="">Selecione…</option>' + (f.opts || []).map(o => '<option value="' + esc(o) + '"' + (String(val || '') === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+    return lab + '<input id="i_' + f.key + '" name="' + f.key + '" type="' + t + '" value="' + esc(val || '') + '" placeholder="' + esc(f.ph || '') + '" autocomplete="off">';
+  }
+  document.querySelectorAll('[data-fix]').forEach(b => b.addEventListener('click', () => {
+    const k = b.getAttribute('data-fix'); $('k_' + k).classList.add('hide'); $('w_' + k).classList.remove('hide'); $('i_' + k).focus();
+  }));
+  $('f').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const out = {}; const errs = [];
+    fields.forEach(f => {
+      const el = $('i_' + f.key); if (!el) return;
+      const v = String(el.value || '').trim();
+      const isMissing = missing.has(f.key);
+      if (isMissing && f.req && !v) errs.push('Preencha: ' + f.label);
+      if (v) { const m = validate(f.key, v); if (m) errs.push(f.label + ': ' + m); out[f.key] = v.slice(0, 300); }
+    });
+    const e = $('err');
+    if (errs.length) { e.innerHTML = errs.map(esc).join('<br>'); e.classList.remove('hide'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    e.classList.add('hide');
+    const go = $('go'); go.disabled = true; go.textContent = 'Enviando…';
+    try {
+      const merged = Object.assign({}, prev, out);
+      if (IS_NOVO) {
+        const a = new Uint8Array(20); crypto.getRandomValues(a); const nid = Array.from(a).map(x => (x % 36).toString(36)).join('');
+        const sent = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+        const now = Date.now();
+        const rec = { id: nid, kind: 'novo_evento', status: 'filled', artistId: d.artistId, mode: d.mode || 'social', createdAt: now, filledAt: now, fromLink: token, data: merged };
+        if (sent) rec.sentId = sent;
+        await setDoc(doc(db, 'alpha_intake_v1', nid), rec);
+        try { if (window.__igSend) await window.__igSend(nid); } catch (e) {}
+      } else await updateDoc(ref, { status: 'filled', filledAt: Date.now(), data: merged });
+      done('ok');
+    } catch (x) {
+      go.disabled = false; go.textContent = 'Enviar dados';
+      e.textContent = (x && x.code === 'permission-denied') ? 'Este link não aceita mais envios. Fale com a Alpha Produções.' : 'Não foi possível enviar agora. Verifique a internet e tente de novo.';
+      e.classList.remove('hide');
+    }
+  });
+})();
+</script>
+<script id="alpha-v6800">
+/* ===== alpha-v6800: MÁSCARAS AUTOMÁTICAS — CPF, CNPJ, CPF/CNPJ e telefone. Digita só os números; pontos, barra, traço e parênteses entram sozinhos. Vale para todos os campos do sistema. ===== */
+(function () {
+    'use strict';
+    const SKIP_TYPES = /^(email|date|datetime-local|time|month|week|number|password|file|hidden|checkbox|radio|range|color|url|submit|button)$/i;
+    function labelOf(el) {
+        try { if (el.labels && el.labels[0]) return el.labels[0].textContent || ''; } catch (e) {}
+        const box = el.parentElement; if (!box) return '';
+        const lb = box.querySelector('label'); if (lb && box.querySelectorAll('input,select,textarea').length <= 2) return lb.textContent || '';
+        const prev = el.previousElementSibling; return prev && /^(LABEL|SPAN|DIV)$/.test(prev.tagName) ? (prev.textContent || '').slice(0, 60) : '';
+    }
+    function kindOf(el) {
+        if (!el || el.tagName !== 'INPUT' || SKIP_TYPES.test(el.type || 'text') || el.readOnly || el.disabled) return '';
+        if (el.dataset && el.dataset.mask) return el.dataset.mask === 'none' ? '' : el.dataset.mask;
+        if (el.__amk !== undefined) return el.__amk;
+        const h = [el.id, el.name, el.placeholder, el.getAttribute('aria-label'), el.getAttribute('onchange'), el.getAttribute('oninput'), labelOf(el)].join(' ').toLowerCase();
+        let k = '';
+        if (/pix|e-?mail|@|\bcep\b|ag[eê]ncia|\bconta\b|senha|link|url|instagram|observa/.test(h)) k = '';
+        else if (/cpf\s*\/\s*cnpj|cnpj\s*\/\s*cpf|cpf ou cnpj|cnpj ou cpf|cpf\/cnpj|'doc'|-doc\b|\bdoc\b|documento|holderdoc/.test(h)) k = 'doc';
+        else if (/cnpj/.test(h)) k = 'cnpj';
+        else if (/\bcpf\b|cpf/.test(h)) k = 'cpf';
+        else if (/whats|telefone|celular|phone|\bfone\b|\btel\b|(\(00\)|\(21\))\s?9?0{4}/.test(h) || (el.type || '').toLowerCase() === 'tel') k = 'phone';
+        el.__amk = k; return k;
+    }
+    const D = (v) => String(v || '').replace(/\D/g, '');
+    function fCPF(d) { d = d.slice(0, 11); let o = d.slice(0, 3); if (d.length > 3) o += '.' + d.slice(3, 6); if (d.length > 6) o += '.' + d.slice(6, 9); if (d.length > 9) o += '-' + d.slice(9, 11); return o; }
+    function fCNPJ(d) { d = d.slice(0, 14); let o = d.slice(0, 2); if (d.length > 2) o += '.' + d.slice(2, 5); if (d.length > 5) o += '.' + d.slice(5, 8); if (d.length > 8) o += '/' + d.slice(8, 12); if (d.length > 12) o += '-' + d.slice(12, 14); return o; }
+    function fPhone(d, raw) {
+        let pre = ''; if (/^\s*\+/.test(raw) && !/^\s*\+\s*55/.test(raw)) return null; /* número de outro país: não mexe */
+        if (d.length > 11 && d.startsWith('55')) { pre = '+55 '; d = d.slice(2); }
+        d = d.slice(0, 11); if (!d) return pre.trim();
+        let o = '(' + d.slice(0, 2); if (d.length >= 2) o += ') ';
+        const r = d.slice(2); if (!r) return pre + o.trim();
+        if (d.length <= 10) o += r.slice(0, 4) + (r.length > 4 ? '-' + r.slice(4, 8) : '');
+        else o += r.slice(0, 5) + '-' + r.slice(5, 9);
+        return pre + o;
+    }
+    function fmt(k, raw) { const d = D(raw); if (k === 'cpf') return fCPF(d); if (k === 'cnpj') return fCNPJ(d); if (k === 'doc') return d.length <= 11 ? fCPF(d) : fCNPJ(d); if (k === 'phone') return fPhone(d, raw); return null; }
+    function caretAfterDigits(str, n) { if (n <= 0) { const m = /\d/.exec(str); return m ? m.index : str.length; } let c = 0; for (let i = 0; i < str.length; i++) { if (/\d/.test(str[i])) { c++; if (c === n) return i + 1; } } return str.length; }
+    document.addEventListener('focusin', (e) => { const el = e.target; const k = kindOf(el); if (!k) return; el.__amPrev = el.value; if (!el.getAttribute('inputmode')) el.setAttribute('inputmode', k === 'phone' ? 'tel' : 'numeric'); }, true);
+    document.addEventListener('input', (e) => {
+        const el = e.target; const k = kindOf(el); if (!k) return;
+        let v = el.value; let pos = el.selectionStart == null ? v.length : el.selectionStart;
+        let before = D(v.slice(0, pos)).length;
+        /* apagou só um ponto/traço/parêntese: apaga também o número antes dele */
+        if (e.inputType && /^delete/.test(e.inputType) && el.__amPrev != null && D(el.__amPrev) === D(v) && D(v).length) {
+            const all = D(v); const idx = e.inputType === 'deleteContentBackward' ? before - 1 : before;
+            if (idx >= 0 && idx < all.length) { const nd = all.slice(0, idx) + all.slice(idx + 1); v = nd; before = e.inputType === 'deleteContentBackward' ? idx : idx; }
+        }
+        const out = fmt(k, v); if (out == null) { el.__amPrev = el.value; return; }
+        if (out !== el.value) { el.value = out; try { const p = caretAfterDigits(out, before); el.setSelectionRange(p, p); } catch (x) {} }
+        el.__amPrev = el.value;
+    }, true);
+    /* colar um número já com ou sem pontuação: formata também ao sair do campo */
+    document.addEventListener('focusout', (e) => { const el = e.target; const k = kindOf(el); if (!k || !el.value) return; const out = fmt(k, el.value); if (out != null && out !== el.value && D(out) === D(el.value)) { el.value = out; } }, true);
+    window.__alphaMask = { kindOf: kindOf, fmt: fmt };
+})();
+</script>
+<script id="alpha-ig-form">
+/* Instagram no cadastro do evento: casamento pede dos 2 (noiva e noivo); XV anos pede da debutante;
+   aniversário, do aniversariante; igreja/evento religioso, da igreja. Vai para o servidor da Alpha junto com o cadastro. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEEP = {};
+  function labels(tipo) {
+    if (/casamento/i.test(tipo)) return [['Noiva', 'Instagram da noiva'], ['Noivo', 'Instagram do noivo']];
+    if (/xv|15|debut/i.test(tipo)) return [['Debutante', 'Instagram da debutante']];
+    if (/anivers/i.test(tipo)) return [['Aniversariante', 'Instagram do(a) aniversariante']];
+    if (/igreja|acampamento/i.test(tipo)) return [['Igreja', 'Instagram da igreja']];
+    if (/prefeitura/i.test(tipo)) return [['Organização', 'Instagram da prefeitura / organização']];
+    if (!tipo) return [];
+    return [['Homenageado', 'Instagram do(a) homenageado(a)']];
+  }
+  function draw() {
+    var box = $('ig-box'); if (!box) return; var t = $('i_tipo'); var tipo = t ? t.value : 'Igreja';
+    box.querySelectorAll('input[data-ig]').forEach(function (i) { KEEP[i.getAttribute('data-ig')] = i.value; }); var keep = KEEP;
+    var L = labels(tipo);
+    box.innerHTML = L.map(function (x) {
+      return '<label for="ig_' + x[0] + '">' + x[1] + ' <small style="font-weight:400;color:#888">(opcional)</small></label>' +
+        '<input id="ig_' + x[0] + '" data-ig="' + x[0] + '" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@usuario" value="' + String(keep[x[0]] || '').replace(/"/g, '&quot;') + '" autocomplete="off">';
+    }).join('');
+  }
+  function mount() {
+    var f = $('f'); if (!f || $('ig-box')) return;
+    if (!$('i_titulo') || !$('i_data')) return;   /* só no cadastro de evento novo */
+    var after = $('i_homenageados') || $('i_titulo');
+    var box = document.createElement('div'); box.id = 'ig-box';
+    after.parentNode.insertBefore(box, after.nextSibling);
+    var t = $('i_tipo'); if (t) t.addEventListener('change', draw);
+    draw();
+  }
+  new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('focusout', function (e) { var el = e.target; if (el && el.getAttribute && el.getAttribute('data-ig') && el.value) { var v = el.value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, ''); el.value = v ? '@' + v : ''; } });
+  window.__igSend = function (id) {
+    try {
+      var ig = []; document.querySelectorAll('#ig-box input[data-ig]').forEach(function (i) { var v = String(i.value || '').trim(); if (v) ig.push({ l: i.getAttribute('data-ig'), u: v }); });
+      if (!ig.length) return Promise.resolve();
+      return fetch('/api/instagram', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, ig: ig }), keepalive: true }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  };
+})();
+</script>
+</body>
+</html>
