@@ -142,6 +142,7 @@ function validate(key, v) {
         const rec = { id: nid, kind: 'novo_evento', status: 'filled', artistId: d.artistId, mode: d.mode || 'social', createdAt: now, filledAt: now, fromLink: token, data: merged };
         if (sent) rec.sentId = sent;
         await setDoc(doc(db, 'alpha_intake_v1', nid), rec);
+        try { if (window.__igSend) await window.__igSend(nid); } catch (e) {}
       } else await updateDoc(ref, { status: 'filled', filledAt: Date.now(), data: merged });
       done('ok');
     } catch (x) {
@@ -208,6 +209,50 @@ function validate(key, v) {
     /* colar um número já com ou sem pontuação: formata também ao sair do campo */
     document.addEventListener('focusout', (e) => { const el = e.target; const k = kindOf(el); if (!k || !el.value) return; const out = fmt(k, el.value); if (out != null && out !== el.value && D(out) === D(el.value)) { el.value = out; } }, true);
     window.__alphaMask = { kindOf: kindOf, fmt: fmt };
+})();
+</script>
+<script id="alpha-ig-form">
+/* Instagram no cadastro do evento: casamento pede dos 2 (noiva e noivo); XV anos pede da debutante;
+   aniversário, do aniversariante; igreja/evento religioso, da igreja. Vai para o servidor da Alpha junto com o cadastro. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEEP = {};
+  function labels(tipo) {
+    if (/casamento/i.test(tipo)) return [['Noiva', 'Instagram da noiva'], ['Noivo', 'Instagram do noivo']];
+    if (/xv|15|debut/i.test(tipo)) return [['Debutante', 'Instagram da debutante']];
+    if (/anivers/i.test(tipo)) return [['Aniversariante', 'Instagram do(a) aniversariante']];
+    if (/igreja|acampamento/i.test(tipo)) return [['Igreja', 'Instagram da igreja']];
+    if (/prefeitura/i.test(tipo)) return [['Organização', 'Instagram da prefeitura / organização']];
+    if (!tipo) return [];
+    return [['Homenageado', 'Instagram do(a) homenageado(a)']];
+  }
+  function draw() {
+    var box = $('ig-box'); if (!box) return; var t = $('i_tipo'); var tipo = t ? t.value : 'Igreja';
+    box.querySelectorAll('input[data-ig]').forEach(function (i) { KEEP[i.getAttribute('data-ig')] = i.value; }); var keep = KEEP;
+    var L = labels(tipo);
+    box.innerHTML = L.map(function (x) {
+      return '<label for="ig_' + x[0] + '">' + x[1] + ' <small style="font-weight:400;color:#888">(opcional)</small></label>' +
+        '<input id="ig_' + x[0] + '" data-ig="' + x[0] + '" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@usuario" value="' + String(keep[x[0]] || '').replace(/"/g, '&quot;') + '" autocomplete="off">';
+    }).join('');
+  }
+  function mount() {
+    var f = $('f'); if (!f || $('ig-box')) return;
+    if (!$('i_titulo') || !$('i_data')) return;   /* só no cadastro de evento novo */
+    var after = $('i_homenageados') || $('i_titulo');
+    var box = document.createElement('div'); box.id = 'ig-box';
+    after.parentNode.insertBefore(box, after.nextSibling);
+    var t = $('i_tipo'); if (t) t.addEventListener('change', draw);
+    draw();
+  }
+  new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('focusout', function (e) { var el = e.target; if (el && el.getAttribute && el.getAttribute('data-ig') && el.value) { var v = el.value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, ''); el.value = v ? '@' + v : ''; } });
+  window.__igSend = function (id) {
+    try {
+      var ig = []; document.querySelectorAll('#ig-box input[data-ig]').forEach(function (i) { var v = String(i.value || '').trim(); if (v) ig.push({ l: i.getAttribute('data-ig'), u: v }); });
+      if (!ig.length) return Promise.resolve();
+      return fetch('/api/instagram', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, ig: ig }), keepalive: true }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  };
 })();
 </script>
 </body>
