@@ -48,8 +48,14 @@ export async function onRequestGet({ request, env }) {
   const K = kv(env); if (!K) return J({ error: 'KV não configurado' }, 503);
   if (!(await admin(request, env))) return J({ error: 'Sem permissão' }, 403);
   const id = new URL(request.url).searchParams.get('id');
+  const part = new URL(request.url).searchParams.get('part');
+  if (part) {   /* pedaço de um backup feito pelo robô (formato do Firebase) */
+    if (!/^bkp:\d{4}-\d{2}-\d{2}-robo:[A-Za-z]+:\d+$/.test(part)) return J({ error: 'parte inválida' }, 400);
+    const t = await K.get(part); if (t == null) return J({ error: 'Não encontrado' }, 404);
+    return new Response(t, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
   if (id) {
-    if (!/^bk:\d{4}-\d{2}-\d{2}(-antes)?$/.test(id)) return J({ error: 'id inválido' }, 400);
+    if (!/^bk:\d{4}-\d{2}-\d{2}(-antes|-robo)?$/.test(id)) return J({ error: 'id inválido' }, 400);
     const r = await K.getWithMetadata(id, { type: 'arrayBuffer' });
     if (!r || !r.value) return J({ error: 'Não encontrado' }, 404);
     return new Response(r.value, { headers: { 'content-type': 'application/octet-stream', 'x-meta': JSON.stringify(r.metadata || {}), 'cache-control': 'no-store' } });
@@ -69,6 +75,6 @@ export async function onRequestPut({ request, env }) {
   const md = { at: new Date().toISOString(), by: u.email, bytes: buf.byteLength, raw: Math.max(0, +meta.raw || 0), gz: !!meta.gz, cont: (meta.cont && typeof meta.cont === 'object') ? meta.cont : {} };
   if (JSON.stringify(md).length > 1000) md.cont = {};
   await K.put(id, buf, { metadata: md });
-  try { const keys = await all(K); for (const k of keys.slice(KEEP)) await K.delete(k.name); } catch (e) {}
+  try { const keys = await all(K); for (const k of keys.slice(KEEP)) { if ((k.metadata || {}).robot) { const v = await K.get(k.name, { type: 'json' }); for (const p of ((v && v.parts) || [])) await K.delete(p.k); } await K.delete(k.name); } } catch (e) {}
   return J({ ok: true, id, ...md });
 }

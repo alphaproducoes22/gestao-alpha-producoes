@@ -16715,7 +16715,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         function unified(app, artCard) {
             const OWNER = 'alphaproducoes22@gmail.com';
             if (!app.__team || Date.now() - (app.__teamAt || 0) > 30000) { try { app.loadTeam(); } catch (e) {} }
-            const team = (app.__team || []).filter(t => t && t.kind !== 'artist');
+            const team = (app.__team || []).filter(t => t && t.kind !== 'artist' && t.kind !== 'robot');
             const artMails = new Set((app.__team || []).filter(t => t && t.kind === 'artist').map(t => String(t.email || '').toLowerCase()));
             const by = {}; const order = [];
             const key = (e) => String(e || '').trim().toLowerCase();
@@ -16766,7 +16766,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             const p = this.perm; if (p && !p.admin) return rc.apply(this, arguments);
             const all = this.__team; const arts = (all || []).filter(t => t && t.kind === 'artist'); const artMails = new Set(arts.map(t => String(t.email || '').toLowerCase()));
             const svT = this.__team, svC = this.collaborators;
-            if (all) this.__team = all.filter(t => !(t && t.kind === 'artist'));
+            if (all) this.__team = all.filter(t => !(t && (t.kind === 'artist' || t.kind === 'robot')));
             this.collaborators = (svC || []).filter(c => !artMails.has(String(c.email || '').toLowerCase()));
             if (all) this.__team = svT; this.collaborators = svC;
             const nm = (id) => ((this.artistsRoster || []).find(a => a.id === id) || {}).name || id;
@@ -17771,13 +17771,13 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
 
     function panel() {
         const L = C.list; const real = (L || []).filter(x => !/-antes$/.test(x.id)); const last = real[0];
-        const head = '<p class="text-xs text-alpha-muted mb-3">O sistema guarda sozinho <b>uma cópia de tudo por semana</b> no servidor da Alpha (eventos, turnês, artistas, leads, equipe e cadastros). Ficam as 12 mais recentes.</p>' +
+        const head = '<p class="text-xs text-alpha-muted mb-3">O <b>robô de backup</b> guarda sozinho <b>uma cópia de tudo por semana</b> no servidor da Alpha (eventos, turnês, artistas, leads e cadastros), mesmo que ninguém abra o sistema. Ficam as 12 mais recentes.</p>' +
             '<div id="cb-msg" class="hidden mb-3 p-3 rounded-xl border text-xs font-bold"></div>' +
             '<div class="p-3 rounded-xl bg-alpha-dark border border-alpha-border text-sm mb-3">' + (L == null ? (C.err ? '<span class="status-neg">Não consegui ver os backups: ' + esc(C.err) + '</span>' : 'Carregando...') : last ? '✔ Último backup: <b>' + esc(when(last.at)) + '</b>' : '<span class="status-neg">Nenhum backup na nuvem ainda.</span>') + '</div>' +
             '<button id="cb-now" onclick="AlphaNuvem.now()" class="btn-primary-alpha w-full py-2.5 rounded-xl text-sm mb-4">☁️ Fazer backup agora</button>';
         const rows = (L || []).map(x => {
             const ct = x.cont || {}; const ev = ct.data != null ? ct.data + ' eventos/turnês' : ''; const ld = ct.artistClients != null ? ct.artistClients + ' leads' : '';
-            return '<div class="py-2.5 border-b border-alpha-border/50"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-alpha-title">' + esc(when(x.at)) + (/-antes$/.test(x.id) ? ' <span class="text-[10px] text-alpha-muted">(antes de restaurar)</span>' : '') + '</div>' +
+            return '<div class="py-2.5 border-b border-alpha-border/50"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-alpha-title">' + esc(when(x.at)) + (/-antes$/.test(x.id) ? ' <span class="text-[10px] text-alpha-muted">(antes de restaurar)</span>' : x.robot ? ' <span class="text-[10px] text-alpha-muted">🤖 automático</span>' : '') + '</div>' +
                 '<div class="text-[11px] text-alpha-muted">' + esc([ev, ld, size(x.raw || x.bytes)].filter(Boolean).join(' • ')) + '</div></div>' +
                 '<div class="flex gap-1.5 flex-none"><button onclick="AlphaNuvem.get(\'' + esc(x.id) + '\',false)" class="btn-secondary-alpha px-2.5 py-1.5 rounded-lg text-[11px]">⬇️ Baixar</button><button onclick="AlphaNuvem.get(\'' + esc(x.id) + '\',true)" class="btn-secondary-alpha px-2.5 py-1.5 rounded-lg text-[11px]">↩️ Restaurar</button></div></div></div>';
         }).join('');
@@ -17787,6 +17787,46 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     function cmsg(t, bad) { const el = document.getElementById('cb-msg'); if (!el) return; el.innerHTML = t; el.classList.remove('hidden'); el.style.borderColor = bad ? '#ef4444' : '#16a34a'; el.style.color = bad ? '#ef4444' : '#16a34a'; }
     const repaint = () => { if (!document.getElementById('cb-modal')) return; const msg = document.getElementById('cb-msg'); const keep = msg && !msg.classList.contains('hidden') ? msg.outerHTML : ''; shell('cb-modal', '☁️ Backups na nuvem', panel()); if (keep) { const n = document.getElementById('cb-msg'); if (n) n.outerHTML = keep; } };
     let pending = null;
+
+    /* backup feito pelo robô: vem em pedaços no formato do Firebase; aqui vira o mesmo formato do backup normal */
+    function fv(v) {
+        if (!v || typeof v !== 'object') return null;
+        if ('stringValue' in v) return v.stringValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
+        if ('booleanValue' in v) return !!v.booleanValue;
+        if ('nullValue' in v) return null;
+        if ('timestampValue' in v) return v.timestampValue;
+        if ('mapValue' in v) return fm((v.mapValue || {}).fields || {});
+        if ('arrayValue' in v) return ((v.arrayValue || {}).values || []).map(fv);
+        if ('referenceValue' in v) return v.referenceValue;
+        if ('bytesValue' in v) return v.bytesValue;
+        if ('geoPointValue' in v) return v.geoPointValue;
+        return null;
+    }
+    function fm(f) { const o = {}; Object.keys(f || {}).forEach(k => { o[k] = fv(f[k]); }); return o; }
+    async function robotJson(idx, meta) {
+        const tk = await idToken(); const out = { formato: 'alpha-backup', versao: 2, geradoEm: meta.at || '', geradoPor: 'robô de backup', contagens: meta.cont || {} };
+        for (const p of (idx.parts || [])) {
+            const r = await fetch('/api/backup?part=' + encodeURIComponent(p.k), { headers: { authorization: 'Bearer ' + tk } });
+            if (!r.ok) throw new Error('parte ' + p.k + ' (' + r.status + ')');
+            const j = await r.json(); const L = out[p.col] = out[p.col] || [];
+            (j.documents || []).forEach(d => { const o = fm(d.fields || {}); if (o.id == null) o.id = String(d.name || '').split('/').pop(); L.push(o); });
+        }
+        return JSON.stringify(out);
+    }
+
+    /* o robô de backup precisa estar na equipe (só leitura) para conseguir copiar os dados */
+    const ROBO = 'higor37+alpharobo@gmail.com';
+    let roboTried = false;
+    async function ensureRobot() {
+        if (roboTried || !realAdmin() || !window.__alphaTeamSet) return; const app = A();
+        roboTried = true;
+        try { if (!Array.isArray(app.__team) || !app.__team.length) await app.loadTeam(); } catch (e) {}
+        if (!Array.isArray(app.__team) || !app.__team.length) { roboTried = false; return; }
+        if (app.__team.some(t => String(t.email || '').toLowerCase() === ROBO)) return;
+        try { await window.__alphaTeamSet(ROBO, { name: '🤖 Robô de backup (só lê)', role: 'user', kind: 'robot', scopesView: [], scopesEdit: [], scopesMoney: [], active: true }); try { await app.loadTeam(); } catch (e) {} } catch (e) { console.warn('robo', e); roboTried = false; }
+    }
 
     window.AlphaNuvem = {
         auto: auto,
@@ -17807,7 +17847,9 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
                 const r = await fetch('/api/backup?id=' + encodeURIComponent(id), { headers: { authorization: 'Bearer ' + await idToken() } });
                 if (!r.ok) throw new Error('erro ' + r.status);
                 let meta = {}; try { meta = JSON.parse(r.headers.get('x-meta') || '{}'); } catch (e) {}
-                const txt = await gunzip(await r.arrayBuffer(), !!meta.gz);
+                let txt;
+                if (meta.robot) txt = await robotJson(await r.json(), meta);
+                else txt = await gunzip(await r.arrayBuffer(), !!meta.gz);
                 if (!restore) {
                     const name = 'Backup_Alpha_' + id.replace(/^bk:/, '') + '.json';
                     const file = new File([txt], name, { type: 'application/json' });
@@ -17850,6 +17892,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         if (typeof base === 'function') window.__alphaAlerts = function () { let L = base.apply(this, arguments) || []; try { if (realAdmin()) L = L.concat(conflictAlerts()); } catch (e) { console.error(e); } return L; };
         setInterval(place, 1000);
         setInterval(() => load(false), 3 * 60000);
+        setInterval(ensureRobot, 15000);
         let n = 0; const iv = setInterval(() => { n++; if (n > 60) return clearInterval(iv); if (app.perm && window.firebaseAuth && window.firebaseAuth.currentUser && (app.data || []).length) { clearInterval(iv); load(true); setTimeout(auto, 20000); } }, 1500);
         const r0 = app.render; app.render = function () { const out = r0.apply(this, arguments); try { if (this.view === 'agenda' && Date.now() - B.at > 60000) load(false); } catch (e) {} return out; };
     }

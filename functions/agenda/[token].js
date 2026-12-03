@@ -9,6 +9,7 @@
      - Namespace KV vinculado com o nome  AGENDA
    Opcional (Variáveis): ADMINS = e-mails que podem publicar, separados por vírgula.
 */
+import { autoBackup } from '../api/backup-auto.js';
 const PROJECT = 'gestao-alpha-producoes';
 const ADMINS_PADRAO = ['alphaproducoes22@gmail.com', 'viviannyassis94@gmail.com'];
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -67,8 +68,10 @@ function page(tok, nome, ok) {
     '<div class="f"><span>Servir</span> com Excelência</div></div></body></html>';
 }
 
-export async function onRequestGet({ params, env }) {
+export async function onRequestGet({ params, env, waitUntil }) {
   const tok = tokOf(params); const K = kv(env);
+  /* aproveita as consultas da agenda (o celular consulta várias vezes por dia) para o robô de backup semanal */
+  try { if (K && waitUntil) waitUntil(autoBackup(env, false).catch(() => {})); } catch (e) {}
   if (!/\.ics$/i.test(String(params.token || '')) && tok.length >= 16) {
     const ics = K ? await K.get('ics:' + tok) : null; const m = ics ? /X-WR-CALNAME:Agenda (.*?) • Alpha/.exec(ics) : null;
     return new Response(page(tok, m ? m[1].replace(/\\([,;\\])/g, '$1') : '', !!ics), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
