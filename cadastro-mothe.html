@@ -96,6 +96,22 @@ function validate(key, v) {
     if (!hf) { hf = { key: 'hora' }; const i = fields.findIndex(f => f.key === 'data'); fields.splice(i >= 0 ? i + 1 : fields.length, 0, hf); }
     hf.label = 'Horário do evento (início)'; hf.req = true; hf.type = 'time'; missing.add('hora');
   }
+  /* igreja: contato responsável (nome, função, WhatsApp) e pergunta "vai precisar de contrato?" — só pede os dados do contrato se for Sim */
+  const RELIG = (pf.novo || IS_NOVO) && d.mode === 'religioso';
+  const CTK = ['nome', 'doc', 'endereco', 'repNome', 'repCpf', 'email'];
+  if (RELIG) {
+    const ti = fields.findIndex(f => f.key === 'telefone'); const tf = ti >= 0 ? fields.splice(ti, 1)[0] : { key: 'telefone' };
+    tf.label = 'WhatsApp do contato'; tf.req = true; tf.type = 'tel'; delete tf.sec;
+    const at = Math.max(0, fields.findIndex(f => f.key === 'nome'));
+    fields.splice(at, 0,
+      { key: 'contatoNome', label: 'Nome do contato', req: true, kv: true, sec: 'Contato responsável pela contratação', ph: 'Quem vai falar com a gente' },
+      { key: 'contatoFuncao', label: 'Função na igreja', req: true, kv: true, type: 'select', opts: ['Pastor(a)', 'Secretário(a)', 'Produtor(a)', 'Líder de ministério', 'Outra'] },
+      tf,
+      { key: 'precisaContrato', label: 'Vai precisar de contrato?', req: true, kv: true, type: 'select', opts: ['Sim', 'Não'], sec: 'Contrato' });
+    let first = true;
+    fields.forEach(f => { if (CTK.indexOf(f.key) >= 0) { f.ct = true; if (first) { f.sec = 'Dados para o contrato'; first = false; } else delete f.sec; } });
+    ['contatoNome', 'contatoFuncao', 'telefone', 'precisaContrato'].forEach(k => missing.add(k));
+  }
   const known = d.known || {};
   const prev = d.data || {};
   const evLine = [brDate(pf.date), pf.city, pf.venue].filter(Boolean).join(' • ');
@@ -107,7 +123,7 @@ function validate(key, v) {
         + '<form id="f" novalidate>';
   const miss = fields.filter(f => missing.has(f.key));
   const have = fields.filter(f => !missing.has(f.key) && known[f.key]);
-  if (miss.length) { if (!pf.novo) h += '<div class="sec">Falta preencher</div>'; miss.forEach(f => { if (f.sec) h += '<div class="sec">' + esc(f.sec) + '</div>'; h += input(f, prev[f.key]); }); }
+  if (miss.length) { if (!pf.novo) h += '<div class="sec">Falta preencher</div>'; miss.forEach(f => { const w = f.ct ? '<div class="ctf hide">' : ''; h += w; if (f.sec) h += '<div class="sec">' + esc(f.sec) + '</div>'; h += input(f, prev[f.key]); if (w) h += '</div>'; }); }
   if (have.length) {
     h += '<div class="sec">Já temos estes dados</div>';
     have.forEach(f => { h += '<div class="known" id="k_' + f.key + '"><div><b>' + esc(f.label) + '</b><small>' + esc(known[f.key]) + '</small></div><button type="button" data-fix="' + f.key + '">Corrigir</button></div><div id="w_' + f.key + '" class="hide">' + input(f, prev[f.key], true) + '</div>'; });
@@ -121,18 +137,22 @@ function validate(key, v) {
     if (f.type === 'select') return lab + '<select id="i_' + f.key + '" name="' + f.key + '"><option value="">Selecione…</option>' + (f.opts || []).map(o => '<option value="' + esc(o) + '"' + (String(val || '') === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
     return lab + '<input id="i_' + f.key + '" name="' + f.key + '" type="' + t + '" value="' + esc(val || '') + '" placeholder="' + esc(f.ph || '') + '" autocomplete="off">';
   }
+  const pc = $('i_precisaContrato');
+  if (pc) pc.addEventListener('change', () => { document.querySelectorAll('.ctf').forEach(x => x.classList.toggle('hide', pc.value !== 'Sim')); });
   document.querySelectorAll('[data-fix]').forEach(b => b.addEventListener('click', () => {
     const k = b.getAttribute('data-fix'); $('k_' + k).classList.add('hide'); $('w_' + k).classList.remove('hide'); $('i_' + k).focus();
   }));
   $('f').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const out = {}; const errs = [];
+    const out = {}; const errs = []; const extra = {};
+    const semContrato = !!$('i_precisaContrato') && $('i_precisaContrato').value !== 'Sim';
     fields.forEach(f => {
       const el = $('i_' + f.key); if (!el) return;
+      if (f.ct && semContrato) return;
       const v = String(el.value || '').trim();
       const isMissing = missing.has(f.key);
       if (isMissing && f.req && !v) errs.push('Preencha: ' + f.label);
-      if (v) { const m = validate(f.key, v); if (m) errs.push(f.label + ': ' + m); out[f.key] = v.slice(0, 300); }
+      if (v) { const m = validate(f.key, v); if (m) errs.push(f.label + ': ' + m); if (f.kv) extra[f.key] = v.slice(0, 120); else out[f.key] = v.slice(0, 300); }
     });
     const e = $('err');
     if (errs.length) { e.innerHTML = errs.map(esc).join('<br>'); e.classList.remove('hide'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -140,6 +160,8 @@ function validate(key, v) {
     const go = $('go'); go.disabled = true; go.textContent = 'Enviando…';
     try {
       const merged = Object.assign({}, prev, out);
+      if (semContrato && !merged.nome) merged.nome = merged.local || extra.contatoNome || '';
+      if (Object.keys(extra).length) window.__ctExtra = { nome: extra.contatoNome || '', funcao: extra.contatoFuncao || '', contrato: extra.precisaContrato || '' };
       if (IS_NOVO) {
         const a = new Uint8Array(20); crypto.getRandomValues(a); const nid = Array.from(a).map(x => (x % 36).toString(36)).join('');
         const sent = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
@@ -254,8 +276,9 @@ function validate(key, v) {
   window.__igSend = function (id) {
     try {
       var ig = []; document.querySelectorAll('#ig-box input[data-ig]').forEach(function (i) { var v = String(i.value || '').trim(); if (v) ig.push({ l: i.getAttribute('data-ig'), u: v }); });
-      if (!ig.length) return Promise.resolve();
-      return fetch('/api/instagram', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, ig: ig }), keepalive: true }).catch(function () {});
+      var ct = window.__ctExtra || null;
+      if (!ig.length && !ct) return Promise.resolve();
+      return fetch('/api/instagram', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, ig: ig, ct: ct }), keepalive: true }).catch(function () {});
     } catch (e) { return Promise.resolve(); }
   };
 })();

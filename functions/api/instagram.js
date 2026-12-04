@@ -3,6 +3,7 @@
 
    - POST { id, ig:[{l,u}] } : a página do cliente manda o(s) Instagram logo depois de enviar o cadastro.
                                Só aceita se o cadastro (alpha_intake_v1/<id>) existir e tiver sido enviado há pouco.
+   - Junto vai (igreja) o contato responsável: ct { nome, funcao, contrato: 'Sim'|'Não' }.
    - GET  ?id=<id>           : o sistema (administrador logado) busca para colocar no evento.
    Fica no mesmo KV da agenda (AGENDA ou VENDAS) por 120 dias.
 */
@@ -41,7 +42,10 @@ export async function onRequestPost({ request, env }) {
   let b = {}; try { b = await request.json(); } catch (e) { return J({ error: 'dados inválidos' }, 400); }
   const id = String(b.id || ''); if (!ID.test(id)) return J({ error: 'id inválido' }, 400);
   const ig = (Array.isArray(b.ig) ? b.ig : []).slice(0, 3).map(x => ({ l: LABELS.indexOf(String(x && x.l)) >= 0 ? String(x.l) : 'Cliente', u: clean(x && x.u) })).filter(x => x.u);
-  if (!ig.length) return J({ ok: true, vazio: true });
+  const c = b.ct && typeof b.ct === 'object' ? b.ct : null;
+  const T = (v, n) => String(v || '').replace(/[\r\n\t<>]/g, ' ').trim().slice(0, n);
+  const ct = c ? { nome: T(c.nome, 120), funcao: T(c.funcao, 40), contrato: c.contrato === 'Sim' ? 'Sim' : (c.contrato === 'Não' ? 'Não' : '') } : null;
+  if (!ig.length && !(ct && (ct.nome || ct.contrato))) return J({ ok: true, vazio: true });
   if (await K.get('ig:' + id)) return J({ error: 'já recebido' }, 409);
   /* confere se o cadastro existe e acabou de ser enviado (leitura pública do Firebase) */
   const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/alpha_intake_v1/' + id);
@@ -49,7 +53,7 @@ export async function onRequestPost({ request, env }) {
   const f = ((await r.json()) || {}).fields || {};
   const kind = (f.kind || {}).stringValue || ''; const filled = Number((f.filledAt || {}).integerValue || (f.filledAt || {}).doubleValue || 0);
   if (kind !== 'novo_evento' || !filled || Date.now() - filled > 2 * 3600e3) return J({ error: 'cadastro inválido' }, 403);
-  await K.put('ig:' + id, JSON.stringify({ ig, at: Date.now() }), { expirationTtl: 120 * 86400 });
+  await K.put('ig:' + id, JSON.stringify({ ig, ct, at: Date.now() }), { expirationTtl: 120 * 86400 });
   return J({ ok: true });
 }
 
@@ -58,5 +62,5 @@ export async function onRequestGet({ request, env }) {
   if (!(await admin(request, env))) return J({ error: 'Sem permissão' }, 403);
   const id = String(new URL(request.url).searchParams.get('id') || ''); if (!ID.test(id)) return J({ error: 'id inválido' }, 400);
   const v = await K.get('ig:' + id, { type: 'json' });
-  return J({ ok: true, ig: (v && v.ig) || [] });
+  return J({ ok: true, ig: (v && v.ig) || [], ct: (v && v.ct) || null });
 }
