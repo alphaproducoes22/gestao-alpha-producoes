@@ -57,14 +57,18 @@ function page(tok, nome, ok) {
     'a.b{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13.5px;font-weight:600;border-radius:10px;padding:11px 14px;margin-top:9px;transition:opacity .15s}a.b:active{opacity:.75}' +
     '.i{background:#141414;color:#fff;border:1px solid #141414}.i:hover{background:#000}' +
     '.g{background:#fff;color:#141414;border:1px solid #d9d2c3}.g:hover{border-color:#b8902f}' +
+    '.w{font-size:11.5px;line-height:1.5;color:#8a6d1f;background:#fbf4df;border:1px solid #efdfae;border-radius:9px;padding:8px 10px;margin-top:12px;text-align:left}.w b{color:#5c4810}' +
+    '.x{background:none;color:#8a8a8a;border:none;font-weight:500;font-size:12px;text-decoration:underline;padding:6px}' +
     '.s{font-size:11.5px;color:#9a9a9a;line-height:1.6;margin-top:18px}.s b{color:#6b6b6b;font-weight:600}' +
     '.f{font-size:12px;letter-spacing:.04em;font-style:italic;color:#a9a294;margin-top:20px}.f span{color:#b8902f}</style></head><body><div class="c">' +
     '<img class="logo" src="/logo-alpha.png" alt="Alpha Produções">' +
     '<div class="k">Agenda no celular</div><h1>' + (nome ? e(nome) : 'Minha agenda') + '</h1>' +
     (ok ? '<p>Seus eventos aparecem no calendário do celular e se atualizam sozinhos.</p>' : '<p>Esta agenda ainda está sendo preparada. Tente novamente em alguns minutos.</p>') +
     '<div class="line"></div>' +
-    '<a class="b i" href="' + webcal + '">' + apple + 'Adicionar no iPhone</a><a class="b g" href="' + google + '">' + gcal + 'Adicionar no Google Agenda</a>' +
+    '<a id="bi" class="b i" href="' + webcal + '">' + apple + 'Adicionar no iPhone</a><a id="bg" class="b g" href="' + google + '">' + gcal + 'Adicionar no Google Agenda</a>' +
+    '<div class="w">⚠️ Toque em <b>apenas um</b> dos botões. Se adicionar nos dois (ou duas vezes), os eventos aparecem <b>duplicados</b>.</div>' +
     '<div class="s">iPhone: confirme em <b>Assinar</b> e depois em <b>Adicionar</b>.<br>Google Agenda: confirme em <b>Adicionar</b>.</div>' +
+    '<script>(function(){var u=navigator.userAgent||"";var i=document.getElementById("bi"),g=document.getElementById("bg");if(/iPhone|iPad|iPod/.test(u)){g.className="b x";g.innerHTML="Uso o Google Agenda no iPhone";}else if(/Android/.test(u)){i.style.display="none";g.className="b i";}})();</script>' +
     '<div class="f"><span>Servir</span> com Excelência</div></div></body></html>';
 }
 
