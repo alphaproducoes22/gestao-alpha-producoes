@@ -30,7 +30,7 @@ async function verify(idToken) {
 }
 
 /* quem é: admin / artista (com artistId) / escritório */
-async function who(request, env) {
+export async function who(request, env) {
   const tok = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   let u = null; try { u = await verify(tok); } catch (e) { u = null; }
   if (!u || !u.email) return null;
@@ -48,10 +48,10 @@ async function who(request, env) {
     const role = s('role');
     const arr = (k) => (((f[k] || {}).arrayValue || {}).values || []).map(v => v.stringValue).filter(Boolean);
     if (role === 'admin') return { email, admin: true };
-    return { email, admin: false, artist: s('kind') === 'artist' ? s('artistId') : '', edit: arr('scopesEdit') };
+    return { email, admin: false, artist: s('kind') === 'artist' ? s('artistId') : '', edit: arr('scopesEdit'), view: arr('scopesView') };
   } catch (e) { return null; }
 }
-const canWrite = (w, artistId) => w.admin || (w.artist && w.artist === artistId) || (w.edit || []).indexOf('artist:' + artistId) >= 0;
+export const canWrite = (w, artistId) => w.admin || (w.artist && w.artist === artistId) || (w.edit || []).indexOf('artist:' + artistId) >= 0;
 
 async function readOne(K, artistId) { try { const v = await K.get('blk:' + artistId, { type: 'json' }); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 
