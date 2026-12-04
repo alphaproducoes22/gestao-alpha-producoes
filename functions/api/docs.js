@@ -7,7 +7,8 @@
    - DELETE ?artistId=…&id=…            : apaga
    Quem vê: administrador, o próprio artista e quem tem acesso de visualização ao artista.
    Quem envia/apaga: administrador, o próprio artista e quem pode editar o artista.
-   Fotos chegam já reduzidas pelo sistema (leve); limite de 8 MB por arquivo.
+   Fotos ficam na QUALIDADE ORIGINAL (só a miniatura é reduzida); limite de 25 MB por arquivo.
+   Também aceita LINK (Drive, WeTransfer…): POST com cabeçalho content-type application/json e corpo {link, name}.
 */
 import { who, canWrite } from './bloqueios.js';
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -15,7 +16,7 @@ const kv = (env) => env.AGENDA || env.VENDAS || null;
 const AID = /^[A-Za-z0-9_\-]{1,80}$/;
 const FID = /^d[a-z0-9]{6,30}$/;
 const CATS = ['fotos', 'logos', 'rider', 'release', 'outros'];
-const MAX = 8 * 1024 * 1024;
+const MAX = 25 * 1024 * 1024 - 1024;
 const canRead = (w, a) => w.admin || (w.artist && w.artist === a) || (w.view || []).indexOf('artist:' + a) >= 0 || (w.edit || []).indexOf('artist:' + a) >= 0;
 
 export async function onRequestGet({ request, env }) {
@@ -44,10 +45,19 @@ export async function onRequestPost({ request, env }) {
   if (!AID.test(a) || !canWrite(w, a)) return J({ error: 'Sem permissão para enviar arquivos deste artista' }, 403);
   const cat = CATS.indexOf(String(q.get('cat'))) >= 0 ? String(q.get('cat')) : 'outros';
   const name = String(q.get('name') || 'arquivo').replace(/[\r\n\t]/g, ' ').slice(0, 120);
+  const id0 = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  if (/application\/json/.test(request.headers.get('content-type') || '')) {
+    let b = {}; try { b = await request.json(); } catch (e) { b = {}; }
+    const url = String(b.link || '').trim();
+    if (!/^https?:\/\/[^\s]{3,}$/i.test(url) || url.length > 600) return J({ error: 'Link inválido' }, 400);
+    const md = { name: String(b.name || '').replace(/[\r\n\t]/g, ' ').slice(0, 120) || url.replace(/^https?:\/\//, '').slice(0, 60), cat, type: 'link', url, size: 0, at: new Date().toISOString(), by: w.email };
+    await K.put('doc:' + a + ':' + id0, '1', { metadata: md });
+    return J({ ok: true, item: Object.assign({ id: id0 }, md) });
+  }
   const type = String(request.headers.get('content-type') || 'application/octet-stream').slice(0, 80);
   const buf = await request.arrayBuffer();
   if (!buf.byteLength) return J({ error: 'Arquivo vazio' }, 400);
-  if (buf.byteLength > MAX) return J({ error: 'Arquivo grande demais (máximo 8 MB)' }, 413);
+  if (buf.byteLength > MAX) return J({ error: 'Arquivo grande demais (máximo 25 MB). Para arquivos maiores, use + Link.' }, 413);
   const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   let thumb = null; try { const t = request.headers.get('x-thumb'); if (t && t.length < 200000) thumb = Uint8Array.from(atob(t), c => c.charCodeAt(0)); } catch (e) { thumb = null; }
   const md = { name, cat, type, size: buf.byteLength, at: new Date().toISOString(), by: w.email, thumb: !!thumb, w: Number(q.get('w')) || 0, h: Number(q.get('h')) || 0 };
