@@ -88,8 +88,13 @@ function validate(key, v) {
   IS_NOVO = d.kind === 'novo_evento_padrao';
   if (pf.artistName) { try { document.title = 'Cadastro do evento — ' + pf.artistName; } catch (e) {} }
   $('top').innerHTML = '<img class="la" src="logo-alpha.png" alt="Alpha Produções" onerror="this.style.display=\'none\'">' + '<span class="sep"></span>' + (pf.logo ? '<img class="lb" src="' + esc(pf.logo) + '" alt="' + esc(pf.artistName || '') + '">' : '<div class="nm">' + esc(pf.artistName || '') + '</div>');
-  const fields = Array.isArray(d.fields) ? d.fields : [];
+  const fields = (Array.isArray(d.fields) ? d.fields : []).map(f => Object.assign({}, f));
   const missing = new Set(Array.isArray(d.missing) ? d.missing : []);
+  if (pf.novo || IS_NOVO) {   /* horário do evento: sempre pedido e obrigatório */
+    let hf = fields.find(f => f.key === 'hora');
+    if (!hf) { hf = { key: 'hora' }; const i = fields.findIndex(f => f.key === 'data'); fields.splice(i >= 0 ? i + 1 : fields.length, 0, hf); }
+    hf.label = 'Horário do evento (início)'; hf.req = true; hf.type = 'time'; missing.add('hora');
+  }
   const known = d.known || {};
   const prev = d.data || {};
   const evLine = [brDate(pf.date), pf.city, pf.venue].filter(Boolean).join(' • ');
