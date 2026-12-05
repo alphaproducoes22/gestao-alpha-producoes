@@ -19142,5 +19142,81 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     if (document.readyState === 'complete') setTimeout(start, 7600); else window.addEventListener('load', function () { setTimeout(start, 7600); });
 })();
 </script>
+
+<script id="alpha-v-permissao">
+/* ===== Pedir autorização (LGPD) aos leads IMPORTADOS: uma mensagem só, sem oferta. Quem responder SIM entra no disparo de ofertas;
+   quem responder NÃO sai para sempre. Só administrador. ===== */
+(function () {
+    'use strict';
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const isAdmin = () => !!(window.app && app.perm && app.perm.admin);
+    const first = (v) => { const t = String(v || '').trim().split(/\s+/); if (!t[0]) return ''; const w = (/^(pr|pra|pastor|pastora|bispo|bispa|ap|apostolo|dr|dra)\.?$/i.test(t[0]) && t[1]) ? t[0] + ' ' + t[1] : t[0]; return w.replace(/\S+/g, x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()); };
+    function waUrl(ph, text) { const raw = String(ph || '').trim(); let d = raw.replace(/\D/g, ''); if (d.length < 8) return ''; if (raw.charAt(0) !== '+' && d.length <= 11) d = '55' + d; return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : ''); }
+    const LS = 'alpha_permissao_msg_v1';
+    const DEF = 'Olá, {responsavel}! Aqui é o Higor, da Alpha Produções. Cuidamos da agenda de ministros como DJ Mothé, NC Music, DJ Kennto e Juliane Nogueira. Posso te avisar quando tivermos datas livres na sua região? É só responder SIM. Se preferir não receber, responda NÃO e não te chamo mais.';
+    const fill = (t, c) => String(t || '').replace(/\{responsavel\}/gi, first(c.contact) || 'tudo bem').replace(/\{igreja\}/gi, c.org || '').replace(/\{cidade\}/gi, c.city || '');
+    const origem = (c) => window.__alphaOrigem ? window.__alphaOrigem(c) : (c && c.origem);
+    let ST = null;
+    function lista() { return (app.artistClients || []).filter(c => origem(c) === 'importado'); }
+    function persist(c) { try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(c); } catch (e) {} try { app.save && app.save(); } catch (e) {} }
+    const br = (t) => t ? new Date(t).toLocaleDateString('pt-BR') : '';
+    function paint() {
+        const box = document.getElementById('perm-modal'); if (!box || !ST) return;
+        const all = lista();
+        const grp = { pedir: all.filter(c => !c.permissaoAt && !c.optin && !c.naoQuer), aguardando: all.filter(c => c.permissaoAt && !c.optin && !c.naoQuer), sim: all.filter(c => c.optin), nao: all.filter(c => c.naoQuer && !c.optin) };
+        const tab = (k, t) => '<button onclick="__alphaPerm.tab(\'' + k + '\')" class="px-3 py-1.5 rounded-lg text-xs font-bold ' + (ST.tab === k ? 'btn-primary-alpha' : 'btn-secondary-alpha') + '">' + t + ' (' + grp[k].length + ')</button>';
+        const rows = grp[ST.tab].filter(c => ST.tab !== 'pedir' || waUrl(c.whatsapp));
+        const semWa = ST.tab === 'pedir' ? grp.pedir.length - rows.length : 0;
+        const info = (c) => '<div class="flex-1 min-w-[190px]"><div class="font-extrabold text-alpha-title text-sm">' + esc(c.org || '—') + '</div><div class="text-xs text-alpha-text">' + (c.contact ? '👤 ' + esc(c.contact) + ' • ' : '') + '📍 ' + esc(c.city || '—') + (c.state ? ' - ' + esc(c.state) : '') + '</div>' +
+            (c.permissaoAt ? '<div class="text-[11px] text-alpha-muted">Pedido enviado em ' + br(c.permissaoAt) + '</div>' : '') + (c.optin ? '<div class="text-[11px] status-pos font-bold">Autorizou em ' + br(c.optinAt) + '</div>' : '') + (c.naoQuer ? '<div class="text-[11px] status-neg font-bold">Não quer receber (' + br(c.naoQuerAt) + ')</div>' : '') + '</div>';
+        const b = (fn, id, t, cls) => '<button onclick="__alphaPerm.' + fn + '(\'' + esc(id) + '\')" class="' + (cls || 'btn-secondary-alpha') + ' px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap">' + t + '</button>';
+        const acts = (c) => {
+            if (ST.tab === 'pedir') return '<a href="' + waUrl(c.whatsapp, fill(ST.msg, c)) + '" target="_blank" onclick="__alphaPerm.pedido(\'' + esc(c.id) + '\')" class="btn-primary-alpha px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap">💬 Pedir autorização</a>';
+            if (ST.tab === 'aguardando') return b('sim', c.id, '✅ Respondeu SIM') + b('nao', c.id, '🚫 Respondeu NÃO') + b('desfazer', c.id, 'desfazer envio', 'text-[11px] underline text-alpha-muted');
+            return b('desfazer', c.id, 'desfazer', 'text-[11px] underline text-alpha-muted');
+        };
+        const row = (c) => '<div class="bg-alpha-dark border border-alpha-border rounded-xl p-3 flex flex-wrap items-center gap-2">' + info(c) + '<div class="flex flex-wrap gap-1.5 items-center">' + acts(c) + '</div></div>';
+        const vazio = { pedir: 'Nenhum importado para pedir autorização. Classifique os leads como Importado no Banco de Leads.', aguardando: 'Ninguém aguardando resposta.', sim: 'Ninguém autorizou ainda.', nao: 'Ninguém recusou.' };
+        const sample = grp.pedir[0] ? fill(ST.msg, grp.pedir[0]) : '';
+        box.innerHTML = '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-5 w-full max-w-3xl" style="color:inherit"><div class="flex justify-between items-start mb-2"><div><div class="text-[11px] font-black uppercase text-alpha-muted">LGPD • leads importados • uma mensagem por lead</div><h3 class="text-xl font-extrabold text-alpha-title">🙋 Pedir autorização</h3></div><button onclick="__alphaPerm.close()" class="text-2xl leading-none text-alpha-muted">×</button></div>' +
+            '<p class="text-xs text-alpha-muted mb-3">Mande <b>uma vez só</b>, sem oferta. Quando a pessoa responder no WhatsApp, volte aqui na aba <b>Aguardando resposta</b> e marque SIM ou NÃO. Quem disser SIM passa a aparecer no disparo de ofertas. Quem não responder não deve receber de novo.</p>' +
+            (ST.tab === 'pedir' ? '<label class="block text-[10px] font-bold uppercase text-alpha-muted mb-1">Mensagem (use {responsavel}, {igreja}, {cidade})</label><textarea rows="4" oninput="__alphaPerm.msg(this.value)" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-sm text-alpha-title mb-1">' + esc(ST.msg) + '</textarea><div class="text-[11px] text-alpha-muted mb-3">' + (sample ? '<b>Exemplo:</b> ' + esc(sample) : '') + ' <button onclick="__alphaPerm.padrao()" class="underline">voltar ao texto padrão</button></div>' : '') +
+            '<div class="flex flex-wrap gap-2 mb-3">' + tab('pedir', '📤 Para pedir') + tab('aguardando', '⏳ Aguardando resposta') + tab('sim', '✅ Autorizaram') + tab('nao', '🚫 Não querem') + '</div>' +
+            (semWa ? '<div class="text-[11px] text-alpha-muted mb-2">' + semWa + ' importado(s) sem WhatsApp cadastrado ficam de fora.</div>' : '') +
+            '<div class="space-y-2" style="max-height:46vh;overflow:auto">' + (rows.length ? rows.map(row).join('') : '<div class="text-sm text-alpha-muted text-center p-6">' + vazio[ST.tab] + '</div>') + '</div>' +
+            '<div class="text-right mt-3"><button onclick="__alphaPerm.close()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-sm">Fechar</button></div></div>';
+    }
+    const get = (id) => (app.artistClients || []).find(c => c.id === id);
+    window.__alphaPerm = {
+        open() { if (!isAdmin()) return; let m = ''; try { m = localStorage.getItem(LS) || ''; } catch (e) {} ST = { tab: 'pedir', msg: m || DEF };
+            let b = document.getElementById('perm-modal'); if (!b) { b = document.createElement('div'); b.id = 'perm-modal'; b.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:16px 12px;overflow:auto'; document.body.appendChild(b); } paint(); },
+        close() { const b = document.getElementById('perm-modal'); if (b) b.remove(); ST = null; try { app.render(); } catch (e) {} },
+        tab(k) { if (ST) { ST.tab = k; paint(); } },
+        msg(v) { if (!ST) return; ST.msg = v; try { localStorage.setItem(LS, v); } catch (e) {} clearTimeout(ST.t); ST.t = setTimeout(function () { const n = document.querySelector('#perm-modal textarea'); const pos = n && n.selectionStart; paint(); const n2 = document.querySelector('#perm-modal textarea'); if (n2) { n2.focus(); try { n2.setSelectionRange(pos, pos); } catch (e) {} } }, 700); },
+        padrao() { if (!ST) return; ST.msg = DEF; try { localStorage.removeItem(LS); } catch (e) {} paint(); },
+        pedido(id) { const c = get(id); if (!c) return; c.permissaoAt = Date.now(); persist(c); setTimeout(paint, 200); },
+        sim(id) { const c = get(id); if (!c) return; c.optin = true; c.optinAt = Date.now(); c.optinVia = 'whatsapp'; delete c.naoQuer; persist(c); paint(); },
+        nao(id) { const c = get(id); if (!c) return; c.naoQuer = true; c.naoQuerAt = Date.now(); c.optin = false; persist(c); paint(); },
+        desfazer(id) { const c = get(id); if (!c) return; if (ST.tab === 'aguardando') delete c.permissaoAt; else { delete c.naoQuer; delete c.naoQuerAt; if (c.optinVia === 'whatsapp') { c.optin = false; delete c.optinVia; delete c.optinAt; } } persist(c); paint(); }
+    };
+    function start() {
+        let tries = 0; const iv = setInterval(function () {
+            tries++; const app = window.app; if (tries > 260) { clearInterval(iv); return; }
+            if (!app || !app.renderLeadsBankView || !app.__aOrigem) return;
+            clearInterval(iv); if (app.__aPerm) return; app.__aPerm = true;
+            const o = app.renderLeadsBankView;
+            app.renderLeadsBankView = function () {
+                const html = o.apply(this, arguments); if (typeof html !== 'string' || !isAdmin()) return html;
+                const imp = lista(); if (!imp.length) return html;
+                const falta = imp.filter(c => !c.permissaoAt && !c.optin && !c.naoQuer).length; const agu = imp.filter(c => c.permissaoAt && !c.optin && !c.naoQuer).length;
+                const bar = '<div class="mb-3 rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-3 no-print" style="border:1px solid var(--borda,#e5e7eb)"><button onclick="__alphaPerm.open()" class="btn-secondary-alpha px-3 py-1.5 rounded-lg text-xs font-semibold">🙋 Pedir autorização aos importados</button><span class="text-xs text-alpha-muted">' + falta + ' para pedir • ' + agu + ' aguardando resposta</span></div>';
+                return bar + html;
+            };
+            try { if (app.view === 'leads') app.render(); } catch (e) {}
+        }, 400);
+    }
+    if (document.readyState === 'complete') setTimeout(start, 8000); else window.addEventListener('load', function () { setTimeout(start, 8000); });
+})();
+</script>
 </body>
 </html>
