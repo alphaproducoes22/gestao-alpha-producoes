@@ -38,6 +38,12 @@ button.go[disabled]{opacity:.6}
 .big .i{font-size:46px}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
 .hide{display:none}
+.optin{display:flex;gap:12px;align-items:flex-start;margin-top:20px;padding:14px 14px 14px 12px;border:2px solid var(--y);border-radius:14px;background:#fffbea;cursor:pointer}
+.optin input{width:22px;height:22px;flex-shrink:0;margin-top:1px;accent-color:#111;cursor:pointer}
+.optin b{display:block;font-size:15px;color:#111;margin-bottom:3px}
+.optin span{font-size:13px;color:#3f3f46;line-height:1.45}
+.optin small{display:block;font-size:11.5px;color:var(--mut);margin-top:5px}
+.lgpd{font-size:11px;line-height:1.5;color:var(--mut);margin-top:14px}
 </style>
 </head>
 <body>
@@ -126,7 +132,8 @@ function validate(key, v) {
     have.forEach(f => { h += '<div class="known" id="k_' + f.key + '"><div><b>' + esc(f.label) + '</b><small>' + esc(known[f.key]) + '</small></div><button type="button" data-fix="' + f.key + '">Corrigir</button></div><div id="w_' + f.key + '" class="hide">' + input(f, prev[f.key], true) + '</div>'; });
   }
   if (!miss.length && !have.length) h += '<p class="sub">Não há nada a preencher no momento.</p>';
-  h += '<div id="err" class="msg err hide"></div><button class="go" id="go" type="submit">Enviar dados</button></form>';
+  if (IS_NOVO) h += '<label class="optin" for="i_optin"><input type="checkbox" id="i_optin"><div><b>Quero ser avisado primeiro</b><span>Receba antes de todo mundo as datas livres dos ministros na sua região e a chance de <strong>dividir os custos de passagem</strong> quando um deles estiver por perto.</span><small>Só pelo WhatsApp, sem spam. Você pode sair quando quiser.</small></div></label>';
+  h += '<div id="err" class="msg err hide"></div><button class="go" id="go" type="submit">Enviar dados</button><p class="lgpd">Seus dados serão usados pela Alpha Produções apenas para organizar o seu evento e falar com você sobre a agenda dos nossos ministros. Não compartilhamos seus dados com terceiros fora do necessário para o evento (como o próprio ministro e a equipe de produção). Para corrigir ou excluir seus dados, fale com a gente pelo WhatsApp (21) 99857-2244.</p></form>';
   box(h);
   function input(f, val, opt) {
     const t = f.type || ((f.key === 'telefone' || f.key === 'cerimTel') ? 'tel' : (f.key === 'email' ? 'email' : (f.key === 'hora' ? 'time' : 'text')));
@@ -159,6 +166,7 @@ function validate(key, v) {
       const merged = Object.assign({}, prev, out);
       if (semContrato && !merged.nome) merged.nome = merged.local || extra.contatoNome || '';
       if (Object.keys(extra).length) window.__ctExtra = { nome: extra.contatoNome || '', funcao: extra.contatoFuncao || '', contrato: extra.precisaContrato || '' };
+      if (IS_NOVO) { const oi = $('i_optin'); window.__ctExtra = Object.assign(window.__ctExtra || {}, { optin: oi && oi.checked ? 'Sim' : 'Não' }); }
       if (IS_NOVO) {
         const a = new Uint8Array(20); crypto.getRandomValues(a); const nid = Array.from(a).map(x => (x % 36).toString(36)).join('');
         const sent = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);

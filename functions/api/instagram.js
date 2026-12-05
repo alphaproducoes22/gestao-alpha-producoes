@@ -3,7 +3,7 @@
 
    - POST { id, ig:[{l,u}] } : a página do cliente manda o(s) Instagram logo depois de enviar o cadastro.
                                Só aceita se o cadastro (alpha_intake_v1/<id>) existir e tiver sido enviado há pouco.
-   - Junto vai (igreja) o contato responsável: ct { nome, funcao, contrato: 'Sim'|'Não' }.
+   - Junto vai (igreja) o contato responsável: ct { nome, funcao, contrato: 'Sim'|'Não' }, e a autorização para receber novidades (LGPD): ct.optin 'Sim'|'Não'.
    - GET  ?id=<id>           : o sistema (administrador logado) busca para colocar no evento.
    Fica no mesmo KV da agenda (AGENDA ou VENDAS) por 120 dias.
 */
@@ -44,8 +44,8 @@ export async function onRequestPost({ request, env }) {
   const ig = (Array.isArray(b.ig) ? b.ig : []).slice(0, 3).map(x => ({ l: LABELS.indexOf(String(x && x.l)) >= 0 ? String(x.l) : 'Cliente', u: clean(x && x.u) })).filter(x => x.u);
   const c = b.ct && typeof b.ct === 'object' ? b.ct : null;
   const T = (v, n) => String(v || '').replace(/[\r\n\t<>]/g, ' ').trim().slice(0, n);
-  const ct = c ? { nome: T(c.nome, 120), funcao: T(c.funcao, 40), contrato: c.contrato === 'Sim' ? 'Sim' : (c.contrato === 'Não' ? 'Não' : '') } : null;
-  if (!ig.length && !(ct && (ct.nome || ct.contrato))) return J({ ok: true, vazio: true });
+  const ct = c ? { nome: T(c.nome, 120), funcao: T(c.funcao, 40), contrato: c.contrato === 'Sim' ? 'Sim' : (c.contrato === 'Não' ? 'Não' : ''), optin: c.optin === 'Sim' ? 'Sim' : (c.optin === 'Não' ? 'Não' : '') } : null;
+  if (!ig.length && !(ct && (ct.nome || ct.contrato || ct.optin))) return J({ ok: true, vazio: true });
   if (await K.get('ig:' + id)) return J({ error: 'já recebido' }, 409);
   /* confere se o cadastro existe e acabou de ser enviado (leitura pública do Firebase) */
   const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/alpha_intake_v1/' + id);
