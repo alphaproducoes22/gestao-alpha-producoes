@@ -13630,8 +13630,8 @@ window.__ALPHA_MUN = {"AC":"Acrelândia;-9.83;-66.90|Assis Brasil;-10.93;-69.57|
             '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3"><div><label class="block text-[10px] font-bold uppercase text-alpha-muted mb-1">Artista da oferta</label><select onchange="__alphaDisparo.set(\'artist\', this.value)" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm">' + opts + '</select></div>' +
             '<div class="sm:col-span-2"><label class="block text-[10px] font-bold uppercase text-alpha-muted mb-1">Mensagem (use {responsavel}, {igreja}, {cidade}, {artista})</label><textarea rows="3" oninput="__alphaDisparo.msg(this.value)" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-sm text-alpha-title">' + esc(ST.msg) + '</textarea></div></div>' +
             '<div id="a4400-sample" class="text-[11px] text-alpha-muted mb-3">' + (sample ? '<b>Exemplo:</b> ' + esc(sample) : '') + '</div>' +
-            '<div class="rounded-xl p-3 text-xs border-2 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1" style="border-color:#F5B301"><span><b>' + rows.filter(c => !ST.session[c.id]).length + '</b> na fila • <b>' + sentNow + '</b> enviados agora' + (noWa ? ' • ' + noWa + ' sem WhatsApp (ficam de fora)' : '') + (ST.semOptin ? ' • ' + ST.semOptin + ' não autorizaram receber novidades (ocultos)' : '') + '</span><label class="flex items-center gap-1.5"><input type="checkbox" ' + (ST.hide ? 'checked' : '') + ' onchange="__alphaDisparo.set(\'hide\', this.checked)"> esconder quem recebeu oferta nos últimos ' + ST.hideDays + ' dias</label></div>' +
-            '<div class="space-y-2" style="max-height:46vh;overflow:auto">' + (rows.length ? rows.map(row).join('') : '<div class="text-sm text-alpha-muted text-center p-6">Ninguém na fila com esses filtros.<br><span class="text-[11px]">Só aparecem aqui os contatos que marcaram “Quero ser avisado primeiro” no link de cadastro.</span></div>') + '</div>' +
+            '<div class="rounded-xl p-3 text-xs border-2 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1" style="border-color:#F5B301"><span><b>' + rows.filter(c => !ST.session[c.id]).length + '</b> na fila • <b>' + sentNow + '</b> enviados agora' + (noWa ? ' • ' + noWa + ' sem WhatsApp (ficam de fora)' : '') + (ST.semOptin ? ' • ' + ST.semOptin + ' ocultos (importados, não classificados ou sem autorização)' : '') + '</span><label class="flex items-center gap-1.5"><input type="checkbox" ' + (ST.hide ? 'checked' : '') + ' onchange="__alphaDisparo.set(\'hide\', this.checked)"> esconder quem recebeu oferta nos últimos ' + ST.hideDays + ' dias</label></div>' +
+            '<div class="space-y-2" style="max-height:46vh;overflow:auto">' + (rows.length ? rows.map(row).join('') : '<div class="text-sm text-alpha-muted text-center p-6">Ninguém na fila com esses filtros.<br><span class="text-[11px]">Só aparecem aqui os leads marcados como <b>Cliente Alpha</b> e quem marcou “Quero ser avisado primeiro” no link de cadastro.</span></div>') + '</div>' +
             '<p class="text-[11px] text-alpha-muted mt-3">Cada botão abre a conversa com a mensagem pronta; você confere e aperta enviar no WhatsApp. O sistema marca quem já recebeu.</p><div class="text-right mt-2"><button onclick="__alphaDisparo.close()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-sm">Fechar</button></div></div>';
     }
     function persist(c) { try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(c); } catch (e) {} try { app.save && app.save(); } catch (e) {} }
@@ -13639,7 +13639,7 @@ window.__ALPHA_MUN = {"AC":"Acrelândia;-9.83;-66.90|Assis Brasil;-10.93;-69.57|
         waUrl: waUrl, fill: fill,
         open(list, preArtist, preMsg) { const app = window.app; if (!isAdmin()) return; let msg = preMsg; if (!msg) { try { msg = localStorage.getItem(LS_MSG) || ''; } catch (e) {} } 
             const base = list || (app.alphaLeadsFiltered ? app.alphaLeadsFiltered('bank', '') : (app.artistClients || []));
-            const ok = base.filter(c => c && c.optin === true);   /* LGPD: só quem marcou "Quero ser avisado primeiro" no link de cadastro */
+            const ok = base.filter(c => window.__alphaPodeOferta ? window.__alphaPodeOferta(c) : (c && c.optin === true));   /* LGPD: só Cliente Alpha ou quem marcou "Quero ser avisado primeiro" */
             ST = { semOptin: base.length - ok.length, list: ok, artist: preArtist || (app.leadF && app.leadF.bank && app.leadF.bank.artist && app.leadF.bank.artist !== '__none__' ? app.leadF.bank.artist : ''), msg: msg || DEF, hide: true, hideDays: 15, session: {} };
             let box = document.getElementById('a4400-modal'); if (!box) { box = document.createElement('div'); box.id = 'a4400-modal'; box.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:16px 12px;overflow:auto'; document.body.appendChild(box); } paint(); },
         close() { const b = document.getElementById('a4400-modal'); if (b) b.remove(); ST = null; try { if (app.view === 'leads') app.render(); } catch (e) {} },
@@ -19079,6 +19079,67 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
   }
   setInterval(function () { try { aplicar(); } catch (e) {} }, 700);
   try { new MutationObserver(function () { try { aplicar(); } catch (e) {} }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+})();
+</script>
+
+<script id="alpha-v-origem">
+/* ===== Origem dos leads (LGPD): cada lead é "Cliente Alpha" (já contratou) ou "Importado" (veio de outro sistema).
+   O Disparo de ofertas só mostra Cliente Alpha e quem autorizou no link de cadastro. Só administrador classifica. ===== */
+(function () {
+    'use strict';
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const isAdmin = () => !!(window.app && app.perm && app.perm.admin);
+    const veioDoLink = (c) => String(c && c.id || '').indexOf('cli_ev_') === 0;
+    function origem(c) { if (!c) return ''; if (c.origem === 'cliente' || c.origem === 'importado') return c.origem; return veioDoLink(c) ? 'cliente' : ''; }
+    window.__alphaOrigem = origem;
+    window.__alphaPodeOferta = function (c) { return !!c && !c.naoQuer && (c.optin === true || origem(c) === 'cliente'); };
+    let F = 'pend', SEL = {};
+    function leads() { const app = window.app; return (app.artistClients || []).filter(c => !(app.isAutoLead && app.isAutoLead(c))); }
+    function persist(list) { list.forEach(c => { try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(c); } catch (e) {} }); try { app.save && app.save(); } catch (e) {} }
+    function paint() {
+        const box = document.getElementById('origem-modal'); if (!box) return;
+        const all = leads(); const n = { pend: 0, cliente: 0, importado: 0 }; all.forEach(c => { const o = origem(c) || 'pend'; n[o]++; });
+        const rows = all.filter(c => (origem(c) || 'pend') === F);
+        const tab = (k, t) => '<button onclick="__alphaOrig.f(\'' + k + '\')" class="px-3 py-1.5 rounded-lg text-xs font-bold ' + (F === k ? 'btn-primary-alpha' : 'btn-secondary-alpha') + '">' + t + ' (' + n[k] + ')</button>';
+        const tag = (c) => { const o = origem(c); return o === 'cliente' ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full" style="background:#dcfce7;color:#166534">CLIENTE ALPHA</span>' : (o === 'importado' ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full" style="background:#e5e7eb;color:#374151">IMPORTADO</span>' : ''); };
+        const row = (c) => '<label class="bg-alpha-dark border border-alpha-border rounded-xl p-3 flex items-center gap-3 cursor-pointer"><input type="checkbox" ' + (SEL[c.id] ? 'checked' : '') + ' onchange="__alphaOrig.sel(\'' + esc(c.id) + '\', this.checked)" style="width:18px;height:18px"><div class="flex-1 min-w-0"><div class="font-extrabold text-alpha-title text-sm">' + esc(c.org || '—') + ' ' + tag(c) + (c.optin ? ' <span class="text-[10px] font-black px-2 py-0.5 rounded-full" style="background:#fef3c7;color:#92400e">AUTORIZOU</span>' : '') + '</div><div class="text-xs text-alpha-text">' + (c.contact ? '👤 ' + esc(c.contact) + ' • ' : '') + '📍 ' + esc(c.city || '—') + (c.state ? ' - ' + esc(c.state) : '') + (c.artistRef ? ' • 🎤 ' + esc(c.artistRef) : '') + '</div>' + (c.notes ? '<div class="text-[11px] text-alpha-muted truncate">' + esc(c.notes) + '</div>' : '') + '</div>' +
+            (veioDoLink(c) ? '' : '<div class="flex gap-1.5 shrink-0"><button onclick="event.preventDefault();__alphaOrig.set([\'' + esc(c.id) + '\'],\'cliente\')" class="btn-secondary-alpha px-2.5 py-1.5 rounded-lg text-[11px] font-bold">✅ Cliente</button><button onclick="event.preventDefault();__alphaOrig.set([\'' + esc(c.id) + '\'],\'importado\')" class="btn-secondary-alpha px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📥 Importado</button></div>') + '</label>';
+        const nSel = Object.keys(SEL).length;
+        box.innerHTML = '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-5 w-full max-w-3xl" style="color:inherit"><div class="flex justify-between items-start mb-2"><div><div class="text-[11px] font-black uppercase text-alpha-muted">LGPD • origem dos leads</div><h3 class="text-xl font-extrabold text-alpha-title">🏷️ Cliente Alpha ou Importado?</h3></div><button onclick="__alphaOrig.close()" class="text-2xl leading-none text-alpha-muted">×</button></div>' +
+            '<p class="text-xs text-alpha-muted mb-3"><b>Cliente Alpha</b> = já contratou a Alpha (pode receber ofertas). <b>Importado</b> = veio de outro sistema e nunca contratou (fica fora do disparo de ofertas). Leads que vieram do link do cliente já são Cliente Alpha.</p>' +
+            '<div class="flex flex-wrap gap-2 mb-3">' + tab('pend', '⏳ Para classificar') + tab('cliente', '✅ Cliente Alpha') + tab('importado', '📥 Importados') + '</div>' +
+            '<div class="rounded-xl p-2.5 text-xs border-2 mb-3 flex flex-wrap items-center gap-2" style="border-color:#F5B301"><button onclick="__alphaOrig.all(true)" class="underline">marcar todos desta aba</button><button onclick="__alphaOrig.all(false)" class="underline">desmarcar</button><span class="text-alpha-muted">' + nSel + ' selecionado(s)</span><span class="flex-1"></span><button ' + (nSel ? '' : 'disabled style="opacity:.5"') + ' onclick="__alphaOrig.set(Object.keys(__alphaOrig._sel()),\'cliente\')" class="btn-primary-alpha px-3 py-1.5 rounded-lg font-bold">✅ Selecionados são Cliente Alpha</button><button ' + (nSel ? '' : 'disabled style="opacity:.5"') + ' onclick="__alphaOrig.set(Object.keys(__alphaOrig._sel()),\'importado\')" class="btn-secondary-alpha px-3 py-1.5 rounded-lg font-bold">📥 Selecionados são Importados</button></div>' +
+            '<div class="space-y-2" style="max-height:52vh;overflow:auto">' + (rows.length ? rows.map(row).join('') : '<div class="text-sm text-alpha-muted text-center p-6">' + (F === 'pend' ? '🎉 Todos os leads já estão classificados.' : 'Nenhum lead aqui.') + '</div>') + '</div>' +
+            '<div class="text-right mt-3"><button onclick="__alphaOrig.close()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-sm">Fechar</button></div></div>';
+    }
+    window.__alphaOrig = {
+        open() { if (!isAdmin()) return; F = leads().some(c => !origem(c)) ? 'pend' : 'cliente'; SEL = {};
+            let b = document.getElementById('origem-modal'); if (!b) { b = document.createElement('div'); b.id = 'origem-modal'; b.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:16px 12px;overflow:auto'; document.body.appendChild(b); } paint(); },
+        close() { const b = document.getElementById('origem-modal'); if (b) b.remove(); SEL = {}; try { app.render(); } catch (e) {} },
+        f(k) { F = k; SEL = {}; paint(); },
+        sel(id, on) { if (on) SEL[id] = 1; else delete SEL[id]; paint(); },
+        all(on) { SEL = {}; if (on) leads().filter(c => (origem(c) || 'pend') === F && !veioDoLink(c)).forEach(c => { SEL[c.id] = 1; }); paint(); },
+        _sel() { return SEL; },
+        set(ids, o) { if (!isAdmin() || !ids || !ids.length) return; const now = Date.now(); const ch = [];
+            (app.artistClients || []).forEach(c => { if (ids.indexOf(c.id) >= 0 && !veioDoLink(c)) { c.origem = o; c.origemAt = now; ch.push(c); } });
+            ids.forEach(id => delete SEL[id]); persist(ch); paint(); }
+    };
+    function start() {
+        let tries = 0; const iv = setInterval(function () {
+            tries++; const app = window.app; if (tries > 240) { clearInterval(iv); return; }
+            if (!app || !app.renderLeadsBankView || !app.__a4400) return;
+            clearInterval(iv); if (app.__aOrigem) return; app.__aOrigem = true;
+            const o = app.renderLeadsBankView;
+            app.renderLeadsBankView = function () {
+                const html = o.apply(this, arguments); if (typeof html !== 'string' || !isAdmin()) return html;
+                const pend = leads().filter(c => !origem(c)).length;
+                const bar = '<div class="mb-3 rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-3 no-print" style="border:2px solid ' + (pend ? '#F5B301' : 'var(--borda,#e5e7eb)') + '"><button onclick="__alphaOrig.open()" class="btn-' + (pend ? 'primary' : 'secondary') + '-alpha px-3 py-1.5 rounded-lg text-xs font-semibold">🏷️ Classificar leads (Cliente Alpha / Importado)</button><span class="text-xs text-alpha-muted">' + (pend ? '<b>' + pend + '</b> lead(s) ainda sem classificação. Eles ficam fora do disparo de ofertas até você classificar.' : 'Todos os leads classificados. O disparo de ofertas só usa Cliente Alpha e quem autorizou.') + '</span></div>';
+                return bar + html;
+            };
+            try { if (app.view === 'leads') app.render(); } catch (e) {}
+        }, 400);
+    }
+    if (document.readyState === 'complete') setTimeout(start, 7600); else window.addEventListener('load', function () { setTimeout(start, 7600); });
 })();
 </script>
 </body>
