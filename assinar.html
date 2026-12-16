@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Assinatura do contrato – Alpha Produções</title><meta name="robots" content="noindex">
+<meta property="og:title" content="ALPHA PRODUÇÕES"><meta property="og:description" content="Contrato para assinatura"><meta property="og:image" content="https://alphaproducoes.app.br/og-artista.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F5F2;font-family:Inter,Arial,sans-serif;color:#18181B}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.top img{height:40px}.top .s{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B90;font-weight:700;text-align:right}
+.card{background:#fff;border:1px solid #E6E3DD;border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:18px;margin:0 0 4px}.mut{color:#6B6B70;font-size:13px;line-height:1.45}
+iframe{width:100%;height:62vh;border:1px solid #E6E3DD;border-radius:12px;background:#fff}
+label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6B6B70;margin:12px 0 5px}
+input[type=text],input[type=tel]{width:100%;font-size:16px;padding:12px;border:1px solid #D9D5CC;border-radius:10px;background:#FBFAF8;color:#18181B}
+.pad{position:relative;border:1px dashed #BDB6A8;border-radius:12px;background:#FBFAF8;touch-action:none}.pad canvas{display:block;width:100%;height:170px}
+.pad .hint{position:absolute;left:0;right:0;bottom:44px;text-align:center;color:#B9B3A6;font-size:13px;pointer-events:none}.pad .ln{position:absolute;left:18px;right:18px;bottom:38px;border-top:1px solid #D9D5CC;pointer-events:none}
+.lnk{background:none;border:0;color:#6B6B70;text-decoration:underline;font-size:12px;cursor:pointer;padding:6px 0}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:14px;line-height:1.4}.ck input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.btn{width:100%;border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:800;background:#18181B;color:#fff;cursor:pointer;margin-top:12px}.btn:disabled{opacity:.5}
+.btn2{width:100%;border:1px solid #D9D5CC;border-radius:12px;padding:14px;font-size:15px;font-weight:700;background:#fff;color:#18181B;cursor:pointer;margin-top:10px}
+.ok{border-color:#B8D8C2;background:#F3FAF5}.ok h1{color:#2F6B45}.err{color:#B42318;font-size:13px;margin-top:8px;min-height:18px}
+.reg{font-size:12px;color:#6B6B70;line-height:1.6;word-break:break-all}.reg b{color:#18181B}
+</style></head><body><div class="wrap">
+<div class="top"><img src="logo-alpha.png" alt="Alpha Produções" onerror="this.remove()"><div class="s">Assinatura<br>eletrônica</div></div>
+<div id="app"><div class="card"><div class="mut">Carregando o contrato…</div></div></div>
+</div>
+<script>
+(function(){
+'use strict';
+var T=new URLSearchParams(location.search).get('t')||'';var D=null;
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var dt=function(iso){try{return new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' (horário de Brasília)'}catch(e){return iso}};
+function signedDoc(){
+  var a=D.assinatura||{};var h=String(D.html||'');
+  var img='<img src="'+a.img+'" alt="assinatura" style="max-height:60px;max-width:180px">';
+  h=h.replace('<div class="signspace" id="sig-contratante"></div>','<div class="signspace" id="sig-contratante">'+img+'</div>');
+  var reg='<div style="page-break-before:always;break-before:page;margin-top:36px;padding-top:18px;border-top:1px dashed #bbb;font-family:Arial,sans-serif;font-size:10.5pt;line-height:1.6;color:#111">'+
+   '<h2 style="font-size:14pt;margin:0 0 6px">Registro da assinatura eletrônica</h2>'+
+   '<p style="text-align:left;color:#444;margin:0 0 14px">Documento assinado eletronicamente pelo CONTRATANTE, nos termos do art. 10, § 2º, da MP nº 2.200-2/2001 e da Lei nº 14.063/2020.</p>'+
+   '<table style="border-collapse:collapse;width:100%">'+
+   [['Documento',D.titulo],['Assinado por',a.nome],['CPF',a.cpf],['Data e hora',dt(a.em)],['Endereço de internet (IP)',a.ip],['Local aproximado',a.local],['Aparelho / navegador',a.aparelho],['Código do documento (SHA-256)',a.hash||D.hash],['Link de verificação',location.origin+location.pathname+'?t='+T]]
+   .map(function(r){return '<tr><td style="border:1px solid #ccc;padding:6px 8px;width:34%;font-weight:bold;vertical-align:top">'+esc(r[0])+'</td><td style="border:1px solid #ccc;padding:6px 8px;word-break:break-all">'+esc(r[1]||'—')+'</td></tr>'}).join('')+
+   '</table><div style="margin-top:14px">'+img+'</div><p style="text-align:left;color:#666;font-size:9pt;margin-top:14px">O código SHA-256 identifica exatamente o texto assinado. Qualquer alteração no contrato gera um código diferente.</p></div>';
+  return h.replace('</body>',reg+'</body>');
+}
+function baixar(){
+  var w=window.open('','_blank');var doc=signedDoc();
+  if(!w){var f=document.createElement('iframe');f.style.display='none';document.body.appendChild(f);f.srcdoc=doc;f.onload=function(){f.contentWindow.print()};return}
+  w.document.open();w.document.write(doc.replace('</body>','<script>setTimeout(function(){print()},500)<\/script></body>'));w.document.close();
+}
+function renderSigned(){
+  var a=D.assinatura||{};
+  $('app').innerHTML='<div class="card ok"><h1>Contrato assinado ✓</h1><div class="mut">Assinado por <b>'+esc(a.nome)+'</b> (CPF '+esc(a.cpf)+') em '+esc(dt(a.em))+'.</div>'+
+  '<button class="btn" id="bx">Baixar cópia do contrato (PDF)</button><div class="mut" style="margin-top:8px;font-size:12px">Na janela que abrir, escolha <b>Salvar como PDF</b>.</div></div>'+
+  '<div class="card"><iframe id="fr" title="Contrato"></iframe></div>';
+  $('fr').srcdoc=signedDoc();$('bx').onclick=baixar;
+}
+function renderForm(){
+  $('app').innerHTML='<div class="card"><h1>'+esc(D.titulo)+'</h1><div class="mut">Leia o contrato abaixo. No final da página você confirma seus dados e assina com o dedo.</div></div>'+
+  '<div class="card"><iframe id="fr" title="Contrato"></iframe></div>'+
+  '<div class="card"><h1>Assinar</h1>'+
+  '<label for="nm">Nome completo</label><input type="text" id="nm" autocomplete="name" placeholder="Como no documento">'+
+  '<label for="cp">CPF</label><input type="tel" id="cp" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">'+
+  '<label>Sua assinatura</label><div class="pad"><canvas id="cv"></canvas><div class="ln"></div><div class="hint" id="hn">Assine aqui com o dedo</div></div><button class="lnk" id="lp" type="button">Limpar assinatura</button>'+
+  '<div class="ck"><input type="checkbox" id="ac"><label for="ac" style="all:unset;font-size:14px;line-height:1.4">Li o contrato e concordo com todas as cláusulas, inclusive com a assinatura eletrônica.</label></div>'+
+  '<button class="btn" id="go">Assinar contrato</button><div class="err" id="er"></div>'+
+  '<div class="mut" style="font-size:11px;margin-top:6px">Ao assinar, registramos seu nome, CPF, data e hora, endereço de internet (IP) e aparelho, junto com o código do documento, para comprovar a assinatura.</div></div>';
+  $('fr').srcdoc=D.html;
+  $('cp').addEventListener('input',function(){var v=this.value.replace(/\D/g,'').slice(0,11);this.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+  var cv=$('cv'),ctx,drawn=0,last=null;
+  function size(){var r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;var old=drawn?cv.toDataURL():null;cv.width=r.width*k;cv.height=r.height*k;ctx=cv.getContext('2d');ctx.scale(k,k);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';if(old){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,r.width,r.height)};im.src=old}}
+  size();window.addEventListener('resize',size);
+  function pt(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);last=pt(e);$('hn').style.display='none'});
+  cv.addEventListener('pointermove',function(e){if(!last)return;e.preventDefault();var p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();drawn+=Math.abs(p.x-last.x)+Math.abs(p.y-last.y);last=p});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){cv.addEventListener(ev,function(){last=null})});
+  $('lp').onclick=function(){ctx.clearRect(0,0,cv.width,cv.height);drawn=0;$('hn').style.display=''};
+  function trimmed(){var w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data,x0=w,y0=h,x1=0,y1=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<=x0)return cv.toDataURL('image/png');var p=8;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w,x1+p);y1=Math.min(h,y1+p);var sc=Math.min(1,500/(x1-x0));var c=document.createElement('canvas');c.width=Math.round((x1-x0)*sc);c.height=Math.round((y1-y0)*sc);c.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);return c.toDataURL('image/png')}
+  $('go').onclick=function(){
+    var er=$('er');er.textContent='';var nm=$('nm').value.trim(),cp=$('cp').value;
+    if(nm.split(/\s+/).length<2){er.textContent='Digite o nome completo.';return}
+    if(cp.replace(/\D/g,'').length!==11){er.textContent='Digite o CPF completo.';return}
+    if(drawn<60){er.textContent='Faça a sua assinatura no quadro.';return}
+    if(!$('ac').checked){er.textContent='Marque que leu e concorda com o contrato.';return}
+    var b=$('go');b.disabled=true;b.textContent='Assinando…';
+    var fuso='';try{fuso=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+    fetch('/api/assinatura?acao=assinar&t='+encodeURIComponent(T),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:nm,cpf:cp,assinatura:trimmed(),aceite:true,fuso:fuso})})
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+    .then(function(x){if(!x.ok){er.textContent=x.j.error||'Não foi possível assinar. Tente de novo.';b.disabled=false;b.textContent='Assinar contrato';return}load()})
+    .catch(function(){er.textContent='Sem conexão. Tente de novo.';b.disabled=false;b.textContent='Assinar contrato'});
+  };
+}
+function load(){
+  if(!/^[A-Za-z0-9]{20,40}$/.test(T)){$('app').innerHTML='<div class="card"><h1>Link inválido</h1><div class="mut">Confira o link que você recebeu.</div></div>';return}
+  fetch('/api/assinatura?t='+encodeURIComponent(T),{cache:'no-store'}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+    if(!x.ok){$('app').innerHTML='<div class="card"><h1>Link indisponível</h1><div class="mut">'+esc(x.j.error||'')+'</div></div>';return}
+    D=x.j;if(D.status==='assinado')renderSigned();else renderForm();
+  }).catch(function(){$('app').innerHTML='<div class="card"><h1>Sem conexão</h1><div class="mut">Verifique a internet e abra o link de novo.</div></div>'});
+}
+load();
+})();
+</script></body></html>
