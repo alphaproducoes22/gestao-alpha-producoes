@@ -6,11 +6,11 @@
    - GET  /api/backup?id=bk:…  : baixa uma cópia (só administrador).
    - PUT  /api/backup?antes=1 : cópia feita logo antes de uma restauração (não substitui a da semana).
 
-   Usa o mesmo KV da agenda (AGENDA ou VENDAS). Guarda as 12 cópias mais recentes.
+   Usa o mesmo KV da agenda (AGENDA ou VENDAS). Guarda as 35 cópias mais recentes (~30 dias).
 */
 const PROJECT = 'gestao-alpha-producoes';
 const ADMINS_PADRAO = ['alphaproducoes22@gmail.com', 'viviannyassis94@gmail.com'];
-const KEEP = 12;
+const KEEP = 35;
 const MAX = 24 * 1024 * 1024;
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const kv = (env) => env.AGENDA || env.VENDAS || null;

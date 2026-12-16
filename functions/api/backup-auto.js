@@ -18,7 +18,8 @@ const PROJECT = 'gestao-alpha-producoes';
 const API_KEY = 'AIzaSyBR6gD3Bjo57qNhQqKE1rWb2LgmhJoWY9E';
 export const ROBO = 'higor37+alpharobo@gmail.com';
 const ORIGIN = 'https://alphaproducoes.app.br';
-const EVERY = 6 * 864e5;
+const EVERY = 20 * 3600e3;   /* backup TODO DIA (dez/2026: era semanal) */
+const KEEP = 35;            /* ~30 dias + cópias de antes das atualizações */
 export const COLS = [['data', 'alpha_productions_v42'], ['suppliers', 'alpha_suppliers_v42'], ['collaborators', 'alpha_office_collaborators_v42'], ['globalCrew', 'alpha_road_crew_v42'], ['sponsors', 'alpha_sponsors_v42'], ['artistsRoster', 'alpha_artists_roster_v42'], ['artistClients', 'alpha_artist_clients_v42']];
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const kv = (env) => env.AGENDA || env.VENDAS || null;
@@ -91,10 +92,10 @@ export async function autoBackup(env, force) {
     }
     const md = { at: new Date().toISOString(), by: 'robô de backup', robot: true, bytes, raw: bytes, cont };
     await K.put(id, JSON.stringify({ robot: true, parts }), { metadata: md });
-    /* guarda só os 12 mais recentes (e apaga as partes dos que saem) */
+    /* guarda só os mais recentes (KEEP) e apaga as partes dos que saem */
     try {
       const all = (await K.list({ prefix: 'bk:' })).keys.sort((a, b) => b.name.localeCompare(a.name));
-      for (const k of all.slice(12)) {
+      for (const k of all.slice(KEEP)) {
         if ((k.metadata || {}).robot) { const v = await K.get(k.name, { type: 'json' }); for (const p of ((v && v.parts) || [])) await K.delete(p.k); }
         await K.delete(k.name);
       }
@@ -116,6 +117,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (q.get('status')) {   /* só mostra como está (sem dados) */
     const st = await K.get('robot:status', { type: 'json' }); const last = await lastBackupAt(K);
     return J({ ok: true, robo: ROBO, status: st || null, ultimoBackup: last ? new Date(last).toISOString() : null });
+  }
+  if (q.get('pre')) {   /* cópia de segurança logo antes de uma atualização do sistema entrar em uso (no máximo 1 a cada 30 min) */
+    const lp = +(await K.get('robot:lastPre')) || 0;
+    if (Date.now() - lp < 30 * 60e3) return J({ ok: true, skipped: 'cópia recente' });
+    await K.put('robot:lastPre', String(Date.now()));
+    const r = await autoBackup(env, true);
+    return J(Object.assign({ ok: !r.error, pre: true }, r));
   }
   const res = await autoBackup(env, false);
   return J(Object.assign({ ok: !res.error }, res));
