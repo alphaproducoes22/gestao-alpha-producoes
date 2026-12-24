@@ -23,7 +23,7 @@ function clean(o, old, email) {
   const e = {
     artista: txt(o.artista, 80), escritorio: txt(o.escritorio, 80), contato: txt(o.contato, 80), whats: txt(o.whats, 30),
     data: DAY.test(String(o.data || '')) ? String(o.data) : '', hora: txt(o.hora, 10),
-    local: txt(o.local, 120), endereco: txt(o.endereco, 200), cidade: txt(o.cidade, 80), uf: txt(o.uf, 2).toUpperCase(),
+    local: txt(o.local, 120), tipo: txt(o.tipo, 40), endereco: txt(o.endereco, 200), cidade: txt(o.cidade, 80), uf: txt(o.uf, 2).toUpperCase(),
     igrejaContato: txt(o.igrejaContato, 80), igrejaWhats: txt(o.igrejaWhats, 30),
     cache: num(o.cache, 1e7), pct: num(o.pct, 100),
     status: ['reservado', 'confirmado', 'cancelado'].indexOf(o.status) >= 0 ? o.status : 'confirmado',
