@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-apoio336-->
-    <script>window.ALPHA_BUILD = '20261227-apoio336';</script>
+    <!--ALPHA_BUILD:20261227-confirma337-->
+    <script>window.ALPHA_BUILD = '20261227-confirma337';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -20533,6 +20533,43 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             cell.parentElement.insertBefore(d, cell.nextSibling);
         });
     }, 300);
+})();
+</script>
+<script id="alpha-v9995">
+/* v9995: evento de artista com cachê ou comissão marcado como recebido = evento confirmado (sozinho, inclusive os antigos). */
+(function () {
+    const T = (v) => String(v == null ? '' : v).trim();
+    const PEND = /a confirmar|reservad|pendente|negocia|aguard|^$/i;
+    function pago(s) {
+        const af = s.artistFinancials || {}; const oe = s.ownerEarning || {};
+        if (af.sinalPaid || af.saldoPaid || af.apoioPago || oe.received) return true;
+        if ((af.parcelasMensais || []).some(x => x && x.paid)) return true;
+        try { if (window.AlphaPay && window.AlphaPay.received && Number(window.AlphaPay.received(af)) > 0) return true; } catch (e) {}
+        return false;
+    }
+    function sweep() {
+        const app = window.app; if (!app || !app.currentUser || !app.perm || app.__viewAs || !Array.isArray(app.data) || !app.data.length) return;
+        const p = app.perm; let n = 0;
+        app.data.forEach(it => {
+            if (!it || !it.artistId) return; if (/cancelad/i.test(T(it.status)) && it.kind !== 'tour') return;
+            if (!(p.admin || (p.can && (p.can('artist:' + it.artistId, 'edit') || p.can('item:' + it.id, 'edit'))))) return;
+            const L = it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : []);
+            L.forEach(s => {
+                if (!s || /cancelad|confirmad|realizad|conclu|fechad/i.test(T(s.status))) return;
+                if (!PEND.test(T(s.status)) && !s.reservado && !it.reservado) return;
+                if (!pago(s)) return;
+                s.status = 'Confirmado'; if (s.reservado) s.reservado = false;
+                if (it.kind !== 'tour') { if (PEND.test(T(it.status)) || !/confirmad/i.test(T(it.status))) it.status = 'Confirmado'; if (it.reservado) it.reservado = false; }
+                n++;
+            });
+        });
+        if (n) {
+            try { app.saveWithFeedback(); } catch (e) { try { app.save(); } catch (z) {} } try { app.render(); } catch (e) {}
+            try { const el = document.createElement('div'); el.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;max-width:320px;background:#111827;color:#fff;border-left:4px solid #22c55e;border-radius:12px;padding:12px 14px;font:13px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3)';
+                el.innerHTML = '✅ <b>' + (n === 1 ? '1 evento confirmado' : n + ' eventos confirmados') + '</b><div style="opacity:.8;margin-top:4px">Já tinham cachê ou comissão marcados como recebidos.</div>'; document.body.appendChild(el); setTimeout(() => el.remove(), 6000); } catch (e) {}
+        }
+    }
+    setTimeout(sweep, 6000); setInterval(sweep, 4000);
 })();
 </script>
 <style id="alpha-v5600-tema-elegante">
