@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-viewas332-->
-    <script>window.ALPHA_BUILD = '20261227-viewas332';</script>
+    <!--ALPHA_BUILD:20261227-logos333-->
+    <script>window.ALPHA_BUILD = '20261227-logos333';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -20237,6 +20237,54 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     window.open = function (u) { try { if (typeof u === 'string' && MAP_RE.test(u)) { choose(u); return { closed: false, focus() {}, close() {} }; } } catch (e) {} return rawOpen.apply(window, arguments); };
 })();
 </script>
+<script id="alpha-v9970">
+/* v9970: TODO PDF do sistema sai com a logo da Alpha Produções — e a logo do evento / do artista, quando existir */
+(function () {
+    const K = (src) => String(src || '').slice(0, 180);
+    const T = (v) => String(v == null ? '' : v).trim();
+    const up = (v) => T(v).toUpperCase();
+    function logosFor(h) {
+        const H = h.toUpperCase(); const out = [];
+        const has = (src) => !src || h.indexOf(K(src)) >= 0;
+        const alpha = window.ALPHA_LOGO_PNG;
+        const alphaIn = has(alpha) || /logo-alpha\.png/i.test(h) || /alt="Alpha Produ/i.test(h);
+        const add = (src, alt) => { if (src && !has(src) && !out.some(o => o.src === src)) out.push({ src: src, alt: alt }); };
+        const app = window.app;
+        const evs = [];
+        try { if (app && app.getActiveParent) { const par = app.getActiveParent(); if (par) evs.push(par); } } catch (e) {}
+        try { const c = window.AlphaArtHome && window.AlphaArtHome.cur && window.AlphaArtHome.cur(); if (c && c.it) evs.push(c.it); } catch (e) {}
+        const inPdf = (par) => { const t = up(par.title); return t.length >= 3 && H.indexOf(t) >= 0; };
+        evs.forEach(par => { if (inPdf(par)) { try { add(window.__alphaTourLogo && window.__alphaTourLogo(par), T(par.title)); } catch (e) {} } });
+        try {
+            const R = (app && app.artistsRoster) || []; const ids = [];
+            evs.forEach(par => { if (par.artistId && inPdf(par)) ids.push(String(par.artistId)); });
+            const named = R.filter(a => up(a.name).length >= 3 && H.indexOf(up(a.name)) >= 0);
+            if (named.length <= 3) named.forEach(a => ids.push(String(a.id)));
+            ids.forEach(id => { const a = R.find(x => String(x.id) === id); if (a) add(window.__alphaArtLogo && window.__alphaArtLogo(a), T(a.name)); });
+        } catch (e) {}
+        return { alpha: alphaIn ? '' : alpha, others: out };
+    }
+    function stamp(h) {
+        if (typeof h !== 'string' || h.indexOf('data-alpha-stamp') >= 0) return h;
+        const m = /<body[^>]*>/i.exec(h); if (!m) return h;
+        const L = logosFor(h); if (!L.alpha && !L.others.length) return h;
+        const img = (src, alt) => '<img src="' + src + '" alt="' + String(alt || '').replace(/"/g, '&quot;') + '" style="height:44px;width:auto;max-width:170px;object-fit:contain;display:block">';
+        const bar = '<div data-alpha-stamp="1" style="display:flex;align-items:center;justify-content:' + (L.alpha ? 'space-between' : 'flex-end') + ';gap:16px;padding:0 0 10px;margin:0 0 14px;border-bottom:1px solid #e5e5e5;-webkit-print-color-adjust:exact;print-color-adjust:exact">' +
+            (L.alpha ? img(L.alpha, 'Alpha Produções') : '') + '<div style="display:flex;align-items:center;gap:14px">' + L.others.map(o => img(o.src, o.alt)).join('') + '</div></div>';
+        const i = m.index + m[0].length; return h.slice(0, i) + bar + h.slice(i);
+    }
+    window.__alphaPdfStamp = stamp;
+    function patchDoc(d) {
+        try { if (!d || d.__alphaStamped || typeof d.write !== 'function') return; const ow = d.write; d.write = function () { return ow.apply(this, Array.prototype.map.call(arguments, x => stamp(x))); }; d.__alphaStamped = true; } catch (e) {}
+    }
+    const prevOpen = window.open;
+    window.open = function () { const w = prevOpen.apply(window, arguments); try { if (w && w.document) patchDoc(w.document); } catch (e) {} return w; };
+    try {
+        const D = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentDocument');
+        if (D && D.get) Object.defineProperty(HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, enumerable: D.enumerable, get() { const d = D.get.call(this); patchDoc(d); return d; } });
+    } catch (e) {}
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -20568,6 +20616,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         finP(p) { ST.finP = p; paint(true); },
         finFull() { this.view('fin'); },
         open(pid, sid) { this.ev(pid, sid); },
+        cur() { return ST.view === 'show' || ST.view === 'logi' ? curShow() : null; },
         pdfScreen(on) { this.view(on ? 'pdf' : 'home'); },
         month(k) { ST.pdfMonth = k; paint(true); },
         pdf() { makePdf(); }
@@ -20582,7 +20631,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const tr = rows.map(e => { const d = parse(e.date); return '<tr' + (reserved(e) ? ' class="rv"' : '') + '><td class="dt">' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '<small>' + WD[d.getDay()] + '</small></td><td><b>' + esc(cityOf(e.s) || '—') + '</b></td><td>' + esc(T(e.s.venue) || '—') + '</td><td>' + esc(T(e.it.title) || '') + (reserved(e) ? '<br>' + RES_PDF : '') + '</td><td>' + esc(e.hm || e.time || '') + '</td></tr>'; }).join('');
         return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Agenda ' + esc(m.nome) + ' ' + m.ano + ' - ' + esc(nm) + '</title>' +
             '<style>body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:28px}h1{font-size:24px;margin:0}p.s{margin:4px 0 18px;color:#555;font-size:13px}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid ' + PY + ';padding-bottom:10px;margin-bottom:16px}.brand{font-size:12px;font-weight:bold;color:#444;letter-spacing:.05em}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:11px;text-transform:uppercase;color:#666;border-bottom:1px solid #ccc;padding:6px 8px}td{padding:10px 8px;border-bottom:1px solid #e5e5e5;vertical-align:top}td.dt{font-weight:bold;font-size:16px;white-space:nowrap}td.dt small{display:block;font-weight:normal;font-size:11px;color:#666}.vazio{color:#666;padding:20px 0}tr.rv td{background:#FFF6D6}.res{display:inline-block;margin-top:4px;font-size:11px;font-weight:bold;color:#6B4E00;border:1px dashed #B88600;border-radius:10px;padding:2px 8px;background:#FFE7A3}.leg{margin-top:12px;font-size:12px;color:#555}.no-print{margin-top:20px}@media print{.no-print{display:none}}</style></head><body>' +
-            '<div class="top"><div><h1>Agenda de ' + esc(m.nome) + ' ' + m.ano + '</h1><p class="s" style="margin-bottom:0">' + esc(nm) + ' • ' + rows.length + (rows.length === 1 ? ' data' : ' datas') + '</p></div><div class="brand">ALPHA PRODUÇÕES</div></div>' +
+            '<div class="top"><div><h1>Agenda de ' + esc(m.nome) + ' ' + m.ano + '</h1><p class="s" style="margin-bottom:0">' + esc(nm) + ' • ' + rows.length + (rows.length === 1 ? ' data' : ' datas') + '</p></div><div class="brand" style="display:flex;align-items:center;gap:14px">' + (window.__alphaArtLogo && window.__alphaArtLogo(artistId()) ? '<img src="' + window.__alphaArtLogo(artistId()) + '" alt="' + esc(artName()) + '" style="height:48px;width:auto;max-width:160px;object-fit:contain">' : '') + (window.ALPHA_LOGO_PNG ? '<img src="' + window.ALPHA_LOGO_PNG + '" alt="Alpha Produções" style="height:48px;width:auto">' : 'ALPHA PRODUÇÕES') + '</div></div>' +
             (rows.length ? '<table><thead><tr><th>Data</th><th>Cidade</th><th>Igreja / Local</th><th>Evento</th><th>Horário</th></tr></thead><tbody>' + tr + '</tbody></table>' : '<div class="vazio">Nenhum show cadastrado neste mês.</div>') + (rows.some(reserved) ? '<div class="leg">Atenção: as datas marcadas como RESERVADO ainda não estão confirmadas.</div>' : '') +
             '<div class="no-print"><button onclick="window.print()" style="padding:10px 16px;font-weight:bold;border:0;border-radius:8px;background:' + PY + ';cursor:pointer">Salvar em PDF / Imprimir</button></div></body></html>';
     }
@@ -20863,7 +20912,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const anyOpen = L.some(r => r.bandOpen > 0); const noEq = !eq;
         const css = 'body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:26px;font-size:12px}h1{font-size:20px;margin:0}h2{font-size:14px;margin:22px 0 8px}.top{border-bottom:3px solid #F5B301;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}.brand{font-size:11px;font-weight:bold;color:#444}.muted{color:#666}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:10px;text-transform:uppercase;color:#666;border-bottom:1px solid #bbb;padding:5px 6px}td{padding:6px;border-bottom:1px solid #e5e5e5;vertical-align:top}.n{text-align:right;white-space:nowrap}tr.tot td{font-weight:bold;border-top:2px solid #222;border-bottom:0}.lc{border:1px solid #ddd;border-radius:8px;padding:12px 14px}.lc div{display:flex;justify-content:space-between;padding:4px 0}.lc .res{border-top:2px solid #222;margin-top:6px;padding-top:8px;font-weight:bold;font-size:14px}.aviso{margin-top:18px;padding:10px 12px;background:#FFF6D6;border:1px solid #F5B301;border-radius:8px;font-size:11px;line-height:1.5}.no-print{margin-top:18px}@media print{.no-print{display:none}}';
         const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Informe de cachês ' + yr + ' - ' + esc(art.name || '') + '</title><style>' + css + '</style></head><body>' +
-            '<div class="top"><div><h1>Informe de cachês ' + yr + '</h1><div class="muted">' + esc(art.name || '') + ' • ano-base ' + yr + ' • ' + L.length + ' eventos</div></div><div class="brand">ALPHA PRODUÇÕES</div></div>' +
+            '<div class="top"><div><h1>Informe de cachês ' + yr + '</h1><div class="muted">' + esc(art.name || '') + ' • ano-base ' + yr + ' • ' + L.length + ' eventos</div></div><div class="brand" style="display:flex;align-items:center;gap:14px">' + (window.__alphaArtLogo && window.__alphaArtLogo(aid) ? '<img src="' + window.__alphaArtLogo(aid) + '" alt="' + esc(art.name || '') + '" style="height:48px;width:auto;max-width:160px;object-fit:contain">' : '') + (window.ALPHA_LOGO_PNG ? '<img src="' + window.ALPHA_LOGO_PNG + '" alt="Alpha Produções" style="height:48px;width:auto">' : 'ALPHA PRODUÇÕES') + '</div></div>' +
             '<h2>Resumo do ano (livro-caixa)</h2><div class="lc"><div><span>Cachês recebidos dos contratantes</span><b>' + money(S('rec')) + '</b></div><div><span>(−) Comissão paga ao escritório</span><span>' + money(S('comm')) + '</span></div><div><span>(−) Pagamento da banda e equipe</span><span>' + money(S('band')) + '</span></div><div class="res"><span>Líquido do artista</span><span>' + money(S('net')) + '</span></div></div>' +
             '<h2>Por mês</h2><table><tr><th>Mês</th><th class="n">Eventos</th><th class="n">Recebido</th><th class="n">Comissão</th><th class="n">Banda/equipe</th><th class="n">Líquido</th></tr>' +
             mrows.map(x => '<tr><td>' + x.nm + '</td><td class="n">' + x.n + '</td><td class="n">' + money(x.rec) + '</td><td class="n">' + money(x.comm) + '</td><td class="n">' + money(x.band) + '</td><td class="n">' + money(x.net) + '</td></tr>').join('') +
