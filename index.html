@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-reemb335-->
-    <script>window.ALPHA_BUILD = '20261227-reemb335';</script>
+    <!--ALPHA_BUILD:20261227-apoio336-->
+    <script>window.ALPHA_BUILD = '20261227-apoio336';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -18516,11 +18516,11 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     }
     function parcelas(af, evDate) {
         const L = []; const mode = af.payMode || '';
-        if (mode === 'avista') { L.push({ k: 'À vista', v: Number(af.saldoValue || af.contractedValue || 0), d: af.saldoDate || evDate, p: !!af.saldoPaid }); return L; }
+        if (mode === 'avista') { L.push({ k: 'À vista', v: Number(af.saldoValue || af.contractedValue || 0), d: af.saldoDate || evDate, p: !!af.saldoPaid }); return L.concat((Number(af.apoioLog || 0) > 0 ? [{ k: 'Apoio logístico', v: Number(af.apoioLog), d: af.saldoDate || evDate, p: !!af.apoioPago }] : [])); }
         if (Number(af.sinalValue || 0) > 0) L.push({ k: 'Sinal', v: Number(af.sinalValue), d: af.sinalDate || evDate, p: !!af.sinalPaid });
         if (mode === 'sinal_parcelas') (af.parcelasMensais || []).forEach((x, i) => L.push({ k: 'Parcela ' + (i + 1), v: Number(x.value || 0), d: x.dueDate || evDate, p: !!x.paid }));
         else if (Number(af.saldoValue || 0) > 0) L.push({ k: 'Saldo', v: Number(af.saldoValue), d: af.saldoDate || evDate, p: !!af.saldoPaid });
-        return L.filter(x => x.v > 0);
+        return L.concat((Number(af.apoioLog || 0) > 0 ? [{ k: 'Apoio logístico', v: Number(af.apoioLog), d: af.saldoDate || evDate, p: !!af.apoioPago }] : [])).filter(x => x.v > 0);
     }
     function rows(app, aid) {
         return showsOf(app, aid).map(({ it, s, st }) => {
@@ -19445,11 +19445,11 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     /* ---------- dados ---------- */
     function parts(af, evDate) {
         const L = []; const mode = af.payMode || '';
-        if (mode === 'avista') { L.push({ key: 'saldo', k: 'Pagamento à vista', v: Number(af.saldoValue || af.contractedValue || 0), d: af.saldoDate || evDate, p: !!af.saldoPaid }); return L.filter(x => x.v > 0); }
+        if (mode === 'avista') { L.push({ key: 'saldo', k: 'Pagamento à vista', v: Number(af.saldoValue || af.contractedValue || 0), d: af.saldoDate || evDate, p: !!af.saldoPaid }); return L.concat((Number(af.apoioLog || 0) > 0 ? [{ key: 'apoio', k: 'Apoio logístico', v: Number(af.apoioLog), d: af.saldoDate || evDate, p: !!af.apoioPago }] : [])).filter(x => x.v > 0); }
         if (Number(af.sinalValue || 0) > 0) L.push({ key: 'sinal', k: 'Sinal', v: Number(af.sinalValue), d: af.sinalDate || evDate, p: !!af.sinalPaid });
         if (mode === 'sinal_parcelas') (af.parcelasMensais || []).forEach((x, i) => L.push({ key: 'p' + i, k: 'Parcela ' + (i + 1), v: Number(x.value || 0), d: x.dueDate || evDate, p: !!x.paid }));
         else if (Number(af.saldoValue || 0) > 0) L.push({ key: 'saldo', k: 'Saldo', v: Number(af.saldoValue), d: af.saldoDate || evDate, p: !!af.saldoPaid });
-        return L.filter(x => x.v > 0);
+        return L.concat((Number(af.apoioLog || 0) > 0 ? [{ key: 'apoio', k: 'Apoio logístico', v: Number(af.apoioLog), d: af.saldoDate || evDate, p: !!af.apoioPago }] : [])).filter(x => x.v > 0);
     }
     function shows(app) {
         const out = [];
@@ -19550,7 +19550,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         pago(i) {
             const r = CUR[i]; if (!r) return; if (!confirm('Dar baixa: ' + r.p.k + ' de ' + brl(r.p.v) + ' — ' + r.evento + '?')) return;
             const af = r.af; const k = r.p.key;
-            if (k === 'sinal') af.sinalPaid = true; else if (k === 'saldo') af.saldoPaid = true; else { const j = +k.slice(1); if (af.parcelasMensais && af.parcelasMensais[j]) af.parcelasMensais[j].paid = true; }
+            if (k === 'sinal') af.sinalPaid = true; else if (k === 'saldo') af.saldoPaid = true; else if (k === 'apoio') af.apoioPago = true; else { const j = +k.slice(1); if (af.parcelasMensais && af.parcelasMensais[j]) af.parcelasMensais[j].paid = true; }
             save(); paint();
         },
         abrir(i) { const r = CUR[i]; if (!r) return; AlphaCobra.fechar(); try { window.app.openShow(r.it.id, r.s.id, 'artist_fee'); } catch (e) {} },
@@ -20516,6 +20516,25 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     const t = setInterval(() => { if (hookSave()) clearInterval(t); }, 700);
 })();
 </script>
+<script id="alpha-v9990">
+/* v9990: APOIO LOGÍSTICO (combustível, deslocamento…) separado do cachê do artista — não entra na comissão; o contratante paga junto. */
+(function () {
+    const IN = "input[onchange*=\"updateArtistFinField('contractedValue'\"]";
+    setInterval(() => {
+        const app = window.app; if (!app || !app.getActiveShow) return;
+        document.querySelectorAll(IN).forEach(inp => {
+            const cell = inp.parentElement; if (!cell || !cell.parentElement || cell.parentElement.querySelector('[data-a9990]')) return;
+            const s = app.getActiveShow(); if (!s) return; const af = s.artistFinancials || {};
+            const v = Number(af.apoioLog || 0);
+            const d = document.createElement('div'); d.setAttribute('data-a9990', '1');
+            d.innerHTML = '<label class="text-[10px] uppercase font-bold status-info block mb-1" title="Combustível, deslocamento… pago pelo contratante junto com o cachê. Não entra na comissão.">+ Apoio logístico (R$)</label>' +
+                '<input type="number" step="0.01" min="0" value="' + (v || '') + '" placeholder="0 = já incluso no cachê" onchange="app.updateArtistFinField(\'apoioLog\', Math.max(0, Number(this.value) || 0))" class="w-full h-9 bg-alpha-card border border-alpha-border rounded-lg px-3 status-info font-extrabold text-sm">' +
+                (v > 0 ? '<div class="text-[10px] text-alpha-muted mt-1">Contratante paga: <b class="text-alpha-title">' + (Number(af.contractedValue || 0) + v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '</b></div><label class="flex items-center gap-1.5 mt-1 text-[11px] text-alpha-muted cursor-pointer"><input type="checkbox" ' + (af.apoioPago ? 'checked' : '') + ' onchange="app.updateArtistFinField(\'apoioPago\', this.checked)"> apoio já recebido</label>' : '<div class="text-[10px] text-alpha-muted mt-1">Combustível etc. Fora da comissão.</div>');
+            cell.parentElement.insertBefore(d, cell.nextSibling);
+        });
+    }, 300);
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -21034,10 +21053,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
                 if (!s || !parse(s.date) || /cancelad/i.test(String(s.status || ''))) return;
                 let m = {}; try { m = a.getArtistFinMetrics(s) || {}; } catch (e) {}
                 const contr = Number(m.contracted || 0), rec = Math.min(Number(m.received || 0), contr || Number(m.received || 0)), comm = Number(m.commVal || 0);
-                const b = bandOf(aid, it, s, ST.eq);
-                if (!contr && !b.tot) return;
+                const b = bandOf(aid, it, s, ST.eq); const af0 = s.artistFinancials || {}; const ap = Number(af0.apoioLog || 0), apR = af0.apoioPago ? ap : 0;
+                if (!contr && !b.tot && !ap) return;
                 const e = { it: it, s: s, pid: it.id, sid: s.id, date: s.date };
-                out.push({ e: e, date: s.date, title: T(it.kind === 'tour' ? (T(it.title) + ' — ' + cityOf(s)) : (T(it.title) || T(s.venue))) || 'Evento', city: cityOf(s), contr, rec, arec: Math.max(0, contr - rec), comm, band: b.tot, net: contr - comm - b.tot, res: reserved(e) });
+                out.push({ e: e, date: s.date, title: T(it.kind === 'tour' ? (T(it.title) + ' — ' + cityOf(s)) : (T(it.title) || T(s.venue))) || 'Evento', city: cityOf(s), contr, ap, rec: rec + apR, arec: Math.max(0, contr - rec) + (ap - apR), comm, band: b.tot, net: contr + ap - comm - b.tot, res: reserved(e) });
             }); });
         return out.sort((x, y) => x.date.localeCompare(y.date));
     }
@@ -21059,13 +21078,13 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const rows = R0.length ? R0.map(r => { const d = parse(r.date); return '<button type="button" onclick="AlphaArtHome.ev(\'' + esc(r.e.pid) + '\',\'' + esc(r.e.sid) + '\')" style="' + card + ';padding:12px;display:flex;gap:12px;align-items:flex-start;text-align:left;color:' + INK + ';cursor:pointer;font-family:inherit">' +
             '<span style="background:' + HOV + ';border-radius:12px;width:48px;height:52px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:19px;font-weight:800;line-height:1">' + pad(d.getDate()) + '</span><span style="font-size:11px;font-weight:700;color:' + MUT + '">' + MESC[d.getMonth()] + '</span></span>' +
             '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700">' + esc(r.title) + '</span>' + (r.res ? RES_UI : '') +
-            '<span style="display:grid;grid-template-columns:auto auto;gap:2px 10px;font-size:12.5px;margin-top:6px;color:' + TXT + '"><span>Cachê</span><span style="text-align:right">' + money(r.contr) + '</span><span>(−) Comissão</span><span style="text-align:right">' + money(r.comm) + '</span><span>(−) Banda/equipe</span><span style="text-align:right">' + money(r.band) + '</span><span style="font-weight:800;color:' + INK + '">Seu líquido</span><span style="text-align:right;font-weight:800;color:' + INK + '">' + money(r.net) + '</span>' +
+            '<span style="display:grid;grid-template-columns:auto auto;gap:2px 10px;font-size:12.5px;margin-top:6px;color:' + TXT + '"><span>Cachê</span><span style="text-align:right">' + money(r.contr) + '</span>' + (r.ap ? '<span>(+) Apoio logístico</span><span style="text-align:right">' + money(r.ap) + '</span>' : '') + '<span>(−) Comissão</span><span style="text-align:right">' + money(r.comm) + '</span><span>(−) Banda/equipe</span><span style="text-align:right">' + money(r.band) + '</span><span style="font-weight:800;color:' + INK + '">Seu líquido</span><span style="text-align:right;font-weight:800;color:' + INK + '">' + money(r.net) + '</span>' +
             (r.arec > 0.004 ? '<span style="color:' + (r.date < today ? '#DC2626' : MUT) + '">' + (r.date < today ? 'Atrasado' : 'A receber') + '</span><span style="text-align:right;color:' + (r.date < today ? '#DC2626' : MUT) + '">' + money(r.arec) + '</span>' : '<span style="color:#16A34A">Recebido</span><span style="text-align:right;color:#16A34A">✓</span>') + '</span></span></button>'; }).join('')
             : '<div style="font-size:14px;color:' + MUT + '">Nenhum show com valor neste período.</div>';
         return wrap(head('Financeiro') + '<div style="display:flex;gap:8px">' + tabs + '</div>' +
             '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">' +
-            k('Seu líquido', money(S('net')), 'cachês − comissão − banda/equipe', true) +
-            k('Cachês', money(S('contr')), R0.length + (R0.length === 1 ? ' show' : ' shows')) + k('A receber', money(S('arec')), 'ainda não pago pelo contratante') +
+            k('Seu líquido', money(S('net')), 'cachês' + (S('ap') ? ' + apoio logístico' : '') + ' − comissão − banda/equipe', true) +
+            k('Cachês', money(S('contr')), R0.length + (R0.length === 1 ? ' show' : ' shows') + (S('ap') ? ' • + ' + money(S('ap')) + ' de apoio logístico' : '')) + k('A receber', money(S('arec')), 'ainda não pago pelo contratante') +
             k('Já recebido', money(S('rec')), '') + k('Comissão do escritório', money(S('comm')), '') +
             k('Banda/equipe', money(S('band')), ST.eq ? '' : 'carregando…') + k('Atrasado', money(late.reduce((t, r) => t + r.arec, 0)), late.length ? late.length + (late.length === 1 ? ' show já passou' : ' shows já passaram') : 'nada atrasado') +
             '</div>' + chart + label('Show por show') + rows +
