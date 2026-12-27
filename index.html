@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-tecsom343-->
-    <script>window.ALPHA_BUILD = '20261227-tecsom343';</script>
+    <!--ALPHA_BUILD:20261227-mapa344-->
+    <script>window.ALPHA_BUILD = '20261227-mapa344';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -8527,10 +8527,34 @@ window.addEventListener('load', () => {
         const line = [[roadNum, sub].filter(Boolean).join(' - '), [cid, uf].filter(Boolean).join(' - ')].filter(Boolean).join(', ') + (a.postcode ? ', ' + a.postcode : '');
         return { name: name, addr: line || it.display_name || '', city: cid, lat: it.lat, lon: it.lon };
     }
+    /* v10000: 2º serviço de mapa gratuito (Photon/OpenStreetMap), melhor para nomes de igrejas e lugares */
+    async function photon(q, bb, signal) {
+        let u = 'https://photon.komoot.io/api/?limit=8&q=' + encodeURIComponent(q);
+        if (bb) u += '&bbox=' + [bb.w - 0.05, bb.s - 0.05, bb.e + 0.05, bb.n + 0.05].join(',') + '&lat=' + ((bb.s + bb.n) / 2) + '&lon=' + ((bb.w + bb.e) / 2);
+        try { const r = await fetch(u, { signal }); if (!r.ok) return []; const j = await r.json(); return (j.features || []).filter(f => (f.properties || {}).countrycode === 'BR'); } catch (e) { if (e && e.name === 'AbortError') throw e; return []; }
+    }
+    const UF = { 'acre': 'AC', 'alagoas': 'AL', 'amapá': 'AP', 'amazonas': 'AM', 'bahia': 'BA', 'ceará': 'CE', 'distrito federal': 'DF', 'espírito santo': 'ES', 'goiás': 'GO', 'maranhão': 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', 'minas gerais': 'MG', 'pará': 'PA', 'paraíba': 'PB', 'paraná': 'PR', 'pernambuco': 'PE', 'piauí': 'PI', 'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS', 'rondônia': 'RO', 'roraima': 'RR', 'santa catarina': 'SC', 'são paulo': 'SP', 'sergipe': 'SE', 'tocantins': 'TO' };
+    function fmtP(f) {
+        const a = f.properties || {}; const road = a.street || ''; const roadNum = road ? road + (a.housenumber ? ', ' + a.housenumber : '') : '';
+        const sub = a.district || a.locality || ''; const cid = a.city || a.county || ''; const uf = UF[String(a.state || '').toLowerCase()] || '';
+        let name = a.name || roadNum || ''; const line = [[roadNum, sub].filter(Boolean).join(' - '), [cid, uf].filter(Boolean).join(' - ')].filter(Boolean).join(', ') + (a.postcode ? ', ' + a.postcode : '');
+        const c = (f.geometry || {}).coordinates || []; return { name: name, addr: line, city: cid, lat: c[1], lon: c[0] };
+    }
+    const GLINK = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.)/i;
+    async function fromLink(link, signal) {
+        const r = await fetch('/api/mapslink?u=' + encodeURIComponent(link.trim()), { signal }); const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.error || 'link');
+        let f = { name: j.name || '', addr: '', city: '', lat: j.lat, lon: j.lon, url: j.url || link.trim() };
+        if (j.lat != null) { try { const rr = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=pt-BR&lat=' + j.lat + '&lon=' + j.lon, { signal }); const it = await rr.json(); const g = fmt(it); f.addr = g.addr; f.city = g.city; if (!f.name) f.name = g.name; } catch (e) { if (e && e.name === 'AbortError') throw e; } }
+        if (!f.addr && f.name) { const L = await nom('limit=1&q=' + encodeURIComponent(f.name + ', Brasil'), signal); if (L && L[0]) { const g = fmt(L[0]); f.addr = g.addr; f.city = g.city; } }
+        return f;
+    }
     async function searchPlaces(query, city, uf, signal) {
         const q = query.trim(); const out = []; const seen = new Set();
         const add = (arr) => (arr || []).forEach(it => { const f = fmt(it); const k = (f.name + '|' + f.addr).toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(f); } });
+        const addP = (arr) => (arr || []).forEach(it => { const f = fmtP(it); if (!f.name) return; const k = (f.name + '|' + f.addr).toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(f); } });
         let bb = null; if (city) bb = await cityBox(city, uf || '', signal);
+        addP(await photon(q + (city ? ' ' + city : ''), bb, signal));
         if (bb) {
             const padX = 0.04, padY = 0.04;
             add(await nom('limit=8&bounded=1&viewbox=' + [bb.w - padX, bb.n + padY, bb.e + padX, bb.s - padY].join(',') + '&q=' + encodeURIComponent(q), signal));
@@ -8539,13 +8563,13 @@ window.addEventListener('load', () => {
         if (!out.length) add(await nom('limit=6&q=' + encodeURIComponent(q), signal));
         const c = String(city || '').toLowerCase();
         out.sort((x, y) => ((y.city || '').toLowerCase() === c ? 1 : 0) - ((x.city || '').toLowerCase() === c ? 1 : 0));
-        return out.slice(0, 8);
+        return out.slice(0, 10);
     }
     function renderBox(box, items, query, city, pick) {
         const gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query + (city ? ' ' + city : ''));
         let h = items.map((f, i) => '<div data-i="' + i + '" class="alpha-place p-2.5 border-b border-alpha-border hover:bg-alpha-card cursor-pointer text-xs text-alpha-title"><strong>📍 ' + esc(f.name) + '</strong><br><span class="text-[10px] text-alpha-muted">' + esc(f.addr) + '</span></div>').join('');
         if (!items.length) h = '<div class="p-2.5 text-xs text-alpha-muted">Nenhum local encontrado. Tente só o nome principal (ex: "Igreja Batista Central") ou digite o endereço à mão.</div>';
-        h += '<a href="' + gm + '" target="_blank" rel="noopener" class="block p-2.5 text-[11px] font-bold text-alpha-yellow hover:bg-alpha-card">🔎 Não achou? Procurar no Google Maps</a>';
+        h += '<a href="' + gm + '" target="_blank" rel="noopener" class="block p-2.5 text-[11px] font-bold text-alpha-yellow hover:bg-alpha-card">🔎 Não achou? Abrir no Google Maps (em outra aba)</a><div class="px-2.5 pb-2.5 text-[10px] text-alpha-muted">Lá no Google Maps, toque em <b>Compartilhar → Copiar link</b> e cole o link aqui neste campo: o sistema preenche nome e endereço sozinho.</div>';
         box.innerHTML = h; box.classList.remove('hidden');
         box.onclick = (ev) => { const d = ev.target.closest && ev.target.closest('.alpha-place'); if (!d) return; const f = items[Number(d.getAttribute('data-i'))]; if (f) { pick(f); box.classList.add('hidden'); } };
     }
@@ -8558,6 +8582,12 @@ window.addEventListener('load', () => {
             tmr = setTimeout(async () => {
                 ctl = new AbortController(); const my = ++lastReq.id;
                 const city = (document.getElementById(cityId) || {}).value || '', uf = (document.getElementById(ufId) || {}).value || '';
+                if (GLINK.test(query.trim())) {
+                    box.innerHTML = '<div class="p-2.5 text-xs text-alpha-muted">📍 Lendo o link do Google Maps…</div>'; box.classList.remove('hidden');
+                    try { const f = await fromLink(query, ctl.signal); if (my !== lastReq.id) return; renderBox(box, [f], f.name, f.city, pick); }
+                    catch (e) { if (e && e.name === 'AbortError') return; box.innerHTML = '<div class="p-2.5 text-xs text-alpha-muted">Não consegui ler esse link. Confira se é o link de <b>Compartilhar</b> do Google Maps, ou digite o nome do local.</div>'; }
+                    return;
+                }
                 box.innerHTML = '<div class="p-2.5 text-xs text-alpha-muted">🔎 Buscando locais em ' + esc(city || 'todo o Brasil') + '…</div>'; box.classList.remove('hidden');
                 try {
                     const items = await searchPlaces(query, city, uf, ctl.signal);
@@ -8573,7 +8603,7 @@ window.addEventListener('load', () => {
         if (!window.app || !app.selectArtistPlaceItem || !app.selectPlaceItem) return false;
         if (app.__placesV8) return true; app.__placesV8 = true;
         app.searchPlacesAutocompleteArtist = makeSearch('ae-places-results', 'ae-uf', 'ae-city', (f) => app.selectArtistPlaceItem(f.name, f.addr));
-        const mk = (ctx, ufId, cityId) => makeSearch(ctx + '-places-results', ufId, cityId, (f) => app.selectPlaceItem(ctx, f.name, f.addr, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.name + ', ' + f.addr)));
+        const mk = (ctx, ufId, cityId) => makeSearch(ctx + '-places-results', ufId, cityId, (f) => app.selectPlaceItem(ctx, f.name, f.addr, f.url || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.name + ', ' + f.addr)));
         const sc = { 'create': mk('create', 'input-uf', 'input-municipio'), 'edit-city': mk('edit-city', 'edit-city-uf', 'edit-city-municipio') };
         const old = app.searchPlacesAutocomplete;
         app.searchPlacesAutocomplete = function (query, ctx) { const f = sc[ctx || 'create']; return f ? f.call(this, query) : old.apply(this, arguments); };
@@ -20261,7 +20291,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         return '';
     }
     const rawOpen = window.open.bind(window);
-    function go(u) { const w = rawOpen(u, '_blank', 'noopener'); if (!w) location.href = u; }
+    function go(u) { let w = null; try { w = rawOpen(u, '_blank'); } catch (e) {} if (w) { try { w.opener = null; } catch (e) {} return; } const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }   /* v10000: abre SEMPRE em outra aba — o sistema (e o que está sendo preenchido) nunca é fechado */
     function close() { const el = document.getElementById('a99-mapchoice'); if (el) el.remove(); }
     const ICO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
     const ICO2 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5A8 8 0 1 1 20 12c0 3-2 5.5-5 6.3L13 20l-1.3-1.6A8 8 0 0 1 4 15.5z"/><circle cx="9.5" cy="11" r=".9" fill="currentColor"/><circle cx="14.5" cy="11" r=".9" fill="currentColor"/><path d="M9.5 14a3.5 3.5 0 0 0 5 0"/></svg>';
@@ -20709,6 +20739,45 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         f.__a9999 = true; app.renderSpecsTab = f; return true;
     }
     const t = setInterval(() => { if (hook()) clearInterval(t); }, 600);
+})();
+</script>
+<script id="alpha-v10000">
+/* v10000: RASCUNHO AUTOMÁTICO do cadastro de evento — se a pessoa sair do sistema (abrir o mapa, o WhatsApp, atualizar…)
+   e voltar, o que já estava preenchido volta sozinho. O rascunho some quando o evento é salvo. */
+(function () {
+    const MODALS = ['artist-event-modal', 'create-modal'];
+    const K = (id) => 'alpha_draft_' + id;
+    const fields = (md) => Array.from(md.querySelectorAll('input[id], select[id], textarea[id]')).filter(el => el.type !== 'file' && el.type !== 'hidden' && el.type !== 'password' && el.type !== 'submit' && el.type !== 'button');
+    function save(md) { try { const v = {}; let any = false; fields(md).forEach(el => { const x = el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? '1' : '') : el.value; v[el.id] = x; if (x && el.type !== 'checkbox' && !/^(ae-type|ae-uf|input-uf|ae-comm-pct|ae-status)$/.test(el.id)) any = true; }); if (any) localStorage.setItem(K(md.id), JSON.stringify({ at: Date.now(), ctx: (window.app && window.app.activeArtistId) || '', v: v })); } catch (e) {} }
+    function toast(md) {
+        const old = document.getElementById('a10000-t'); if (old) old.remove();
+        const t = document.createElement('div'); t.id = 'a10000-t'; t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;background:#111827;color:#fff;border-left:4px solid #F5B301;border-radius:12px;padding:10px 14px;font:13px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;max-width:92vw';
+        t.innerHTML = '<span>↩️ Voltamos com o que você estava preenchendo.</span><button style="background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit">Começar do zero</button>';
+        t.querySelector('button').onclick = () => { try { localStorage.removeItem(K(md.id)); } catch (e) {} fields(md).forEach(el => { if (el.type === 'checkbox' || el.type === 'radio') return; if (el.tagName === 'SELECT') return; el.value = ''; }); t.remove(); };
+        document.body.appendChild(t); setTimeout(() => t.remove(), 9000);
+    }
+    function restore(md) {
+        let d = null; try { d = JSON.parse(localStorage.getItem(K(md.id)) || 'null'); } catch (e) {}
+        if (!d || !d.v || Date.now() - d.at > 48 * 3600e3) return;
+        if (md.id === 'artist-event-modal' && d.ctx && window.app && window.app.activeArtistId && d.ctx !== window.app.activeArtistId) return;
+        const filled = fields(md).some(el => el.type !== 'checkbox' && el.tagName !== 'SELECT' && el.value && !/comm-pct/.test(el.id));
+        if (filled) return;
+        const order = fields(md).sort((a, b) => (a.tagName === 'SELECT' ? 0 : 1) - (b.tagName === 'SELECT' ? 0 : 1));
+        order.forEach(el => { if (!(el.id in d.v)) return; const x = d.v[el.id];
+            if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!x;
+            else { if (el.tagName === 'SELECT' && x && !Array.from(el.options).some(o => o.value === x)) return; el.value = x; }
+            try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} });
+        toast(md);
+    }
+    const open = {};
+    setInterval(() => {
+        MODALS.forEach(id => {
+            const md = document.getElementById(id); if (!md) return; const vis = !md.classList.contains('hidden');
+            if (vis && !open[id]) { open[id] = true; setTimeout(() => restore(md), 350); if (!md.__a10000) { md.__a10000 = true; md.addEventListener('input', () => save(md), true); md.addEventListener('change', () => save(md), true);
+                md.addEventListener('submit', () => { setTimeout(() => { if (md.classList.contains('hidden')) { try { localStorage.removeItem(K(id)); } catch (e) {} } }, 1500); }, true); } }
+            if (!vis && open[id]) open[id] = false;
+        });
+    }, 300);
 })();
 </script>
 <style id="alpha-v5600-tema-elegante">
