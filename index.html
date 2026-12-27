@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-pagos346-->
-    <script>window.ALPHA_BUILD = '20261227-pagos346';</script>
+    <!--ALPHA_BUILD:20261227-escala347-->
+    <script>window.ALPHA_BUILD = '20261227-escala347';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -19654,7 +19654,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         (a.data || []).forEach(it => { if (!it || String(it.artistId) !== String(ST.aid)) return; const L = it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : []); L.forEach(s => { if (!s || !s.date || /cancelad/i.test(T(s.status || it.status))) return; out.push({ it, s, title: T(it.kind === 'tour' ? (it.title + ' — ' + (s.city || '')) : (it.title || s.venue)) || 'Evento' }); }); });
         return out.sort((x, y) => String(x.s.date).localeCompare(String(y.s.date)));
     }
-    function crewOf(s) { const r = (art() || {}).crewRoster || []; const ids = s.assignedCrewIds || []; return ids.length ? r.filter(m => ids.indexOf(m.id) >= 0) : r.slice(); }
+    function crewOf(s) { const r = (art() || {}).crewRoster || []; const ids = s.assignedCrewIds || []; return r.filter(m => ids.indexOf(m.id) >= 0); }   /* v10002: só paga quem foi escalado */
     const key = (s, m) => String(s.id) + ':' + String(m.id);
     /* tipo do evento → qual cachê usar (cadastrado no integrante: Igreja / Show externo / Prefeitura) */
     const TIPO_LBL = { igreja: 'Igreja', publico: 'Show externo', prefeitura: 'Prefeitura', social: 'Evento social' };
@@ -19696,7 +19696,8 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         const head = '<div class="flex flex-wrap items-center gap-4 mb-4 text-sm"><span class="text-alpha-muted">' + evs.length + ' evento' + (evs.length === 1 ? '' : 's') + ' em ' + esc(mesLbl().toLowerCase()) + '</span><span>Total da equipe: <b class="text-alpha-title">' + brl(T0) + '</b></span><span>Pago: <b class="status-pos">' + brl(P0) + '</b></span><span>Falta: <b class="' + (T0 - P0 > 0 ? 'status-warn' : 'text-alpha-muted') + '">' + brl(T0 - P0) + '</b></span></div>';
         const list = evs.length ? evs.map(x => {
             const crew = crewOf(x.s);
-            return '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4 mb-3"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-2"><div><span class="text-xs font-extrabold text-alpha-muted">' + br(x.s.date) + '</span> <span class="text-sm font-extrabold text-alpha-title">' + esc(x.title) + '</span> <span class="text-[11px] text-alpha-muted">' + esc(T(x.s.city)) + '</span></div>' + '<span class="flex items-center gap-2"><span class="text-[10px] text-alpha-muted">cachê de ' + TIPO_LBL[tipoOf(x)] + ((x.s.assignedCrewIds || []).length ? '' : ' • equipe completa') + '</span>' + (window.AlphaPagEq ? '<button onclick="AlphaPagEq.pdf(\'' + esc(ST.aid) + '\',\'' + esc(x.it.id) + '\',\'' + esc(x.s.id) + '\')" class="btn-secondary-alpha px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">📄 PDF de pagamento</button>' : '') + '</span></div>' +
+            return '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4 mb-3"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-2"><div><span class="text-xs font-extrabold text-alpha-muted">' + br(x.s.date) + '</span> <span class="text-sm font-extrabold text-alpha-title">' + esc(x.title) + '</span> <span class="text-[11px] text-alpha-muted">' + esc(T(x.s.city)) + '</span></div>' + '<span class="flex items-center gap-2"><span class="text-[10px] text-alpha-muted">cachê de ' + TIPO_LBL[tipoOf(x)] + ((x.s.assignedCrewIds || []).length ? '' : ' • ninguém escalado') + '</span>' + (window.AlphaPagEq ? '<button onclick="AlphaPagEq.pdf(\'' + esc(ST.aid) + '\',\'' + esc(x.it.id) + '\',\'' + esc(x.s.id) + '\')" class="btn-secondary-alpha px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">📄 PDF de pagamento</button>' : '') + '</span></div>' +
+                (crew.length ? '' : '<div class="py-2 border-t border-alpha-border text-xs text-alpha-muted">Ninguém da equipe escalado neste evento — nada a pagar. Para escalar, abra o evento → aba Logística → marque quem vai.</div>') +
                 crew.map(m => { const r = rowOf(x, m); const k = key(x.s, m);
                     return '<div class="flex flex-wrap items-center gap-2 py-2 border-t border-alpha-border" style="' + (r.fora ? 'opacity:.45' : '') + '"><div class="flex-1 min-w-[150px]"><div class="text-sm font-bold text-alpha-title">' + esc(m.name) + '</div><div class="text-[11px] text-alpha-muted">' + esc(m.role || '') + (r.fora ? ' • não foi' : '') + '</div>' + (window.AlphaPagEq && !r.fora ? window.AlphaPagEq.rbHtml(x.it.id, x.s.id, m.id) : '') + '</div>' +
                         (ed ? '<input type="number" min="0" step="10" value="' + (r.v || '') + '" placeholder="0" onchange="AlphaEquipe.v(\'' + esc(k) + '\',this.value)" class="w-28 bg-alpha-dark border border-alpha-border rounded-lg px-2 py-1.5 text-sm text-right text-alpha-title"' + (r.fora ? ' disabled' : '') + '>' : '<span class="text-sm font-bold text-alpha-title w-28 text-right">' + brl(r.v) + '</span>') +
@@ -20526,10 +20527,10 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             try {
                 const par = this.getActiveParent && this.getActiveParent(); if (!par || !par.artistId || !show) return h;
                 const a = artOf(par.artistId); const ro = (a && a.crewRoster) || []; if (!ro.length) return h;
-                const ids = show.assignedCrewIds || []; const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro;
+                const ids = show.assignedCrewIds || []; const crew = ro.filter(m => ids.indexOf(m.id) >= 0); if (!crew.length) return h;
                 const tot = crew.reduce((t, m) => t + rbSum(show, m.id), 0);
                 h += '<div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mt-6"><div class="flex flex-wrap justify-between items-center gap-2 mb-1"><h4 class="text-sm font-extrabold text-alpha-title uppercase">🚗 Reembolsos da equipe (Uber etc.)</h4><span class="text-xs text-alpha-muted">Total: <b class="text-alpha-title">' + brl(tot) + '</b></span></div>' +
-                    '<p class="text-xs text-alpha-muted mb-3">Uber de casa para o aeroporto, do aeroporto para casa e outros gastos que a equipe teve. Entram no PDF de pagamento, somados ao cachê.' + (ids.length ? '' : ' (Nenhum integrante marcado acima: aparece a equipe toda.)') + '</p>' +
+                    '<p class="text-xs text-alpha-muted mb-3">Uber de casa para o aeroporto, do aeroporto para casa e outros gastos que a equipe teve. Entram no PDF de pagamento, somados ao cachê.' + '</p>' +
                     '<div class="space-y-1.5">' + crew.map(m => '<div class="bg-alpha-card px-3 py-2 rounded-lg border border-alpha-border"><div class="text-xs"><span class="font-bold text-alpha-title">' + esc(m.name) + '</span> <span class="text-alpha-muted">(' + esc(m.role || '') + ')</span></div>' + rbHtml(par.id, show.id, m.id) + '</div>').join('') + '</div>' +
                     '<div class="mt-3 flex flex-wrap gap-2"><button onclick="AlphaPagEq.equipeDoc(\'' + esc(par.artistId) + '\',\'' + esc(par.id) + '\',\'' + esc(show.id) + '\')" class="btn-primary-alpha px-3 py-1.5 rounded-lg text-xs">🪪 Dados da equipe (para o contratante)</button><button onclick="AlphaPagEq.pdf(\'' + esc(par.artistId) + '\',\'' + esc(par.id) + '\',\'' + esc(show.id) + '\')" class="btn-secondary-alpha px-3 py-1.5 rounded-lg text-xs">📄 PDF de pagamento da equipe</button></div></div>';
             } catch (e) { console.error(e); }
@@ -20551,7 +20552,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     }
     function rows(aid, it, s, eq) {
         const a = artOf(aid); const ro = (a && a.crewRoster) || []; const ids = s.assignedCrewIds || [];
-        const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro.slice(); const tp = tipoOf(it, s);
+        const crew = ro.filter(m => ids.indexOf(m.id) >= 0); const tp = tipoOf(it, s);
         return crew.map(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); const rb = rbList(s, m.id); return { m, v, rb, rbTot: rb.reduce((t, x) => t + Number(x.v || 0), 0), pago: !!p.pago, fora: !!p.fora }; }).filter(r => !r.fora);
     }
     function docHtml(aid, it, s, eq) {
@@ -21396,7 +21397,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
     function bandOf(aid, it, s, eq) {
         const a = A(); const ro = ((((a.artistsRoster || []).find(x => String(x.id) === String(aid))) || {}).crewRoster) || [];
-        const ids = s.assignedCrewIds || []; const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro.slice();
+        const ids = s.assignedCrewIds || []; const crew = ro.filter(m => ids.indexOf(m.id) >= 0);
         let tot = 0, open = 0; const tp = tipoEq(it, s);
         crew.forEach(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; if (p.fora) return; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); const rb = window.AlphaPagEq ? window.AlphaPagEq.rbSum(s, m.id) : 0; if (!v && !rb) return; tot += v + rb; if (!p.pago) open += v + rb; });
         return { tot, open };
