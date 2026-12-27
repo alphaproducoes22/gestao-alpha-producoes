@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-mapa344-->
-    <script>window.ALPHA_BUILD = '20261227-mapa344';</script>
+    <!--ALPHA_BUILD:20261227-apoiolinha345-->
+    <script>window.ALPHA_BUILD = '20261227-apoiolinha345';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -20639,11 +20639,13 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             const cell = inp.parentElement; if (!cell || !cell.parentElement || cell.parentElement.querySelector('[data-a9990]')) return;
             const s = app.getActiveShow(); if (!s) return; const af = s.artistFinancials || {};
             const v = Number(af.apoioLog || 0);
-            const d = document.createElement('div'); d.setAttribute('data-a9990', '1');
-            d.innerHTML = '<label class="text-[10px] uppercase font-bold status-info block mb-1" title="Combustível, deslocamento… pago pelo contratante junto com o cachê. Não entra na comissão.">+ Apoio logístico (R$)</label>' +
-                '<input type="number" step="0.01" min="0" value="' + (v || '') + '" placeholder="0 = já incluso no cachê" onchange="app.updateArtistFinField(\'apoioLog\', Math.max(0, Number(this.value) || 0))" class="w-full h-9 bg-alpha-card border border-alpha-border rounded-lg px-3 status-info font-extrabold text-sm">' +
-                (v > 0 ? '<div class="text-[10px] text-alpha-muted mt-1">Contratante paga: <b class="text-alpha-title">' + (Number(af.contractedValue || 0) + v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '</b></div><label class="flex items-center gap-1.5 mt-1 text-[11px] text-alpha-muted cursor-pointer"><input type="checkbox" ' + (af.apoioPago ? 'checked' : '') + ' onchange="app.updateArtistFinField(\'apoioPago\', this.checked)"> apoio já recebido</label>' : '<div class="text-[10px] text-alpha-muted mt-1">Combustível etc. Fora da comissão.</div>');
+            const d = document.createElement('div'); d.setAttribute('data-a9990', '1'); d.style.position = 'relative'; const lb0 = cell.querySelector('label'); const lbCls = (lb0 && lb0.className) || 'text-[10px] uppercase font-bold block mb-1';
+            d.innerHTML = '<label class="' + lbCls + '" title="Combustível, deslocamento… pago pelo contratante junto com o cachê. Não entra na comissão.">+ Apoio logístico (R$)</label>' +
+                '<input type="number" step="0.01" min="0" value="' + (v || '') + '" placeholder="0 = já incluso no cachê" onchange="app.updateArtistFinField(\'apoioLog\', Math.max(0, Number(this.value) || 0))" class="' + (inp.className || 'w-full h-9 bg-alpha-card border border-alpha-border rounded-lg px-3 font-extrabold text-sm') + '">' +
+                '<div style="position:absolute;left:0;right:0;top:100%;margin-top:3px">' + (v > 0 ? '<div class="text-[10px] text-alpha-muted">Contratante paga: <b class="text-alpha-title">' + (Number(af.contractedValue || 0) + v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '</b></div><label class="flex items-center gap-1.5 mt-1 text-[11px] text-alpha-muted cursor-pointer"><input type="checkbox" ' + (af.apoioPago ? 'checked' : '') + ' onchange="app.updateArtistFinField(\'apoioPago\', this.checked)"> apoio já recebido</label>' : '<div class="text-[10px] text-alpha-muted">Combustível etc. Fora da comissão.</div>') + '</div>';
             cell.parentElement.insertBefore(d, cell.nextSibling);
+            /* mesma linha dos outros campos: a grade ganha uma coluna (no computador) e um espaço embaixo para o aviso */
+            try { const g = cell.parentElement; const cols = getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length; if (window.innerWidth >= 900 && cols >= 3 && cols < g.children.length) g.style.gridTemplateColumns = 'repeat(' + Math.min(g.children.length, cols + 1) + ', minmax(0, 1fr))'; g.style.rowGap = (v > 0 ? 44 : 28) + 'px'; g.style.paddingBottom = (v > 0 ? 34 : 18) + 'px'; } catch (e) {}
         });
     }, 300);
 })();
