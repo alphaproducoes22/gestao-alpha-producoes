@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-logos333-->
-    <script>window.ALPHA_BUILD = '20261227-logos333';</script>
+    <!--ALPHA_BUILD:20261227-equipe334-->
+    <script>window.ALPHA_BUILD = '20261227-equipe334';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -1002,7 +1002,7 @@
                 </div>
                 <div><label class="block text-xs font-semibold uppercase text-alpha-text mb-1">Função no Evento *</label><input type="text" id="crew-role" required class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3.5 py-2 text-alpha-title text-sm"></div>
                 <div><label class="block text-xs font-semibold uppercase text-alpha-text mb-1">Celular / WhatsApp</label><input type="text" id="crew-whatsapp" placeholder="(00) 90000-0000" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3.5 py-2 text-alpha-title font-bold text-sm"></div>
-                <div id="crew-cache-box"><label class="block text-xs font-semibold uppercase text-alpha-text mb-1">Cachê por tipo de evento</label><div id="crew-cache-grid" class="grid grid-cols-3 gap-2"><div><span class="block text-[10px] text-alpha-muted mb-0.5">Igreja</span><input id="crew-cache-igreja" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0"></div><div><span class="block text-[10px] text-alpha-muted mb-0.5">Local público</span><input id="crew-cache-publico" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0"></div><div><span class="block text-[10px] text-alpha-muted mb-0.5">Prefeitura</span><input id="crew-cache-prefeitura" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0"></div><div id="crew-cache-social-box" style="display:none"><span class="block text-[10px] text-alpha-muted mb-0.5">Evento social</span><input id="crew-cache-social" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0" title="Casamento, XV anos, aniversário…"></div></div><p class="text-[10px] text-alpha-muted mt-1">Já entra preenchido em "Pagamentos da equipe" conforme o tipo do evento.<span id="crew-cache-social-hint" style="display:none"> Evento social = casamento, XV anos, aniversário (valor único).</span></p></div>
+                <div id="crew-cache-box"><label class="block text-xs font-semibold uppercase text-alpha-text mb-1">Cachê por tipo de evento</label><div id="crew-cache-grid" class="grid grid-cols-3 gap-2"><div><span class="block text-[10px] text-alpha-muted mb-0.5">Igreja</span><input id="crew-cache-igreja" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0"></div><div><span class="block text-[10px] text-alpha-muted mb-0.5" title="Rua, praça — evento fora da igreja, sem verba pública">Show externo</span><input id="crew-cache-publico" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0"></div><div><span class="block text-[10px] text-alpha-muted mb-0.5">Prefeitura</span><input id="crew-cache-prefeitura" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0"></div><div id="crew-cache-social-box" style="display:none"><span class="block text-[10px] text-alpha-muted mb-0.5">Evento social</span><input id="crew-cache-social" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold text-sm" type="number" min="0" step="10" placeholder="R$ 0" title="Casamento, XV anos, aniversário…"></div></div><p class="text-[10px] text-alpha-muted mt-1">Já entra preenchido em "Pagamentos da equipe" conforme o tipo do evento.<span id="crew-cache-social-hint" style="display:none"> Evento social = casamento, XV anos, aniversário (valor único).</span></p></div>
                 <div class="flex justify-end gap-3 pt-3 border-t border-alpha-border">
                     <button type="button" onclick="app.closeCrewModal()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-sm">Voltar</button>
                     <button type="submit" class="btn-primary-alpha px-6 py-2 rounded-lg text-sm">Salvar Dados da Equipe</button>
@@ -3009,6 +3009,7 @@
                     <select id="ae-type" required onchange="app.toggleArtistSocialFields(this.value)" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold">
                         <option value="Evento em Igreja">⛪ Evento em Igreja</option>
                         <option value="Acampamentos">⛺ Acampamentos</option>
+                        <option value="Show externo">🎤 Show externo (rua / praça, sem verba pública)</option>
                         <option value="Prefeitura">🏛️ Prefeitura</option>
                         <option value="Casamento">💍 Casamento</option>
                         <option value="XV Anos">👑 XV Anos</option>
@@ -3199,6 +3200,7 @@
                     <select id="ac-category" required class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold">
                         <option value="Igreja">⛪ Igreja / Ministério</option>
                         <option value="Acampamento">⛺ Acampamento / Retiro</option>
+                        <option value="Show externo">🎤 Show externo (rua / praça, sem verba pública)</option>
                         <option value="Prefeitura">🏛️ Prefeitura / Órgão Público</option>
                         <option value="Casamento / Noivos">💍 Casamento / Noivos</option>
                         <option value="Debutante / XV Anos">👑 Debutante / XV Anos</option>
@@ -3809,6 +3811,7 @@ import { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https:/
                                 <option value="">Todas as Categorias</option>
                                 <option value="Igreja" ${this.clientFilterCategory === 'Igreja' ? 'selected' : ''}>⛪ Igreja / Ministério</option>
                                 <option value="Acampamento" ${this.clientFilterCategory === 'Acampamento' ? 'selected' : ''}>⛺ Acampamento</option>
+                                <option value="Show externo" ${this.clientFilterCategory === 'Show externo' ? 'selected' : ''}>🎤 Show externo</option>
                                 <option value="Prefeitura" ${this.clientFilterCategory === 'Prefeitura' ? 'selected' : ''}>🏛️ Prefeitura</option>
                                 <option value="Casamento / Noivos" ${this.clientFilterCategory === 'Casamento / Noivos' ? 'selected' : ''}>💍 Casamento / Noivos</option>
                                 <option value="Debutante / XV Anos" ${this.clientFilterCategory === 'Debutante / XV Anos' ? 'selected' : ''}>👑 Debutante / XV Anos</option>
@@ -4024,7 +4027,7 @@ import { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https:/
             this.data.unshift(newEv);
 
             if (false) {
-                const catMap = { 'Evento em Igreja':'Igreja', 'Acampamentos':'Acampamento', 'Prefeitura':'Prefeitura', 'Casamento':'Casamento / Noivos', 'XV Anos':'Debutante / XV Anos', 'Aniversário':'Aniversariante' };
+                const catMap = { 'Evento em Igreja':'Igreja', 'Acampamentos':'Acampamento', 'Show externo':'Show externo', 'Prefeitura':'Prefeitura', 'Casamento':'Casamento / Noivos', 'XV Anos':'Debutante / XV Anos', 'Aniversário':'Aniversariante' };
                 const newLead = {
                     id: 'cli_' + Date.now(),
                     category: catMap[evType] || 'Igreja',
@@ -4153,7 +4156,7 @@ import { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https:/
                             <div>
                                 <label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Tipo de Evento</label>
                                 <select onchange="app.updateParentEventType(this.value)" class="w-full h-9 bg-alpha-card border border-alpha-border rounded-lg px-3 text-alpha-title font-bold">
-                                    ${['Evento em Igreja', 'Acampamentos', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(t => `<option value="${t}" ${(parent?.eventType || '') === t ? 'selected' : ''}>${t}</option>`).join('')}
+                                    ${['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(t => `<option value="${t}" ${(parent?.eventType || '') === t ? 'selected' : ''}>${t}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
@@ -4681,7 +4684,7 @@ import { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https:/
                             <div>
                                 <label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Tipo de Evento</label>
                                 <select onchange="app.updateParentEventType(this.value)" class="w-full h-9 bg-alpha-card border border-alpha-border rounded-lg px-3 text-alpha-title font-bold">
-                                    ${['Evento em Igreja', 'Acampamentos', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(t => `<option value="${t}" ${(parent?.eventType || '') === t ? 'selected' : ''}>${t}</option>`).join('')}
+                                    ${['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(t => `<option value="${t}" ${(parent?.eventType || '') === t ? 'selected' : ''}>${t}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
@@ -4860,7 +4863,7 @@ import { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https:/
             if (false) {
                 const leadOrgName = contact || venue || title;
                 if (!this.artistClients.some(c => c.org.toLowerCase() === leadOrgName.toLowerCase() && c.city.toLowerCase() === city.toLowerCase())) {
-                    const catMap = { 'Evento em Igreja':'Igreja', 'Acampamentos':'Acampamento', 'Prefeitura':'Prefeitura', 'Casamento':'Casamento / Noivos', 'XV Anos':'Debutante / XV Anos', 'Aniversário':'Aniversariante' };
+                    const catMap = { 'Evento em Igreja':'Igreja', 'Acampamentos':'Acampamento', 'Show externo':'Show externo', 'Prefeitura':'Prefeitura', 'Casamento':'Casamento / Noivos', 'XV Anos':'Debutante / XV Anos', 'Aniversário':'Aniversariante' };
                     const newLead = {
                         id: 'cli_' + Date.now(),
                         category: catMap[evType] || 'Igreja',
@@ -5464,7 +5467,7 @@ window.addEventListener('load', () => {
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded badge-pos">CONTROLE DE CACHÊ & COMISSÃO DO ESCRITÓRIO ALPHA</span>
                                     <select onchange="app.updateParentEventType(this.value)" class="bg-alpha-card border border-alpha-border rounded-lg px-2.5 py-0.5 text-[11px] text-alpha-title font-bold">
-                                        ${['Evento em Igreja', 'Acampamentos', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(t => `<option value="${t}" ${(parent?.eventType || '') === t ? 'selected' : ''}>📌 ${t}</option>`).join('')}
+                                        ${['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(t => `<option value="${t}" ${(parent?.eventType || '') === t ? 'selected' : ''}>📌 ${t}</option>`).join('')}
                                     </select>
                                 </div>
                                 <h4 class="text-base font-extrabold text-alpha-title mt-1">💵 Cachê Contratado, Comissão Alpha Produções & Parcelas</h4>
@@ -5805,7 +5808,7 @@ window.addEventListener('load', () => {
                             <label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Filtrar por Categoria / Tipo</label>
                             <select onchange="app.historyFilterCategory = this.value; app.render();" class="w-full bg-alpha-card border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold">
                                 <option value="">Todas as Categorias</option>
-                                ${['Evento em Igreja', 'Acampamentos', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(c => `<option value="${c}" ${this.historyFilterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+                                ${['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura', 'Casamento', 'XV Anos', 'Aniversário', 'Outros'].map(c => `<option value="${c}" ${this.historyFilterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
                             </select>
                         </div>
                         <div>
@@ -6811,7 +6814,7 @@ window.addEventListener('load', () => {
 /* ===== Novo artista, Base de Leads por artista e Banco de Leads único ===== */
 (function () {
     const REL = ['Igreja', 'Acampamento', 'Prefeitura'];
-    const CATS = [['Igreja', '⛪ Igreja / Ministério'], ['Acampamento', '⛺ Acampamento'], ['Prefeitura', '🏛️ Prefeitura'], ['Casamento / Noivos', '💍 Casamento / Noivos'], ['Debutante / XV Anos', '👑 Debutante / XV Anos'], ['Aniversariante', '🎂 Aniversariante'], ['Cerimonialista', '📋 Cerimonialista']];
+    const CATS = [['Igreja', '⛪ Igreja / Ministério'], ['Acampamento', '⛺ Acampamento'], ['Show externo', '🎤 Show externo'], ['Prefeitura', '🏛️ Prefeitura'], ['Casamento / Noivos', '💍 Casamento / Noivos'], ['Debutante / XV Anos', '👑 Debutante / XV Anos'], ['Aniversariante', '🎂 Aniversariante'], ['Cerimonialista', '📋 Cerimonialista']];
     const AUTO_RE = /^Evento em .+ • Cachê: .+Comissão Alpha:/;
     const PROTECTED = ['art_dj_mothe', 'art_nc_music'];
     const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -11008,7 +11011,7 @@ window.__alphaCrmOn = false;
 
     /* ---------- conversão em evento (usa o fluxo normal de cadastro de evento do artista) ---------- */
     let pendingConv = null;
-    const TYPE = { 'Igreja': 'Evento em Igreja', 'Acampamento': 'Acampamentos', 'Prefeitura': 'Prefeitura', 'Casamento / Noivos': 'Casamento', 'Debutante / XV Anos': 'XV Anos', 'Aniversariante': 'Aniversário' };
+    const TYPE = { 'Igreja': 'Evento em Igreja', 'Acampamento': 'Acampamentos', 'Show externo': 'Show externo', 'Prefeitura': 'Prefeitura', 'Casamento / Noivos': 'Casamento', 'Debutante / XV Anos': 'XV Anos', 'Aniversariante': 'Aniversário' };
     app.crmOpenEvent = function (id) { const c = find(id); const ev = c && (app.data || []).find(e => e.id === c.eventId); if (ev) { CRM.open = null; app.openShow(ev.id, (ev.show || (ev.shows || [])[0] || {}).id, 'specs'); } };
     app.crmConvert = function (id) {
         const c = find(id); if (!c || !editable(c)) return;
@@ -12335,7 +12338,7 @@ window.__alphaCrmOn = false;
     const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
     const FIELDS = [
-        { key: 'tipo', label: 'Tipo de evento', req: true, type: 'select', opts: ['Evento em Igreja', 'Acampamentos', 'Prefeitura'], sec: 'Sobre o evento' },
+        { key: 'tipo', label: 'Tipo de evento', req: true, type: 'select', opts: ['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura'], sec: 'Sobre o evento' },
         { key: 'titulo', label: 'Nome do evento', req: true, ph: 'Ex: Congresso de Jovens / Culto de Celebração' },
         { key: 'data', label: 'Data do evento', req: true, type: 'date' },
         { key: 'hora', label: 'Horário do evento (início)', req: true, type: 'time' },
@@ -12464,7 +12467,7 @@ window.__alphaCrmOn = false;
             let ev = app.data.find(e => String(e.id) === id);
             if (!ev) {
                 const T = s => String(s || '').trim();
-                const tipo = ['Evento em Igreja', 'Acampamentos', 'Prefeitura'].indexOf(x.tipo) >= 0 ? x.tipo : 'Evento em Igreja';
+                const tipo = ['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura'].indexOf(x.tipo) >= 0 ? x.tipo : 'Evento em Igreja';
                 const ns = window.createBlankShow({ city: T(x.cidade), state: T(x.uf), venue: T(x.local), address: T(x.enderecoEvento), date: T(x.data), status: 'A Confirmar', artist: art.name, produtorLocal: T(x.repNome) || T(x.nome), telefoneLocal: T(x.telefone) });
                 ns.assignedCrewIds = [];
                 ns.artistFinancials = { feeType: 'Cachê', contractedValue: 0, commissionPct: (window.__alphaDefPct ? window.__alphaDefPct(art.id, tipo) : 10), commissionValue: 0, sinalValue: 0, sinalDate: '', sinalPaid: false, saldoValue: 0, saldoDate: T(x.data), saldoPaid: false, payMode: 'sinal_saldo', parcelasMensais: [] };
@@ -12530,7 +12533,7 @@ window.__alphaCrmOn = false;
     const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
     const FIELDS = [
-        { key: 'tipo', label: 'Tipo de evento', req: true, type: 'select', opts: ['Evento em Igreja', 'Acampamentos', 'Prefeitura'], sec: 'Sobre o evento' },
+        { key: 'tipo', label: 'Tipo de evento', req: true, type: 'select', opts: ['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura'], sec: 'Sobre o evento' },
         { key: 'titulo', label: 'Nome do evento', req: true, ph: 'Ex: Congresso de Jovens / Culto de Celebração' },
         { key: 'data', label: 'Data do evento', req: true, type: 'date' },
         { key: 'hora', label: 'Horário do evento (início)', req: true, type: 'time' },
@@ -12661,7 +12664,7 @@ window.__alphaCrmOn = false;
             let ev = app.data.find(e => String(e.id) === id);
             if (!ev) {
                 const T = s => String(s || '').trim();
-                const tipo = ['Evento em Igreja', 'Acampamentos', 'Prefeitura'].indexOf(x.tipo) >= 0 ? x.tipo : 'Evento em Igreja';
+                const tipo = ['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura'].indexOf(x.tipo) >= 0 ? x.tipo : 'Evento em Igreja';
                 const ns = window.createBlankShow({ city: T(x.cidade), state: T(x.uf), venue: T(x.local), address: T(x.enderecoEvento), date: T(x.data), status: 'A Confirmar', artist: art.name, produtorLocal: T(x.repNome) || T(x.nome), telefoneLocal: T(x.telefone) });
                 ns.assignedCrewIds = [];
                 ns.artistFinancials = { feeType: 'Cachê', contractedValue: 0, commissionPct: (window.__alphaDefPct ? window.__alphaDefPct(art.id, tipo) : 10), commissionValue: 0, sinalValue: 0, sinalDate: '', sinalPaid: false, saldoValue: 0, saldoDate: T(x.data), saldoPaid: false, payMode: 'sinal_saldo', parcelasMensais: [] };
@@ -13757,7 +13760,7 @@ window.__ALPHA_MUN = {"AC":"Acrelândia;-9.83;-66.90|Assis Brasil;-10.93;-69.57|
 (function () {
     'use strict';
     const norm = (v) => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    const CAT = { 'Evento em Igreja': 'Igreja', 'Acampamentos': 'Acampamento', 'Prefeitura': 'Prefeitura', 'Casamento': 'Casamento / Noivos', 'XV Anos': 'Debutante / XV Anos', 'Aniversário': 'Aniversariante' };
+    const CAT = { 'Evento em Igreja': 'Igreja', 'Acampamentos': 'Acampamento', 'Show externo': 'Show externo', 'Prefeitura': 'Prefeitura', 'Casamento': 'Casamento / Noivos', 'XV Anos': 'Debutante / XV Anos', 'Aniversário': 'Aniversariante' };
     const SOCIAL = ['Casamento', 'XV Anos', 'Aniversário', 'Outros'];
     const fmt = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
     function sweep(app) {
@@ -14070,7 +14073,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
     const FIELDS = [
-        { key: 'tipo', label: 'Tipo de evento', req: true, type: 'select', opts: ['Evento em Igreja', 'Acampamentos', 'Prefeitura'], sec: 'Sobre o evento' },
+        { key: 'tipo', label: 'Tipo de evento', req: true, type: 'select', opts: ['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura'], sec: 'Sobre o evento' },
         { key: 'titulo', label: 'Nome do evento', req: true, ph: 'Ex: Congresso de Jovens / Culto de Celebração' },
         { key: 'data', label: 'Data do evento', req: true, type: 'date' },
         { key: 'hora', label: 'Horário do evento (início)', req: true, type: 'time' },
@@ -14201,7 +14204,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             let ev = app.data.find(e => String(e.id) === id);
             if (!ev) {
                 const T = s => String(s || '').trim();
-                const tipo = ['Evento em Igreja', 'Acampamentos', 'Prefeitura'].indexOf(x.tipo) >= 0 ? x.tipo : 'Evento em Igreja';
+                const tipo = ['Evento em Igreja', 'Acampamentos', 'Show externo', 'Prefeitura'].indexOf(x.tipo) >= 0 ? x.tipo : 'Evento em Igreja';
                 const ns = window.createBlankShow({ city: T(x.cidade), state: T(x.uf), venue: T(x.local), address: T(x.enderecoEvento), date: T(x.data), status: 'A Confirmar', artist: art.name, produtorLocal: T(x.repNome) || T(x.nome), telefoneLocal: T(x.telefone) });
                 ns.assignedCrewIds = [];
                 ns.artistFinancials = { feeType: 'Cachê', contractedValue: 0, commissionPct: (window.__alphaDefPct ? window.__alphaDefPct(art.id, tipo) : 10), commissionValue: 0, sinalValue: 0, sinalDate: '', sinalPaid: false, saldoValue: 0, saldoDate: T(x.data), saldoPaid: false, payMode: 'sinal_saldo', parcelasMensais: [] };
@@ -19604,8 +19607,8 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     }
     function crewOf(s) { const r = (art() || {}).crewRoster || []; const ids = s.assignedCrewIds || []; return ids.length ? r.filter(m => ids.indexOf(m.id) >= 0) : r.slice(); }
     const key = (s, m) => String(s.id) + ':' + String(m.id);
-    /* tipo do evento → qual cachê usar (cadastrado no integrante: Igreja / Local público / Prefeitura) */
-    const TIPO_LBL = { igreja: 'Igreja', publico: 'Local público', prefeitura: 'Prefeitura', social: 'Evento social' };
+    /* tipo do evento → qual cachê usar (cadastrado no integrante: Igreja / Show externo / Prefeitura) */
+    const TIPO_LBL = { igreja: 'Igreja', publico: 'Show externo', prefeitura: 'Prefeitura', social: 'Evento social' };
     const SOCIAL = ['casamento', 'xv anos', 'aniversário', 'aniversario', 'outros', 'debutante', '15 anos', 'bodas', 'formatura'];
     function tipoOf(x) { const t = T(x.it.eventType || (x.s.socialDetails || {}).eventType || x.s.eventType); if (SOCIAL.indexOf(t.toLowerCase()) >= 0 || T((x.s.socialDetails || {}).eventType)) return 'social'; if (/prefeit/i.test(t)) return 'prefeitura'; if (!t || /igreja|acampament|culto|congresso|retiro|confer|religios|gospel/i.test(t)) return 'igreja'; return 'publico'; }
     function padrao(x, m) { const c = m.cache || {}; const k = tipoOf(x); return Number(c[k] || 0) || Number((ST.d.base || {})[m.id] || 0); }
@@ -19644,7 +19647,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         const head = '<div class="flex flex-wrap items-center gap-4 mb-4 text-sm"><span class="text-alpha-muted">' + evs.length + ' evento' + (evs.length === 1 ? '' : 's') + ' em ' + esc(mesLbl().toLowerCase()) + '</span><span>Total da equipe: <b class="text-alpha-title">' + brl(T0) + '</b></span><span>Pago: <b class="status-pos">' + brl(P0) + '</b></span><span>Falta: <b class="' + (T0 - P0 > 0 ? 'status-warn' : 'text-alpha-muted') + '">' + brl(T0 - P0) + '</b></span></div>';
         const list = evs.length ? evs.map(x => {
             const crew = crewOf(x.s);
-            return '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4 mb-3"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-2"><div><span class="text-xs font-extrabold text-alpha-muted">' + br(x.s.date) + '</span> <span class="text-sm font-extrabold text-alpha-title">' + esc(x.title) + '</span> <span class="text-[11px] text-alpha-muted">' + esc(T(x.s.city)) + '</span></div>' + '<span class="text-[10px] text-alpha-muted">cachê de ' + TIPO_LBL[tipoOf(x)] + ((x.s.assignedCrewIds || []).length ? '' : ' • equipe completa') + '</span></div>' +
+            return '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4 mb-3"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-2"><div><span class="text-xs font-extrabold text-alpha-muted">' + br(x.s.date) + '</span> <span class="text-sm font-extrabold text-alpha-title">' + esc(x.title) + '</span> <span class="text-[11px] text-alpha-muted">' + esc(T(x.s.city)) + '</span></div>' + '<span class="flex items-center gap-2"><span class="text-[10px] text-alpha-muted">cachê de ' + TIPO_LBL[tipoOf(x)] + ((x.s.assignedCrewIds || []).length ? '' : ' • equipe completa') + '</span>' + (window.AlphaPagEq ? '<button onclick="AlphaPagEq.pdf(\'' + esc(ST.aid) + '\',\'' + esc(x.it.id) + '\',\'' + esc(x.s.id) + '\')" class="btn-secondary-alpha px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">📄 PDF de pagamento</button>' : '') + '</span></div>' +
                 crew.map(m => { const r = rowOf(x, m); const k = key(x.s, m);
                     return '<div class="flex flex-wrap items-center gap-2 py-2 border-t border-alpha-border" style="' + (r.fora ? 'opacity:.45' : '') + '"><div class="flex-1 min-w-[150px]"><div class="text-sm font-bold text-alpha-title">' + esc(m.name) + '</div><div class="text-[11px] text-alpha-muted">' + esc(m.role || '') + (r.fora ? ' • não foi' : '') + '</div></div>' +
                         (ed ? '<input type="number" min="0" step="10" value="' + (r.v || '') + '" placeholder="0" onchange="AlphaEquipe.v(\'' + esc(k) + '\',this.value)" class="w-28 bg-alpha-dark border border-alpha-border rounded-lg px-2 py-1.5 text-sm text-right text-alpha-title"' + (r.fora ? ' disabled' : '') + '>' : '<span class="text-sm font-bold text-alpha-title w-28 text-right">' + brl(r.v) + '</span>') +
@@ -19652,11 +19655,12 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
                         (ed ? '<button onclick="AlphaEquipe.fora(\'' + esc(k) + '\',' + (!r.fora) + ')" class="text-[11px] underline text-alpha-muted whitespace-nowrap">' + (r.fora ? 'foi sim' : 'não foi') + '</button>' : '') + '</div>'; }).join('') + '</div>';
         }).join('') : '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-8 text-center text-sm text-alpha-muted">Nenhum evento em ' + esc(mesLbl().toLowerCase()) + '.</div>';
         const semValor = roster.filter(m => !m.cache || !(Number(m.cache.igreja) || Number(m.cache.publico) || Number(m.cache.prefeitura) || Number(m.cache.social)));
-        const base = semValor.length ? '<p class="text-[11px] text-alpha-muted mt-4">Sem cachê cadastrado: ' + semValor.map(m => esc(m.name)).join(', ') + '. Coloque os valores (Igreja, Local público, Prefeitura ou Evento social) no cadastro do integrante, no botão <b>Equipe</b> do artista.</p>' : '';
-        box.innerHTML = head + cards + list + base;
+        const base = semValor.length ? '<p class="text-[11px] text-alpha-muted mt-4">Sem cachê cadastrado: ' + semValor.map(m => esc(m.name)).join(', ') + '. Coloque os valores (Igreja, Show externo, Prefeitura ou Evento social) no cadastro do integrante, no botão <b>Equipe</b> do artista.</p>' : '';
+        box.innerHTML = (window.AlphaPagEq ? window.AlphaPagEq.tableHtml(a) : '') + head + cards + list + base;
     }
     window.AlphaEquipe = {
         mes(n) { shiftMes(n); }, todos() { ST.mes = 'todos'; paint(); },
+        _d() { return { aid: ST.aid, d: ST.d }; }, _paint() { paint(); },
         v(k, val) { const p = ST.d.pag[k] = ST.d.pag[k] || {}; p.v = val === '' ? null : Number(val); queue('pag', k, Object.assign({}, Q.pag[k] || {}, { v: p.v })); paint(); },
         pago(k, on) { const p = ST.d.pag[k] = ST.d.pag[k] || {}; p.pago = !!on; p.em = on ? new Date().toISOString().slice(0, 10) : ''; const [sid, mid] = k.split(':'); if (p.v == null) { const x = events().find(e => String(e.s.id) === sid); const m = ((art() || {}).crewRoster || []).find(z => String(z.id) === mid); p.v = x && m ? padrao(x, m) : 0; } queue('pag', k, Object.assign({}, Q.pag[k] || {}, { pago: p.pago, v: p.v })); paint(); },
         fora(k, on) { const p = ST.d.pag[k] = ST.d.pag[k] || {}; p.fora = !!on; queue('pag', k, Object.assign({}, Q.pag[k] || {}, { fora: p.fora })); paint(); },
@@ -20285,6 +20289,166 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     } catch (e) {}
 })();
 </script>
+<script id="alpha-v9980">
+/* ===== alpha-v9980: EQUIPE DOS ARTISTAS — dados bancários / Pix de cada integrante, tabela de cachês por tipo de show
+   (Igreja • Show externo • Prefeitura • Evento social) e PDF de pagamento da equipe de cada show, com Pix para copiar. ===== */
+(function () {
+    'use strict';
+    const A = () => window.app;
+    const T = (v) => String(v == null ? '' : v).trim();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const brl = (n) => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const br = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+    const TIPOS = [['igreja', 'Igreja'], ['publico', 'Show externo'], ['prefeitura', 'Prefeitura'], ['social', 'Evento social']];
+    const LBL = { igreja: 'Igreja', publico: 'Show externo', prefeitura: 'Prefeitura', social: 'Evento social' };
+    const SOC = ['casamento', 'xv anos', 'aniversário', 'aniversario', 'outros', 'debutante', '15 anos', 'bodas', 'formatura'];
+    function tipoOf(it, s) { const t = T(it.eventType || (s.socialDetails || {}).eventType || s.eventType); if (SOC.indexOf(t.toLowerCase()) >= 0 || T((s.socialDetails || {}).eventType)) return 'social'; if (/prefeit/i.test(t)) return 'prefeitura'; if (!t || /igreja|acampament|culto|congresso|retiro|confer|religios|gospel/i.test(t)) return 'igreja'; return 'publico'; }
+    const artOf = (aid) => ((A() && A().artistsRoster) || []).find(a => String(a.id) === String(aid)) || null;
+    const hasSocial = (a) => !!(a && (a.id === 'art_dj_mothe' || (typeof a.contractTemplateSocial === 'string' && a.contractTemplateSocial.trim())));
+    function canEdit(aid) { const p = A() && A().perm; if (!p || (A().__viewAs)) return false; return !!(p.admin || (p.can && p.can('artist:' + aid, 'edit'))); }
+    function saveAll() { const app = A(); try { window.saveArtistRosterToCloud && window.saveArtistRosterToCloud(); } catch (e) {} try { app.saveWithFeedback(); } catch (e) { try { app.save(); } catch (z) {} } }
+    /* mesma pessoa em todas as cópias (equipe do artista, cópias nos eventos e equipe geral) */
+    function eachCopy(id, fn) {
+        const app = A(); if (!app || !id) return;
+        (app.artistsRoster || []).forEach(a => (a.crewRoster || []).forEach(m => { if (m && m.id === id) fn(m); }));
+        (app.data || []).forEach(d => (d.tourCrewRoster || []).forEach(m => { if (m && m.id === id) fn(m); }));
+        (app.globalCrew || []).forEach(m => { if (m && m.id === id) fn(m); });
+    }
+
+    /* ---------- 1) campos de dados bancários no cadastro do integrante ---------- */
+    const INP = 'w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title text-sm';
+    const LB = (t) => '<span class="block text-[10px] text-alpha-muted mb-0.5">' + t + '</span>';
+    const BANK_HTML = '<div id="crew-bank-box" class="border-t border-alpha-border pt-3"><label class="block text-xs font-semibold uppercase text-alpha-text mb-1">Dados bancários (para receber)</label>' +
+        '<div class="grid grid-cols-3 gap-2"><div>' + LB('Tipo de chave Pix') + '<select id="crew-bank-pixtipo" class="' + INP + '"><option value="">—</option><option>CPF</option><option>Celular</option><option>E-mail</option><option>CNPJ</option><option>Aleatória</option></select></div>' +
+        '<div style="grid-column:span 2 / span 2">' + LB('Chave Pix') + '<input id="crew-bank-pix" class="' + INP + ' font-mono" autocomplete="off" placeholder="Chave Pix"></div></div>' +
+        '<div class="grid grid-cols-3 gap-2 mt-2"><div>' + LB('Banco') + '<input id="crew-bank-banco" class="' + INP + '" placeholder="Ex.: Nubank"></div><div>' + LB('Agência') + '<input id="crew-bank-ag" class="' + INP + ' font-mono" inputmode="numeric"></div><div>' + LB('Conta (com dígito)') + '<input id="crew-bank-conta" class="' + INP + ' font-mono"></div></div>' +
+        '<div class="grid grid-cols-3 gap-2 mt-2"><div>' + LB('Tipo de conta') + '<select id="crew-bank-ctipo" class="' + INP + '"><option value="">—</option><option>Corrente</option><option>Poupança</option><option>Pagamento</option></select></div>' +
+        '<div style="grid-column:span 2 / span 2">' + LB('Titular (se a conta não for dele)') + '<input id="crew-bank-titular" class="' + INP + '" placeholder="Deixe vazio se for o próprio integrante"></div></div>' +
+        '<p class="text-[10px] text-alpha-muted mt-1">Sai no PDF de pagamento da equipe de cada show, com botão para copiar o Pix.</p></div>';
+    const F = { pixTipo: 'crew-bank-pixtipo', pix: 'crew-bank-pix', banco: 'crew-bank-banco', agencia: 'crew-bank-ag', conta: 'crew-bank-conta', contaTipo: 'crew-bank-ctipo', titular: 'crew-bank-titular' };
+    function readBank() { const b = {}; Object.keys(F).forEach(k => { const el = document.getElementById(F[k]); b[k] = el ? T(el.value) : ''; }); return b; }
+    function fillBank(b) { b = b || {}; Object.keys(F).forEach(k => { const el = document.getElementById(F[k]); if (el) el.value = b[k] || ''; }); }
+    function memberInCtx() {
+        const app = A(); const id = T((document.getElementById('crew-edit-member-id') || {}).value); if (!id) return null;
+        const ctx = T((document.getElementById('crew-tour-id') || {}).value);
+        if (ctx.indexOf('ARTIST::') === 0) { const a = artOf(ctx.slice(8)); const m = a && (a.crewRoster || []).find(x => x.id === id); if (m) return { m, art: a }; }
+        let m = null; eachCopy(id, x => { if (!m || (x.bank && !m.bank)) m = x; }); return m ? { m } : null;
+    }
+    let wasOpen = false;
+    setInterval(() => {
+        const box = document.getElementById('crew-cache-box'); if (box && !document.getElementById('crew-bank-box')) box.insertAdjacentHTML('afterend', BANK_HTML);
+        const md = document.getElementById('crew-modal'); const open = !!(md && !md.classList.contains('hidden'));
+        if (open && !wasOpen) {
+            const r = memberInCtx();
+            fillBank(r && r.m.bank);
+            /* integrante de artista: mostra os cachês atuais da equipe do artista */
+            if (r && r.art) ['igreja', 'publico', 'prefeitura', 'social'].forEach(k => { const el = document.getElementById('crew-cache-' + k); if (el) el.value = (r.m.cache && r.m.cache[k]) || ''; });
+        }
+        wasOpen = open;
+    }, 150);
+    function hookSave() {
+        const app = A(); if (!app || !app.handleSaveCrewMember || app.handleSaveCrewMember.__a9980) return false;
+        const o = app.handleSaveCrewMember;
+        const f = function (e) {
+            const bank = readBank(); const id0 = T((document.getElementById('crew-edit-member-id') || {}).value);
+            const nm = T((document.getElementById('crew-name') || {}).value), cpf = T((document.getElementById('crew-cpf') || {}).value);
+            const ctx = T((document.getElementById('crew-tour-id') || {}).value);
+            const r = o.apply(this, arguments);
+            try {
+                let id = id0;
+                if (!id) { const lists = []; if (ctx.indexOf('ARTIST::') === 0) { const a = artOf(ctx.slice(8)); if (a) lists.push(a.crewRoster || []); } const ev = (app.data || []).find(d => d.id === ctx); if (ev) lists.push(ev.tourCrewRoster || []); lists.push(app.globalCrew || []);
+                    for (const L of lists) { const m = L.slice().reverse().find(x => x && T(x.name) === nm && T(x.cpf) === cpf); if (m) { id = m.id; break; } } }
+                if (id) {
+                    const has = Object.keys(bank).some(k => bank[k]);
+                    eachCopy(id, m => { if (has) m.bank = Object.assign({}, bank); else delete m.bank; });
+                    /* a equipe geral também recebe os cachês atualizados (para não voltar valor antigo ao editar depois) */
+                    if (ctx.indexOf('ARTIST::') === 0) { const a = artOf(ctx.slice(8)); const src = a && (a.crewRoster || []).find(x => x.id === id); if (src) (app.globalCrew || []).forEach(g => { if (g.id === id) { g.cache = Object.assign({}, src.cache || {}); } }); }
+                    saveAll();
+                }
+            } catch (err) { console.error(err); }
+            return r;
+        };
+        f.__a9980 = true; app.handleSaveCrewMember = f; return true;
+    }
+
+    /* ---------- 2) tabela de cachês por tipo de show (em Pagamentos da equipe) ---------- */
+    let tabOpen = false;
+    function tableHtml(a) {
+        const ro = (a && a.crewRoster) || []; if (!ro.length) return '';
+        const ed = canEdit(a.id); const tp = TIPOS.filter(t => t[0] !== 'social' || hasSocial(a));
+        const tot = {}; tp.forEach(t => tot[t[0]] = ro.reduce((x, m) => x + Number((m.cache || {})[t[0]] || 0), 0));
+        const semPix = ro.filter(m => !T((m.bank || {}).pix)).length;
+        const cell = (m, k) => { const v = Number((m.cache || {})[k] || 0); return ed ? '<input type="number" min="0" step="10" value="' + (v || '') + '" placeholder="R$ 0" onchange="AlphaPagEq.setCache(\'' + esc(a.id) + '\',\'' + esc(m.id) + '\',\'' + k + '\',this.value)" class="w-24 bg-alpha-dark border border-alpha-border rounded-lg px-2 py-1.5 text-sm text-right text-alpha-title">' : '<span class="text-sm text-alpha-title">' + (v ? brl(v) : '—') + '</span>'; };
+        return '<details class="bg-alpha-card border border-alpha-border rounded-2xl p-4 mb-4"' + (tabOpen ? ' open' : '') + ' ontoggle="AlphaPagEq._t(this.open)"><summary class="cursor-pointer text-sm font-extrabold text-alpha-title">💰 Cachê da equipe por tipo de show <span class="text-[11px] font-normal text-alpha-muted">— ' + tp.map(t => t[1] + ': ' + brl(tot[t[0]])).join(' • ') + (semPix ? ' • <b>' + semPix + ' sem Pix</b>' : '') + '</span></summary>' +
+            '<p class="text-[11px] text-alpha-muted mt-2 mb-3">Quanto cada integrante recebe em cada tipo de show. O valor certo entra sozinho em cada evento, conforme o tipo (Igreja, Show externo ou Prefeitura). Para mudar só um show, ajuste o valor no evento logo abaixo.</p>' +
+            '<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-[10px] uppercase text-alpha-muted text-left"><th class="py-1 pr-2">Integrante</th>' + tp.map(t => '<th class="py-1 px-1 text-right">' + t[1] + '</th>').join('') + '<th class="py-1 pl-2">Pix</th></tr></thead><tbody>' +
+            ro.map(m => '<tr class="border-t border-alpha-border"><td class="py-2 pr-2"><div class="font-bold text-alpha-title">' + esc(m.name) + '</div><div class="text-[11px] text-alpha-muted">' + esc(m.role || '') + '</div></td>' + tp.map(t => '<td class="py-2 px-1 text-right">' + cell(m, t[0]) + '</td>').join('') +
+                '<td class="py-2 pl-2 text-[11px] whitespace-nowrap">' + (T((m.bank || {}).pix) ? '<span class="status-pos font-bold">✓ cadastrado</span>' : (ed ? '<button onclick="app.openEditCrewMemberModal(\'' + esc(m.id) + '\',\'ARTIST::' + esc(a.id) + '\')" class="underline text-alpha-muted">cadastrar</button>' : '<span class="text-alpha-muted">falta</span>')) + '</td></tr>').join('') +
+            '<tr class="border-t border-alpha-border font-extrabold"><td class="py-2 pr-2 text-alpha-title">Total da banda</td>' + tp.map(t => '<td class="py-2 px-1 text-right text-alpha-title">' + brl(tot[t[0]]) + '</td>').join('') + '<td></td></tr></tbody></table></div></details>';
+    }
+    function setCache(aid, mid, k, val) {
+        if (!canEdit(aid)) return; const v = Math.max(0, Number(val) || 0);
+        eachCopy(mid, m => { m.cache = Object.assign({ igreja: 0, publico: 0, prefeitura: 0, social: 0 }, m.cache || {}); m.cache[k] = v; });
+        saveAll(); try { window.AlphaEquipe && window.AlphaEquipe._paint && window.AlphaEquipe._paint(); } catch (e) {}
+    }
+
+    /* ---------- 3) PDF de pagamento da equipe de um show ---------- */
+    async function loadEq(aid) {
+        try { const x = window.AlphaEquipe && window.AlphaEquipe._d && window.AlphaEquipe._d(); if (x && String(x.aid) === String(aid) && x.d) return x.d; } catch (e) {}
+        try { const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) return null; const tk = await u.getIdToken();
+            const r = await fetch('/api/equipe?artistId=' + encodeURIComponent(aid), { headers: { authorization: 'Bearer ' + tk } }); const j = await r.json(); if (!r.ok || !j.ok) return null; return { base: j.base || {}, pag: j.pag || {} };
+        } catch (e) { return null; }
+    }
+    function findShow(pid, sid) {
+        const it = ((A() && A().data) || []).find(d => String(d.id) === String(pid)); if (!it) return null;
+        const L = it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : []); const s = L.find(x => String(x.id) === String(sid)) || L[0]; return s ? { it, s } : null;
+    }
+    function rows(aid, it, s, eq) {
+        const a = artOf(aid); const ro = (a && a.crewRoster) || []; const ids = s.assignedCrewIds || [];
+        const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro.slice(); const tp = tipoOf(it, s);
+        return crew.map(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); return { m, v, pago: !!p.pago, fora: !!p.fora }; }).filter(r => !r.fora);
+    }
+    function docHtml(aid, it, s, eq) {
+        const a = artOf(aid) || {}; const R = rows(aid, it, s, eq); const tp = tipoOf(it, s); const tot = R.reduce((t, r) => t + r.v, 0);
+        const alogo = window.__alphaArtLogo ? window.__alphaArtLogo(a) : ''; const title = T(it.kind === 'tour' ? (T(it.title) + ' — ' + T(s.city)) : (T(it.title) || T(s.venue))) || 'Evento';
+        const city = [T(s.cityName) || T(s.city), T(s.stateUf) || T(s.uf) || T(s.state)].filter(Boolean).join(' - ');
+        const line = (k, v, mono) => v ? '<div class="ln"><span>' + k + '</span><b' + (mono ? ' class="mono"' : '') + '>' + esc(v) + '</b></div>' : '';
+        const card = (r, i) => { const b = r.m.bank || {}; const pix = T(b.pix);
+            return '<div class="pc"><div class="ph"><div><div class="nm">' + esc(r.m.name) + '</div><div class="rl">' + esc(r.m.role || '') + '</div></div><div class="vl">' + (r.v ? brl(r.v) : '<span class="nv">valor não cadastrado</span>') + (r.pago ? '<div class="ok">✓ pago</div>' : '') + '</div></div>' +
+                (pix ? '<div class="pix"><div><div class="pk">PIX' + (b.pixTipo ? ' • ' + esc(b.pixTipo) : '') + '</div><div class="pv mono" id="px' + i + '">' + esc(pix) + '</div></div><button class="cp no-print" onclick="cp(' + i + ',this)">Copiar Pix</button></div>' : '<div class="nopix">Pix não cadastrado</div>') +
+                '<div class="bk">' + line('Titular', T(b.titular) || T(r.m.name)) + line('CPF', T(r.m.cpf), true) + line('Banco', T(b.banco)) + line('Agência', T(b.agencia), true) + line('Conta', [T(b.conta), T(b.contaTipo)].filter(Boolean).join(' • '), true) + '</div></div>'; };
+        return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagamento da equipe - ' + esc(title) + ' - ' + br(s.date) + '</title><style>' +
+            '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Inter,Arial,Helvetica,sans-serif;color:#18181b;margin:0;padding:22px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+            '.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:4px solid #F5B301;padding-bottom:12px;margin-bottom:16px}.top img{height:52px;width:auto;max-width:170px;object-fit:contain}.lg{display:flex;align-items:center;gap:14px}' +
+            'h1{font-size:22px;margin:0 0 4px}.sub{color:#555;font-size:13px;line-height:1.5}.tag{display:inline-block;background:#FFF6D6;border:1px solid #F5B301;color:#6B4E00;font-weight:700;font-size:11px;padding:3px 9px;border-radius:999px;margin-top:6px}' +
+            '.pc{border:1px solid #e5e5e5;border-radius:14px;padding:14px;margin-bottom:12px;break-inside:avoid}.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.nm{font-size:16px;font-weight:800}.rl{color:#666;font-size:12px}.vl{font-size:18px;font-weight:800;text-align:right;white-space:nowrap}.nv{font-size:12px;color:#b45309;font-weight:700}.ok{font-size:11px;color:#16a34a;font-weight:700}' +
+            '.pix{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f6f5f2;border-radius:10px;padding:10px 12px;margin-top:10px}.pk{font-size:10px;font-weight:800;color:#666;letter-spacing:.05em}.pv{font-size:15px;font-weight:700;word-break:break-all}.cp{background:#18181b;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}.nopix{margin-top:10px;font-size:12px;color:#b45309;font-weight:700}' +
+            '.bk{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}.ln{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed #eee}.ln span{color:#666}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}' +
+            '.tot{display:flex;justify-content:space-between;font-size:17px;font-weight:800;border-top:2px solid #18181b;padding-top:10px;margin-top:6px}.ft{margin-top:18px;font-size:11px;color:#888}.no-print{}@media print{.no-print{display:none!important}body{padding:0}}@media(max-width:520px){.bk{grid-template-columns:1fr}.top{flex-direction:column-reverse;align-items:flex-start}.top img{height:42px}}' +
+            '</style></head><body>' +
+            '<div class="top"><div><h1>Pagamento da equipe</h1><div class="sub"><b>' + esc(title) + '</b><br>' + br(s.date) + (T(s.venue) ? ' • ' + esc(T(s.venue)) : '') + (city ? ' • ' + esc(city) : '') + '<br>' + esc(T(a.name)) + '</div><span class="tag">Cachê de ' + LBL[tp] + '</span></div>' +
+            '<div class="lg">' + (alogo ? '<img src="' + alogo + '" alt="' + esc(T(a.name)) + '">' : '') + (window.ALPHA_LOGO_PNG ? '<img src="' + window.ALPHA_LOGO_PNG + '" alt="Alpha Produções">' : '<b>ALPHA PRODUÇÕES</b>') + '</div></div>' +
+            (R.length ? R.map(card).join('') : '<p>Nenhum integrante escalado para este show.</p>') +
+            '<div class="tot"><span>Total da equipe (' + R.length + ' ' + (R.length === 1 ? 'pessoa' : 'pessoas') + ')</span><span>' + brl(tot) + '</span></div>' +
+            '<div class="ft">Alpha Produções • Servir com excelência • gerado em ' + new Date().toLocaleDateString('pt-BR') + '</div>' +
+            '<div class="no-print" style="margin-top:16px"><button onclick="window.print()" style="padding:12px 18px;font-weight:bold;border:0;border-radius:10px;background:#F5B301;cursor:pointer;font-family:inherit">Salvar em PDF / Imprimir</button></div>' +
+            '<script>function cp(i,b){var t=document.getElementById("px"+i).textContent;function ok(){var o=b.textContent;b.textContent="✓ Copiado!";setTimeout(function(){b.textContent=o},1600)}try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}}<\/script>' +
+            '</body></html>';
+    }
+    async function pdf(aid, pid, sid) {
+        const x = findShow(pid, sid); if (!x) { alert('Não encontrei esse show.'); return; }
+        const mobile = !!(window.AlphaPdfView && window.__alphaMobilePdf);
+        const w = mobile ? null : window.open('', '_blank'); if (!mobile && !w) { alert('Libere as janelas (pop-up) para gerar o PDF.'); return; }
+        if (w) { try { w.document.write('<p style="font-family:Arial;padding:24px">Montando o PDF…</p>'); } catch (e) {} }
+        const eq = await loadEq(aid); const html = docHtml(aid, x.it, x.s, eq);
+        const title = 'Pagamento da equipe - ' + (T(x.it.title) || 'Evento') + ' - ' + br(x.s.date);
+        if (mobile) { window.AlphaPdfView.show(html, title); return; }
+        w.document.open(); w.document.write(html); w.document.close();
+    }
+    window.AlphaPagEq = { pdf: pdf, html: docHtml, rows: rows, tableHtml: tableHtml, setCache: setCache, _t(v) { tabOpen = !!v; } };
+    const t = setInterval(() => { if (hookSave()) clearInterval(t); }, 700);
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -20772,6 +20936,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">' +
             '<button type="button" onclick="AlphaArtHome.crono()" style="' + btnSec + ';min-height:58px">🕒 Cronograma</button>' +
             '<button type="button" onclick="AlphaArtHome.view(\'logi\')" style="' + btnSec + ';min-height:58px">🧳 Logística' + (hasLogi ? '' : '') + '</button></div>' +
+            (window.AlphaPagEq ? '<button type="button" onclick="AlphaPagEq.pdf(\'' + esc(artistId()) + '\',\'' + esc(e.pid) + '\',\'' + esc(e.sid) + '\')" style="' + btnSec + ';min-height:58px">💸 Pagamento da equipe (Pix)</button>' : '') +
             '');
     }
     function logiHtml() {
