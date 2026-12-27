@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-ola341-->
-    <script>window.ALPHA_BUILD = '20261227-ola341';</script>
+    <!--ALPHA_BUILD:20261227-funcao342-->
+    <script>window.ALPHA_BUILD = '20261227-funcao342';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -19802,6 +19802,39 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             } catch (e) { console.warn('backup', b.id, e); }
         }
     }
+        /* v9998: recupera FUNÇÕES dos integrantes que voltaram para "A definir" (bug ao editar: o formulário abria com uma cópia antiga) */
+    const PH = (v) => /^\s*(a definir|à definir|-|—)?\s*$/i.test(String(v == null ? '' : v));
+    async function fixRoles(silent) {
+        const app = window.app; if (!app || !app.perm || !app.perm.admin || app.__viewAs) return 0;
+        const need = {}; (app.artistsRoster || []).forEach(a => (a.crewRoster || []).forEach(m => { if (m && m.id && PH(m.role)) (need[a.id] = need[a.id] || {})[m.id] = m; }));
+        const aids = Object.keys(need); if (!aids.length) return 0;
+        const got = {};   /* aid -> mid -> role */
+        const take = (aid, m) => { if (!m || !m.id || !need[aid] || !need[aid][m.id] || PH(m.role)) return; got[aid] = got[aid] || {}; if (!got[aid][m.id]) got[aid][m.id] = String(m.role).trim(); };
+        /* 1º os eventos e a equipe geral (às vezes ainda guardam a função certa) */
+        aids.forEach(aid => { (app.data || []).filter(d => d.artistId === aid).forEach(ev => (ev.tourCrewRoster || []).forEach(m => take(aid, m))); });
+        /* depois os backups da nuvem, do mais novo para o mais antigo */
+        const left = () => aids.some(aid => Object.keys(need[aid]).some(mid => !(got[aid] || {})[mid]));
+        if (left()) { for (const aid of aids) { if (!Object.keys(need[aid]).some(mid => !(got[aid] || {})[mid])) continue; try { await fromBackups(aid, (m) => take(aid, m), () => {}); } catch (e) { console.warn('fixRoles', e); } } }
+        let n = 0; const names = [];
+        aids.forEach(aid => { const a = (app.artistsRoster || []).find(x => x.id === aid); Object.keys(got[aid] || {}).forEach(mid => { const role = got[aid][mid];
+            const mm = (a.crewRoster || []).find(x => x.id === mid); if (mm && PH(mm.role)) { mm.role = role; n++; names.push(T(mm.name) + ' (' + role + ')'); }
+            (app.data || []).forEach(d => (d.tourCrewRoster || []).forEach(x => { if (x && x.id === mid && PH(x.role)) x.role = role; }));
+            (app.globalCrew || []).forEach(x => { if (x && x.id === mid) x.role = role; }); }); });
+        if (n) {
+            try { window.saveArtistRosterToCloud && window.saveArtistRosterToCloud(); } catch (e) {} try { app.saveWithFeedback(); } catch (e) {} try { app.render(); } catch (e) {}
+            try { const el = document.createElement('div'); el.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;max-width:360px;background:#111827;color:#fff;border-left:4px solid #22c55e;border-radius:12px;padding:12px 14px;font:13px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3)';
+                el.innerHTML = '✅ <b>Funções da equipe recuperadas</b><div style="opacity:.85;margin-top:4px">' + names.slice(0, 8).map(esc).join('<br>') + (names.length > 8 ? '<br>…' : '') + '</div>'; document.body.appendChild(el); setTimeout(() => el.remove(), 12000); } catch (e) {}
+        }
+        return n;
+    }
+    (function autoFix() { let t0 = Date.now(); const iv = setInterval(() => { const app = window.app; if (Date.now() - t0 > 60000) { clearInterval(iv); return; }
+        if (!app || !app.currentUser || !app.perm || !app.perm.admin || app.__viewAs || !(app.artistsRoster || []).length || !window.firebaseAuth || !window.firebaseAuth.currentUser) return;
+        if (Date.now() - t0 < 8000) return; clearInterval(iv);
+        let last = 0; try { last = Number(localStorage.getItem('alpha_rolefix_at') || 0); } catch (e) {}
+        if (Date.now() - last < 6 * 3600e3) return;
+        fixRoles(true).then(() => { try { localStorage.setItem('alpha_rolefix_at', String(Date.now())); } catch (e) {} }).catch(() => {});
+    }, 1000); })();
+    window.__alphaFixRoles = fixRoles;
     let FOUND = [];
     async function recuperar(aid) {
         const app = window.app; const art = (app.artistsRoster || []).find(a => a.id === aid); if (!art) return;
@@ -20379,7 +20412,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
                     const has = Object.keys(bank).some(k => bank[k]);
                     eachCopy(id, m => { if (has) m.bank = Object.assign({}, bank); else delete m.bank; });
                     /* a equipe geral também recebe os cachês atualizados (para não voltar valor antigo ao editar depois) */
-                    if (ctx.indexOf('ARTIST::') === 0) { const a = artOf(ctx.slice(8)); const src = a && (a.crewRoster || []).find(x => x.id === id); if (src) (app.globalCrew || []).forEach(g => { if (g.id === id) { g.cache = Object.assign({}, src.cache || {}); } }); }
+                    if (ctx.indexOf('ARTIST::') === 0) { const a = artOf(ctx.slice(8)); const src = a && (a.crewRoster || []).find(x => x.id === id); if (src) (app.globalCrew || []).forEach(g => { if (g.id === id) { ['name', 'cpf', 'birth', 'role', 'whatsapp'].forEach(k => { g[k] = src[k]; }); g.cache = Object.assign({}, src.cache || {}); if (src.bank) g.bank = Object.assign({}, src.bank); } }); }
                     saveAll();
                 }
             } catch (err) { console.error(err); }
@@ -20618,6 +20651,37 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         }
     }
     setTimeout(sweep, 6000); setInterval(sweep, 4000);
+})();
+</script>
+<script id="alpha-v9998">
+/* v9998: ao EDITAR um integrante da equipe de um artista, o formulário abre com os dados ATUAIS da equipe do artista
+   (antes abria com uma cópia antiga da equipe geral — e salvar fazia a função voltar para "A definir"). */
+(function () {
+    const T = (v) => String(v == null ? '' : v).trim();
+    function artMember(ctx, id) { if (String(ctx || '').indexOf('ARTIST::') !== 0) return null; const a = ((window.app && window.app.artistsRoster) || []).find(x => x.id === String(ctx).slice(8)); return a ? ((a.crewRoster || []).find(m => m.id === id) || null) : null; }
+    function fill(m) {
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+        set('crew-name', m.name); set('crew-cpf', m.cpf); set('crew-birth', m.birth); set('crew-role', m.role); set('crew-whatsapp', m.whatsapp);
+        ['igreja', 'publico', 'prefeitura', 'social'].forEach(k => set('crew-cache-' + k, (m.cache && m.cache[k]) || ''));
+    }
+    function hook() {
+        const app = window.app; if (!app || !app.openEditCrewMemberModal || app.openEditCrewMemberModal.__a9998) return false;
+        const o = app.openEditCrewMemberModal;
+        const f = function (memberId, ctx) {
+            const m = artMember(ctx, memberId);
+            const r = o.apply(this, arguments);
+            if (m) {
+                try {
+                    document.getElementById('crew-modal-title').innerText = '✏️ Editar Dados do Integrante da Equipe';
+                    document.getElementById('crew-tour-id').value = ctx; document.getElementById('crew-edit-member-id').value = m.id;
+                    fill(m); const md = document.getElementById('crew-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+                } catch (e) { console.warn('v9998', e); }
+            }
+            return r;
+        };
+        f.__a9998 = true; app.openEditCrewMemberModal = f; return true;
+    }
+    const t = setInterval(() => { if (hook()) clearInterval(t); }, 500);
 })();
 </script>
 <style id="alpha-v5600-tema-elegante">
