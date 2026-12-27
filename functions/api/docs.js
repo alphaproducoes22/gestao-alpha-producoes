@@ -5,6 +5,7 @@
    - GET    ?artistId=…&id=…[&thumb=1]  : baixa o arquivo (ou a miniatura)
    - POST   ?artistId=…&cat=…&name=…    : envia um arquivo (corpo = o arquivo). Cabeçalho x-thumb opcional (miniatura em base64)
    - DELETE ?artistId=…&id=…            : apaga
+   - POST   ?artistId=…&og=1&src=…      : guarda a foto da prévia do link do cliente (WhatsApp)
    Quem vê: administrador, o próprio artista e quem tem acesso de visualização ao artista.
    Quem envia/apaga: administrador, o próprio artista e quem pode editar o artista.
    Fotos ficam na QUALIDADE ORIGINAL (só a miniatura é reduzida); limite de 25 MB por arquivo.
@@ -35,7 +36,8 @@ export async function onRequestGet({ request, env }) {
   const out = []; let cursor;
   do { const r = await K.list({ prefix: 'doc:' + a + ':', cursor }); r.keys.forEach(k => out.push(Object.assign({ id: k.name.split(':').pop() }, k.metadata || {}))); cursor = r.list_complete ? null : r.cursor; } while (cursor);
   out.sort((x, y) => String(y.at || '').localeCompare(String(x.at || '')));
-  return J({ ok: true, items: out, canWrite: canWrite(w, a) });
+  let og = ''; try { const m = await K.getWithMetadata('og:' + a, { type: 'arrayBuffer' }); og = (m && m.metadata && m.metadata.src) || ''; } catch (e) { og = ''; }
+  return J({ ok: true, items: out, canWrite: canWrite(w, a), og });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -43,6 +45,13 @@ export async function onRequestPost({ request, env }) {
   const w = await who(request, env); if (!w) return J({ error: 'Sem permissão' }, 403);
   const q = new URL(request.url).searchParams; const a = String(q.get('artistId') || '');
   if (!AID.test(a) || !canWrite(w, a)) return J({ error: 'Sem permissão para enviar arquivos deste artista' }, 403);
+  /* foto da prévia do link do cliente (WhatsApp): cópia leve em JPEG, até 1 MB */
+  if (q.get('og') === '1') {
+    const b = await request.arrayBuffer(); if (!b.byteLength || b.byteLength > 1024 * 1024) return J({ error: 'Foto grande demais para a prévia' }, 413);
+    const src = String(q.get('src') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+    await K.put('og:' + a, b, { metadata: { type: 'image/jpeg', src, at: new Date().toISOString(), by: w.email } });
+    return J({ ok: true, og: src });
+  }
   const cat = CATS.indexOf(String(q.get('cat'))) >= 0 ? String(q.get('cat')) : 'outros';
   const name = String(q.get('name') || 'arquivo').replace(/[\r\n\t]/g, ' ').slice(0, 120);
   const id0 = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

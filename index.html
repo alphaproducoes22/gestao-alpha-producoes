@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-eqdoc338-->
-    <script>window.ALPHA_BUILD = '20261227-eqdoc338';</script>
+    <!--ALPHA_BUILD:20261227-ogfoto340-->
+    <script>window.ALPHA_BUILD = '20261227-ogfoto340';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -9843,7 +9843,7 @@ window.addEventListener('load', () => {
         });
     }
     function tokenNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a).map(b => (b % 36).toString(36)).join(''); }
-    function linkUrl(token) { const u = new URL('cadastro.html', location.href); u.search = ''; u.hash = ''; return u.href + '?t=' + token; }
+    function linkUrl(token) { return (location.protocol === 'file:' ? 'https://alphaproducoes.app.br' : location.origin) + '/c/' + token; }
     const ctx = () => { const parent = app.getActiveParent(), show = app.getActiveShow(); return { parent, show, art: parent ? artOfId(parent.artistId) : null }; };
     const rulesMsg = 'Não consegui criar o link. Falta publicar as regras novas (v4) no Firebase.\n\nAbra: https://console.firebase.google.com/project/gestao-alpha-producoes/firestore/rules\ncole o arquivo firestore.rules (v4) e clique em Publicar.';
     const api = (window.AlphaIntake = {});
@@ -11889,7 +11889,7 @@ window.__alphaCrmOn = false;
         { key: 'cerimTel', label: 'Telefone do cerimonialista', req: false }
     ];
     function tokenNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a).map(b => (b % 36).toString(36)).join(''); }
-    function linkUrl(t) { const u = new URL('cadastro-mothe.html', location.href); u.search = ''; u.hash = ''; return u.href + '?t=' + t; }
+    function linkUrl(t) { return (location.protocol === 'file:' ? 'https://alphaproducoes.app.br' : location.origin) + '/c/' + t + '?p=m'; }
     const MAP = () => (window.__alphaIntakeMap || {});
     const mine = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const canEdit = () => { const p = window.app && app.perm; return !p || p.admin || (p.can && p.can('artist:' + MOTHE, 'edit')); };
@@ -11901,7 +11901,7 @@ window.__alphaCrmOn = false;
     const subs = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE && (!d.fromLink || d.fromLink === FIXED) && d.data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     let loadedFrom = Date.now();
     const loaded = () => Object.keys(MAP()).length > 0 || Date.now() - loadedFrom > 9000;
-    function linkWith(sent) { return linkUrl(FIXED) + (sent ? '&c=' + sent : ''); }
+    function linkWith(sent) { const u = linkUrl(FIXED); return u + (sent ? (u.indexOf('?') >= 0 ? '&' : '?') + 'c=' + sent : ''); }
     async function copyText(u, btn) {
         let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {}
         if (!ok) { try { const t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
@@ -12353,7 +12353,7 @@ window.__alphaCrmOn = false;
         { key: 'email', label: 'E-mail', req: false }
     ];
     function tokenNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a).map(b => (b % 36).toString(36)).join(''); }
-    function linkUrl(t) { const u = new URL('cadastro-mothe.html', location.href); u.search = ''; u.hash = ''; return u.href + '?t=' + t; }
+    function linkUrl(t) { return (location.protocol === 'file:' ? 'https://alphaproducoes.app.br' : location.origin) + '/c/' + t + '?p=m'; }
     const MAP = () => (window.__alphaIntakeMap || {});
     const mine = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const canEdit = () => { const p = window.app && app.perm; return !p || p.admin || (p.can && p.can('artist:' + MOTHE, 'edit')); };
@@ -12365,7 +12365,7 @@ window.__alphaCrmOn = false;
     const subs = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE && d.fromLink === FIXED && d.data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     let loadedFrom = Date.now();
     const loaded = () => Object.keys(MAP()).length > 0 || Date.now() - loadedFrom > 9000;
-    function linkWith(sent) { return linkUrl(FIXED) + (sent ? '&c=' + sent : ''); }
+    function linkWith(sent) { const u = linkUrl(FIXED); return u + (sent ? (u.indexOf('?') >= 0 ? '&' : '?') + 'c=' + sent : ''); }
     async function copyText(u, btn) {
         let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {}
         if (!ok) { try { const t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
@@ -12550,7 +12550,7 @@ window.__alphaCrmOn = false;
         { key: 'email', label: 'E-mail', req: false }
     ];
     function tokenNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a).map(b => (b % 36).toString(36)).join(''); }
-    function linkUrl(t) { const u = new URL('cadastro-nc.html', location.href); u.search = ''; u.hash = ''; return u.href + '?t=' + t; }
+    function linkUrl(t) { return (location.protocol === 'file:' ? 'https://alphaproducoes.app.br' : location.origin) + '/c/' + t + '?p=n'; }
     const MAP = () => (window.__alphaIntakeMap || {});
     const mine = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const canEdit = () => { const p = window.app && app.perm; return !p || p.admin || (p.can && p.can('artist:' + MOTHE, 'edit')); };
@@ -12562,7 +12562,7 @@ window.__alphaCrmOn = false;
     const subs = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE && d.fromLink === FIXED && d.data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     let loadedFrom = Date.now();
     const loaded = () => Object.keys(MAP()).length > 0 || Date.now() - loadedFrom > 9000;
-    function linkWith(sent) { return linkUrl(FIXED) + (sent ? '&c=' + sent : ''); }
+    function linkWith(sent) { const u = linkUrl(FIXED); return u + (sent ? (u.indexOf('?') >= 0 ? '&' : '?') + 'c=' + sent : ''); }
     async function copyText(u, btn) {
         let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {}
         if (!ok) { try { const t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
@@ -14090,7 +14090,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         { key: 'email', label: 'E-mail', req: false }
     ];
     function tokenNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a).map(b => (b % 36).toString(36)).join(''); }
-    function linkUrl(t) { const u = new URL('cadastro.html', location.href); u.search = ''; u.hash = ''; return u.href + '?t=' + t; }
+    function linkUrl(t) { return (location.protocol === 'file:' ? 'https://alphaproducoes.app.br' : location.origin) + '/c/' + t; }
     const MAP = () => (window.__alphaIntakeMap || {});
     const mine = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const canEdit = () => { const p = window.app && app.perm; return !p || p.admin || (p.can && p.can('artist:' + MOTHE, 'edit')); };
@@ -14102,7 +14102,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     const subs = () => Object.keys(MAP()).map(k => MAP()[k]).filter(d => d && d.kind === 'novo_evento' && d.artistId === MOTHE && d.fromLink === FIXED && d.data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     let loadedFrom = Date.now();
     const loaded = () => Object.keys(MAP()).length > 0 || Date.now() - loadedFrom > 9000;
-    function linkWith(sent) { return linkUrl(FIXED) + (sent ? '&c=' + sent : ''); }
+    function linkWith(sent) { const u = linkUrl(FIXED); return u + (sent ? (u.indexOf('?') >= 0 ? '&' : '?') + 'c=' + sent : ''); }
     async function copyText(u, btn) {
         let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {}
         if (!ok) { try { const t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
@@ -15852,7 +15852,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         { key: 'cerimTel', label: 'Telefone do cerimonialista', req: false }
     ];
     function tokenNew() { const a = new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a).map(b => (b % 36).toString(36)).join(''); }
-    function linkUrl(t) { const base = location.protocol === 'file:' ? 'https://alphaproducoes.app.br/' : location.origin + '/'; return base + 'cadastro-mothe.html?t=' + t; }
+    function linkUrl(t) { return (location.protocol === 'file:' ? 'https://alphaproducoes.app.br' : location.origin) + '/c/' + t + '?p=m'; }
     const prop = (o) => (Array.isArray(o.propostas) && o.propostas[0]) || {};
     function resumo(o) {
         const p = prop(o); const L = [];
@@ -18731,7 +18731,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
 
     async function load(aid) {
         ST.aid = aid; ST.items = null; ST.err = ''; ST.sel = {}; paint();
-        try { const r = await api('artistId=' + encodeURIComponent(aid)); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); ST.items = j.items || []; ST.can = !!j.canWrite; }
+        try { const r = await api('artistId=' + encodeURIComponent(aid)); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); ST.items = j.items || []; ST.can = !!j.canWrite; ST.og = j.og || ''; }
         catch (e) { ST.err = e.message || 'erro'; ST.items = []; }
         paint();
     }
@@ -18751,13 +18751,14 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             (ST.can ? '<label class="btn-primary-alpha px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">+ Adicionar' + '<input type="file" multiple class="hidden" ' + (ST.cat === 'fotos' ? 'accept="image/*"' : ST.cat === 'logos' ? 'accept="image/*,.svg,.pdf,.ai,.eps"' : '') + ' onchange="AlphaDocs.upload(this.files);this.value=\'\'"></label><button onclick="AlphaDocs.addLink()" class="btn-secondary-alpha px-4 py-2 rounded-xl text-xs font-extrabold">+ Link</button>' : '') +
             (L.length ? '<button onclick="AlphaDocs.selAll()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs">' + (nsel === L.length ? 'Desmarcar todos' : 'Marcar todos') + '</button>' : '') +
             (nsel ? '<button onclick="AlphaDocs.share()" class="px-3 py-2 rounded-xl text-xs font-extrabold" style="background:#25D366;color:#fff">📲 Enviar ' + nsel + '</button><button onclick="AlphaDocs.download()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs">⬇️ Baixar ' + nsel + '</button>' + (ST.can ? '<button onclick="AlphaDocs.del()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs status-neg">🗑️ Apagar ' + nsel + '</button>' : '') : '') +
+            (ST.can && ST.cat === 'fotos' && nsel === 1 && L.filter(x => ST.sel[x.id]).every(x => !isLink(x) && isImg(x.type)) ? '<button onclick="AlphaDocs.setOg()" class="btn-primary-alpha px-3 py-2 rounded-xl text-xs font-extrabold">⭐ Usar na prévia do link do cliente</button>' : '') +
             (ST.busy ? '<span class="text-xs font-bold text-alpha-muted">' + esc(ST.busy) + '</span>' : '') + '</div>';
         if (!L.length) return h + '<div class="text-center p-8 border border-dashed border-alpha-border rounded-2xl text-sm text-alpha-muted">Nada aqui ainda.' + (ST.can ? '<br>Toque em <b>+ Adicionar</b> para enviar um arquivo<br>ou em <b>+ Link</b> para salvar um link (Drive, WeTransfer…).' : '') + '</div>';
         const imgs = ST.cat === 'fotos' || ST.cat === 'logos';
         if (imgs) h += '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">' + L.map(x => '<div class="relative rounded-xl overflow-hidden border ' + (ST.sel[x.id] ? 'border-yellow-400' : 'border-alpha-border') + ' bg-alpha-dark cursor-pointer" onclick="AlphaDocs.toggle(\'' + x.id + '\')">' +
             (isLink(x) ? '<div style="aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 12px;text-align:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span class="text-[10px] text-alpha-muted truncate max-w-full">' + esc(host(x.url)) + '</span></div>' : isImg(x.type) ? '<div style="aspect-ratio:1/1;background:#fff center/' + (ST.cat === 'logos' ? 'contain' : 'cover') + ' no-repeat" data-th="' + x.id + '"></div>' : '<div style="aspect-ratio:1/1" class="flex items-center justify-center text-3xl">📄</div>') +
             '<div class="p-2 text-[11px] truncate text-alpha-title">' + esc(x.name) + '</div><div class="px-2 pb-2 text-[10px] text-alpha-muted">' + (isLink(x) ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="underline">abrir link</a>' : size(x.size || 0) + (x.w ? ' • ' + x.w + '×' + x.h : '')) + '</div>' +
-            '<span class="absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black" style="background:' + (ST.sel[x.id] ? '#F5B301;color:#111' : 'rgba(0,0,0,.45);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)') + '">' + (ST.sel[x.id] ? '✓' : '') + '</span></div>').join('') + '</div>';
+            '<span class="absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black" style="background:' + (ST.sel[x.id] ? '#F5B301;color:#111' : 'rgba(0,0,0,.45);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)') + '">' + (ST.sel[x.id] ? '✓' : '') + '</span>' + (ST.og && ST.og === x.id ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background:#F5B301;color:#111">⭐ prévia do link</span>' : '') + '</div>').join('') + '</div>';
         else h += L.map(x => '<div class="flex items-center gap-3 py-2.5 border-b border-alpha-border/50 cursor-pointer" onclick="AlphaDocs.toggle(\'' + x.id + '\')"><span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black flex-none" style="background:' + (ST.sel[x.id] ? '#F5B301;color:#111' : 'rgba(127,127,127,.25)') + '">' + (ST.sel[x.id] ? '✓' : '') + '</span><span class="text-2xl">' + (isLink(x) ? '🔗' : /pdf/.test(x.type) ? '📕' : '📄') + '</span><div class="min-w-0 flex-1"><div class="text-sm font-bold text-alpha-title truncate">' + esc(x.name) + '</div><div class="text-[11px] text-alpha-muted">' + (isLink(x) ? esc(host(x.url)) : size(x.size || 0)) + ' • ' + esc(String(x.at || '').slice(0, 10).split('-').reverse().join('/')) + '</div></div>' +
             '<button onclick="event.stopPropagation();AlphaDocs.open(\'' + x.id + '\')" class="btn-secondary-alpha px-3 py-1.5 rounded-lg text-[11px]">Abrir</button></div>').join('');
         return h;
@@ -18779,6 +18780,22 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     window.AlphaDocs = {
         view: view,
         cat(k) { ST.cat = k; ST.sel = {}; paint(); },
+        /* v9996: foto que aparece na prévia do link do cliente (WhatsApp) — cópia leve (até 1200 px) guardada à parte */
+        async setOg() {
+            const it = (ST.items || []).find(x => ST.sel[x.id]); if (!it) return;
+            ST.busy = 'Preparando a foto da prévia…'; paint();
+            try {
+                const f = await fileOf(it); const url = URL.createObjectURL(f);
+                const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+                const M = 1200, k = Math.min(1, M / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+                let q = 0.85, blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); while (blob && blob.size > 600000 && q > 0.45) { q -= 0.1; blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); }
+                const r = await api('artistId=' + encodeURIComponent(ST.aid) + '&og=1&src=' + it.id, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: blob });
+                const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+                ST.og = it.id; ST.sel = {}; ST.busy = ''; paint();
+                alert('Pronto! Essa foto vai aparecer na prévia do link de cadastro do cliente.\n\nObs.: o WhatsApp guarda a prévia por um tempo — em conversas onde o link já foi enviado, a foto nova pode demorar a aparecer.');
+            } catch (e) { ST.busy = ''; paint(); alert('Não consegui usar essa foto: ' + (e.message || 'erro')); }
+        },
         toggle(id) { ST.sel[id] = !ST.sel[id]; paint(); },
         selAll() { const L = (ST.items || []).filter(x => (x.cat || 'outros') === ST.cat); const all = L.every(x => ST.sel[x.id]); L.forEach(x => { ST.sel[x.id] = !all; }); paint(); },
         async upload(files) {
