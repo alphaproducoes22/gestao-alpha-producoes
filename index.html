@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-equipe334-->
-    <script>window.ALPHA_BUILD = '20261227-equipe334';</script>
+    <!--ALPHA_BUILD:20261227-reemb335-->
+    <script>window.ALPHA_BUILD = '20261227-reemb335';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -19612,7 +19612,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     const SOCIAL = ['casamento', 'xv anos', 'aniversário', 'aniversario', 'outros', 'debutante', '15 anos', 'bodas', 'formatura'];
     function tipoOf(x) { const t = T(x.it.eventType || (x.s.socialDetails || {}).eventType || x.s.eventType); if (SOCIAL.indexOf(t.toLowerCase()) >= 0 || T((x.s.socialDetails || {}).eventType)) return 'social'; if (/prefeit/i.test(t)) return 'prefeitura'; if (!t || /igreja|acampament|culto|congresso|retiro|confer|religios|gospel/i.test(t)) return 'igreja'; return 'publico'; }
     function padrao(x, m) { const c = m.cache || {}; const k = tipoOf(x); return Number(c[k] || 0) || Number((ST.d.base || {})[m.id] || 0); }
-    function rowOf(x, m) { const s = x.s; const p = (ST.d.pag || {})[key(s, m)] || {}; const v = p.v != null ? Number(p.v) : padrao(x, m); return { v, pago: !!p.pago, em: p.em || '', fora: !!p.fora }; }
+    function rowOf(x, m) { const s = x.s; const p = (ST.d.pag || {})[key(s, m)] || {}; const v = p.v != null ? Number(p.v) : padrao(x, m); const rb = window.AlphaPagEq ? window.AlphaPagEq.rbSum(s, m.id) : 0; return { v, rb, pago: !!p.pago, em: p.em || '', fora: !!p.fora }; }
     function inMes(s) { return ST.mes === 'todos' || String(s.date).slice(0, 7) === ST.mes; }
     function shiftMes(n) { if (ST.mes === 'todos') ST.mes = new Date().toISOString().slice(0, 7); const [y, m] = ST.mes.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); ST.mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); paint(); }
     const mesLbl = () => ST.mes === 'todos' ? 'Todos os meses' : MES[+ST.mes.slice(5) - 1] + ' ' + ST.mes.slice(0, 4);
@@ -19635,12 +19635,12 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         const ed = ST.can;
         /* resumo por pessoa */
         const per = {}; roster.forEach(m => per[m.id] = { m, tot: 0, pago: 0, n: 0, linhas: [] });
-        evs.forEach(x => crewOf(x.s).forEach(m => { const r = rowOf(x, m); if (r.fora || !per[m.id]) return; per[m.id].tot += r.v; per[m.id].n++; if (r.pago) per[m.id].pago += r.v; per[m.id].linhas.push({ x, r }); }));
+        evs.forEach(x => crewOf(x.s).forEach(m => { const r = rowOf(x, m); if (r.fora || !per[m.id]) return; per[m.id].tot += r.v + (r.rb || 0); per[m.id].n++; if (r.pago) per[m.id].pago += r.v + (r.rb || 0); per[m.id].linhas.push({ x, r }); }));
         const people = Object.values(per).filter(p => p.n);
         const T0 = people.reduce((t, p) => t + p.tot, 0), P0 = people.reduce((t, p) => t + p.pago, 0);
         const cards = people.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">' + people.map(p => {
             const falta = p.tot - p.pago; const wa = waNum(p.m.whatsapp);
-            const msg = 'Olá, ' + T(p.m.name).split(' ')[0] + '! Resumo dos seus cachês — ' + mesLbl() + ' (' + a.name + '):\n\n' + p.linhas.map(l => '• ' + br(l.x.s.date) + ' ' + l.x.title + ' — ' + brl(l.r.v) + (l.r.pago ? ' ✅ pago' : ' ⏳ a pagar')).join('\n') + '\n\nTotal: ' + brl(p.tot) + '\nPago: ' + brl(p.pago) + '\nFalta: ' + brl(falta);
+            const msg = 'Olá, ' + T(p.m.name).split(' ')[0] + '! Resumo dos seus cachês — ' + mesLbl() + ' (' + a.name + '):\n\n' + p.linhas.map(l => '• ' + br(l.x.s.date) + ' ' + l.x.title + ' — ' + brl(l.r.v) + (l.r.rb ? ' + reembolso ' + brl(l.r.rb) : '') + (l.r.pago ? ' ✅ pago' : ' ⏳ a pagar')).join('\n') + '\n\nTotal: ' + brl(p.tot) + '\nPago: ' + brl(p.pago) + '\nFalta: ' + brl(falta);
             return '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-extrabold text-alpha-title truncate">' + esc(p.m.name) + '</div><div class="text-[11px] text-alpha-muted">' + esc(p.m.role || '') + ' • ' + p.n + ' evento' + (p.n === 1 ? '' : 's') + '</div></div>' + (wa ? '<a href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) + '" target="_blank" class="btn-secondary-alpha px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap">💬 Enviar resumo</a>' : '') + '</div>' +
                 '<div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><div class="text-[10px] uppercase font-bold text-alpha-muted">Total</div><div class="text-sm font-extrabold text-alpha-title">' + brl(p.tot) + '</div></div><div><div class="text-[10px] uppercase font-bold text-alpha-muted">Pago</div><div class="text-sm font-extrabold status-pos">' + brl(p.pago) + '</div></div><div><div class="text-[10px] uppercase font-bold text-alpha-muted">Falta</div><div class="text-sm font-extrabold ' + (falta > 0 ? 'status-warn' : 'text-alpha-muted') + '">' + brl(falta) + '</div></div></div></div>';
         }).join('') + '</div>' : '';
@@ -19649,7 +19649,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             const crew = crewOf(x.s);
             return '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4 mb-3"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-2"><div><span class="text-xs font-extrabold text-alpha-muted">' + br(x.s.date) + '</span> <span class="text-sm font-extrabold text-alpha-title">' + esc(x.title) + '</span> <span class="text-[11px] text-alpha-muted">' + esc(T(x.s.city)) + '</span></div>' + '<span class="flex items-center gap-2"><span class="text-[10px] text-alpha-muted">cachê de ' + TIPO_LBL[tipoOf(x)] + ((x.s.assignedCrewIds || []).length ? '' : ' • equipe completa') + '</span>' + (window.AlphaPagEq ? '<button onclick="AlphaPagEq.pdf(\'' + esc(ST.aid) + '\',\'' + esc(x.it.id) + '\',\'' + esc(x.s.id) + '\')" class="btn-secondary-alpha px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">📄 PDF de pagamento</button>' : '') + '</span></div>' +
                 crew.map(m => { const r = rowOf(x, m); const k = key(x.s, m);
-                    return '<div class="flex flex-wrap items-center gap-2 py-2 border-t border-alpha-border" style="' + (r.fora ? 'opacity:.45' : '') + '"><div class="flex-1 min-w-[150px]"><div class="text-sm font-bold text-alpha-title">' + esc(m.name) + '</div><div class="text-[11px] text-alpha-muted">' + esc(m.role || '') + (r.fora ? ' • não foi' : '') + '</div></div>' +
+                    return '<div class="flex flex-wrap items-center gap-2 py-2 border-t border-alpha-border" style="' + (r.fora ? 'opacity:.45' : '') + '"><div class="flex-1 min-w-[150px]"><div class="text-sm font-bold text-alpha-title">' + esc(m.name) + '</div><div class="text-[11px] text-alpha-muted">' + esc(m.role || '') + (r.fora ? ' • não foi' : '') + '</div>' + (window.AlphaPagEq && !r.fora ? window.AlphaPagEq.rbHtml(x.it.id, x.s.id, m.id) : '') + '</div>' +
                         (ed ? '<input type="number" min="0" step="10" value="' + (r.v || '') + '" placeholder="0" onchange="AlphaEquipe.v(\'' + esc(k) + '\',this.value)" class="w-28 bg-alpha-dark border border-alpha-border rounded-lg px-2 py-1.5 text-sm text-right text-alpha-title"' + (r.fora ? ' disabled' : '') + '>' : '<span class="text-sm font-bold text-alpha-title w-28 text-right">' + brl(r.v) + '</span>') +
                         (r.fora ? '' : (ed ? '<button onclick="AlphaEquipe.pago(\'' + esc(k) + '\',' + (!r.pago) + ')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ' + (r.pago ? 'btn-primary-alpha' : 'btn-secondary-alpha') + '">' + (r.pago ? '✓ Pago' + (r.em ? ' ' + br(r.em) : '') : 'Marcar pago') + '</button>' : '<span class="text-xs font-bold ' + (r.pago ? 'status-pos' : 'status-warn') + ' whitespace-nowrap">' + (r.pago ? '✓ Pago' : 'A pagar') + '</span>')) +
                         (ed ? '<button onclick="AlphaEquipe.fora(\'' + esc(k) + '\',' + (!r.fora) + ')" class="text-[11px] underline text-alpha-muted whitespace-nowrap">' + (r.fora ? 'foi sim' : 'não foi') + '</button>' : '') + '</div>'; }).join('') + '</div>';
@@ -20392,6 +20392,70 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         saveAll(); try { window.AlphaEquipe && window.AlphaEquipe._paint && window.AlphaEquipe._paint(); } catch (e) {}
     }
 
+    /* ---------- 2b) reembolsos da equipe (Uber casa ↔ aeroporto etc.), guardados no próprio show ---------- */
+    function rbList(s, mid) { const o = (s && s.crewReimb) || {}; return (o[mid] || []).filter(x => x && Number(x.v) > 0); }
+    function rbSum(s, mid) { return rbList(s, mid).reduce((t, x) => t + Number(x.v || 0), 0); }
+    function canEv(it) { const p = A() && A().perm; if (!p || A().__viewAs) return false; return !!(p.admin || (p.can && (p.can('item:' + it.id, 'edit') || (it.artistId && p.can('artist:' + it.artistId, 'edit'))))); }
+    function rbHtml(pid, sid, mid) {
+        const x = findShow(pid, sid); if (!x) return ''; const L = rbList(x.s, mid); const ed = canEv(x.it);
+        if (!L.length && !ed) return '';
+        return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px">' + L.map(r => '<span class="text-[11px] px-2 py-0.5 rounded-full border border-alpha-border text-alpha-title" style="background:rgba(245,179,1,.10)">🚗 ' + esc(r.d) + ' • ' + brl(r.v) + (ed ? ' <button onclick="AlphaPagEq.delRb(\'' + esc(pid) + '\',\'' + esc(sid) + '\',\'' + esc(mid) + '\',\'' + esc(r.id) + '\')" class="text-alpha-muted" title="Remover" style="margin-left:2px">✕</button>' : '') + '</span>').join('') +
+            (ed ? '<button onclick="AlphaPagEq.addRb(\'' + esc(pid) + '\',\'' + esc(sid) + '\',\'' + esc(mid) + '\')" class="text-[11px] underline text-alpha-muted">+ reembolso (Uber…)</button>' : '') + '</div>';
+    }
+    function refresh() { try { window.AlphaEquipe && window.AlphaEquipe._paint && window.AlphaEquipe._paint(); } catch (e) {} try { const app = A(); if (app && (app.view !== 'artist_hub' || app.artistSubView !== 'equipe')) app.render(); } catch (e) {} }
+    function persist() { const app = A(); try { app.saveWithFeedback(); } catch (e) { try { app.save(); } catch (z) {} } }
+    const RB_T = ['Uber ida (casa → aeroporto)', 'Uber volta (aeroporto → casa)', 'Uber ida e volta', 'Uber / táxi no destino', 'Combustível / pedágio', 'Outro'];
+    function addRb(pid, sid, mid) {
+        const x = findShow(pid, sid); if (!x || !canEv(x.it)) return; const a = artOf(x.it.artistId); const m = ((a && a.crewRoster) || []).find(z => z.id === mid) || { name: 'Integrante' };
+        const ids = x.s.assignedCrewIds || []; const n = (ids.length ? ids.length : ((a && a.crewRoster) || []).length);
+        const old = document.getElementById('a9980-rb'); if (old) old.remove();
+        const el = document.createElement('div'); el.id = 'a9980-rb'; el.className = 'fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4'; el.style.cssText = 'z-index:10040;background:rgba(0,0,0,.5)';
+        el.innerHTML = '<div class="bg-alpha-card border border-alpha-border w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5" style="padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))"><div class="text-base font-extrabold text-alpha-title">🚗 Reembolso — ' + esc(m.name) + '</div><div class="text-[11px] text-alpha-muted mb-3">' + esc(T(x.it.title)) + ' • ' + br(x.s.date) + '. Sai no PDF de pagamento, somado ao cachê.</div>' +
+            '<label class="block text-[10px] font-bold uppercase text-alpha-muted mb-1">O que foi</label><select id="a9980-rb-t" class="' + INP + '" onchange="document.getElementById(\'a9980-rb-o\').style.display=this.value===\'Outro\'?\'\':\'none\'">' + RB_T.map(t => '<option>' + t + '</option>').join('') + '</select>' +
+            '<input id="a9980-rb-o" class="' + INP + ' mt-2" style="display:none" placeholder="Descreva (ex.: estacionamento)">' +
+            '<label class="block text-[10px] font-bold uppercase text-alpha-muted mb-1 mt-3">Valor (R$)</label><input id="a9980-rb-v" type="number" min="0" step="0.01" inputmode="decimal" class="' + INP + ' font-bold" placeholder="0,00">' +
+            (n > 1 ? '<label class="flex items-center gap-2 mt-3 text-xs text-alpha-title"><input type="checkbox" id="a9980-rb-all" class="w-4 h-4"> Lançar o mesmo valor para toda a equipe escalada (' + n + ' pessoas)</label>' : '') +
+            '<div class="flex justify-end gap-2 mt-4"><button onclick="document.getElementById(\'a9980-rb\').remove()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-sm">Cancelar</button><button onclick="AlphaPagEq._saveRb(\'' + esc(pid) + '\',\'' + esc(sid) + '\',\'' + esc(mid) + '\')" class="btn-primary-alpha px-5 py-2 rounded-lg text-sm">Salvar</button></div></div>';
+        el.addEventListener('click', ev => { if (ev.target === el) el.remove(); });
+        document.body.appendChild(el); setTimeout(() => { const v = document.getElementById('a9980-rb-v'); if (v) v.focus(); }, 50);
+    }
+    function saveRb(pid, sid, mid) {
+        const x = findShow(pid, sid); if (!x || !canEv(x.it)) return;
+        const t = (document.getElementById('a9980-rb-t') || {}).value || 'Reembolso'; const o = T((document.getElementById('a9980-rb-o') || {}).value);
+        const d = t === 'Outro' ? (o || 'Outro') : t; const v = Math.round(Number(String((document.getElementById('a9980-rb-v') || {}).value || '').replace(',', '.')) * 100) / 100;
+        if (!(v > 0)) { alert('Coloque o valor.'); return; }
+        const all = !!(document.getElementById('a9980-rb-all') || {}).checked; const a = artOf(x.it.artistId);
+        const ids = all ? ((x.s.assignedCrewIds || []).length ? x.s.assignedCrewIds.slice() : ((a && a.crewRoster) || []).map(z => z.id)) : [mid];
+        x.s.crewReimb = x.s.crewReimb || {};
+        ids.forEach(id => { (x.s.crewReimb[id] = x.s.crewReimb[id] || []).push({ id: 'rb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: d.slice(0, 80), v: v }); });
+        const el = document.getElementById('a9980-rb'); if (el) el.remove(); persist(); refresh();
+    }
+    function delRb(pid, sid, mid, id) {
+        const x = findShow(pid, sid); if (!x || !canEv(x.it)) return; const L = ((x.s.crewReimb || {})[mid]) || []; const r = L.find(z => z.id === id); if (!r) return;
+        if (!confirm('Remover o reembolso "' + r.d + '" (' + brl(r.v) + ')?')) return;
+        x.s.crewReimb[mid] = L.filter(z => z.id !== id); if (!x.s.crewReimb[mid].length) delete x.s.crewReimb[mid]; persist(); refresh();
+    }
+    /* bloco "Reembolsos da equipe" na aba de logística do evento do artista */
+    function hookLogi() {
+        const app = A(); if (!app || !app.renderLogisticsTab || app.renderLogisticsTab.__a9980) return false;
+        const o = app.renderLogisticsTab;
+        const f = function (show) {
+            let h = o.apply(this, arguments);
+            try {
+                const par = this.getActiveParent && this.getActiveParent(); if (!par || !par.artistId || !show) return h;
+                const a = artOf(par.artistId); const ro = (a && a.crewRoster) || []; if (!ro.length) return h;
+                const ids = show.assignedCrewIds || []; const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro;
+                const tot = crew.reduce((t, m) => t + rbSum(show, m.id), 0);
+                h += '<div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mt-6"><div class="flex flex-wrap justify-between items-center gap-2 mb-1"><h4 class="text-sm font-extrabold text-alpha-title uppercase">🚗 Reembolsos da equipe (Uber etc.)</h4><span class="text-xs text-alpha-muted">Total: <b class="text-alpha-title">' + brl(tot) + '</b></span></div>' +
+                    '<p class="text-xs text-alpha-muted mb-3">Uber de casa para o aeroporto, do aeroporto para casa e outros gastos que a equipe teve. Entram no PDF de pagamento, somados ao cachê.' + (ids.length ? '' : ' (Nenhum integrante marcado acima: aparece a equipe toda.)') + '</p>' +
+                    '<div class="space-y-1.5">' + crew.map(m => '<div class="bg-alpha-card px-3 py-2 rounded-lg border border-alpha-border"><div class="text-xs"><span class="font-bold text-alpha-title">' + esc(m.name) + '</span> <span class="text-alpha-muted">(' + esc(m.role || '') + ')</span></div>' + rbHtml(par.id, show.id, m.id) + '</div>').join('') + '</div>' +
+                    '<div class="mt-3"><button onclick="AlphaPagEq.pdf(\'' + esc(par.artistId) + '\',\'' + esc(par.id) + '\',\'' + esc(show.id) + '\')" class="btn-secondary-alpha px-3 py-1.5 rounded-lg text-xs">📄 PDF de pagamento da equipe</button></div></div>';
+            } catch (e) { console.error(e); }
+            return h;
+        };
+        f.__a9980 = true; app.renderLogisticsTab = f; return true;
+    }
+
     /* ---------- 3) PDF de pagamento da equipe de um show ---------- */
     async function loadEq(aid) {
         try { const x = window.AlphaEquipe && window.AlphaEquipe._d && window.AlphaEquipe._d(); if (x && String(x.aid) === String(aid) && x.d) return x.d; } catch (e) {}
@@ -20406,22 +20470,23 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     function rows(aid, it, s, eq) {
         const a = artOf(aid); const ro = (a && a.crewRoster) || []; const ids = s.assignedCrewIds || [];
         const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro.slice(); const tp = tipoOf(it, s);
-        return crew.map(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); return { m, v, pago: !!p.pago, fora: !!p.fora }; }).filter(r => !r.fora);
+        return crew.map(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); const rb = rbList(s, m.id); return { m, v, rb, rbTot: rb.reduce((t, x) => t + Number(x.v || 0), 0), pago: !!p.pago, fora: !!p.fora }; }).filter(r => !r.fora);
     }
     function docHtml(aid, it, s, eq) {
-        const a = artOf(aid) || {}; const R = rows(aid, it, s, eq); const tp = tipoOf(it, s); const tot = R.reduce((t, r) => t + r.v, 0);
+        const a = artOf(aid) || {}; const R = rows(aid, it, s, eq); const tp = tipoOf(it, s); const totC = R.reduce((t, r) => t + r.v, 0); const totR = R.reduce((t, r) => t + r.rbTot, 0); const tot = totC + totR;
         const alogo = window.__alphaArtLogo ? window.__alphaArtLogo(a) : ''; const title = T(it.kind === 'tour' ? (T(it.title) + ' — ' + T(s.city)) : (T(it.title) || T(s.venue))) || 'Evento';
         const city = [T(s.cityName) || T(s.city), T(s.stateUf) || T(s.uf) || T(s.state)].filter(Boolean).join(' - ');
         const line = (k, v, mono) => v ? '<div class="ln"><span>' + k + '</span><b' + (mono ? ' class="mono"' : '') + '>' + esc(v) + '</b></div>' : '';
         const card = (r, i) => { const b = r.m.bank || {}; const pix = T(b.pix);
-            return '<div class="pc"><div class="ph"><div><div class="nm">' + esc(r.m.name) + '</div><div class="rl">' + esc(r.m.role || '') + '</div></div><div class="vl">' + (r.v ? brl(r.v) : '<span class="nv">valor não cadastrado</span>') + (r.pago ? '<div class="ok">✓ pago</div>' : '') + '</div></div>' +
+            return '<div class="pc"><div class="ph"><div><div class="nm">' + esc(r.m.name) + '</div><div class="rl">' + esc(r.m.role || '') + '</div></div><div class="vl">' + ((r.v + r.rbTot) ? brl(r.v + r.rbTot) : '<span class="nv">valor não cadastrado</span>') + (r.rbTot ? '<div class="sm">cachê ' + brl(r.v) + ' + reembolso ' + brl(r.rbTot) + '</div>' : '') + (r.pago ? '<div class="ok">✓ pago</div>' : '') + '</div></div>' +
+                (r.rbTot ? '<div class="rb"><div class="pk">REEMBOLSOS (somados ao cachê)</div>' + r.rb.map(x => '<div class="ln"><span>' + esc(x.d) + '</span><b>' + brl(x.v) + '</b></div>').join('') + '</div>' : '') +
                 (pix ? '<div class="pix"><div><div class="pk">PIX' + (b.pixTipo ? ' • ' + esc(b.pixTipo) : '') + '</div><div class="pv mono" id="px' + i + '">' + esc(pix) + '</div></div><button class="cp no-print" onclick="cp(' + i + ',this)">Copiar Pix</button></div>' : '<div class="nopix">Pix não cadastrado</div>') +
                 '<div class="bk">' + line('Titular', T(b.titular) || T(r.m.name)) + line('CPF', T(r.m.cpf), true) + line('Banco', T(b.banco)) + line('Agência', T(b.agencia), true) + line('Conta', [T(b.conta), T(b.contaTipo)].filter(Boolean).join(' • '), true) + '</div></div>'; };
         return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagamento da equipe - ' + esc(title) + ' - ' + br(s.date) + '</title><style>' +
             '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Inter,Arial,Helvetica,sans-serif;color:#18181b;margin:0;padding:22px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
             '.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:4px solid #F5B301;padding-bottom:12px;margin-bottom:16px}.top img{height:52px;width:auto;max-width:170px;object-fit:contain}.lg{display:flex;align-items:center;gap:14px}' +
             'h1{font-size:22px;margin:0 0 4px}.sub{color:#555;font-size:13px;line-height:1.5}.tag{display:inline-block;background:#FFF6D6;border:1px solid #F5B301;color:#6B4E00;font-weight:700;font-size:11px;padding:3px 9px;border-radius:999px;margin-top:6px}' +
-            '.pc{border:1px solid #e5e5e5;border-radius:14px;padding:14px;margin-bottom:12px;break-inside:avoid}.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.nm{font-size:16px;font-weight:800}.rl{color:#666;font-size:12px}.vl{font-size:18px;font-weight:800;text-align:right;white-space:nowrap}.nv{font-size:12px;color:#b45309;font-weight:700}.ok{font-size:11px;color:#16a34a;font-weight:700}' +
+            '.pc{border:1px solid #e5e5e5;border-radius:14px;padding:14px;margin-bottom:12px;break-inside:avoid}.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.nm{font-size:16px;font-weight:800}.rl{color:#666;font-size:12px}.vl{font-size:18px;font-weight:800;text-align:right;white-space:nowrap}.nv{font-size:12px;color:#b45309;font-weight:700}.ok{font-size:11px;color:#16a34a;font-weight:700}.sm{font-size:11px;color:#666;font-weight:600}.rb{margin-top:10px;border:1px dashed #F5B301;background:#FFFBEA;border-radius:10px;padding:8px 12px}.rb .ln{border-bottom:0}' +
             '.pix{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f6f5f2;border-radius:10px;padding:10px 12px;margin-top:10px}.pk{font-size:10px;font-weight:800;color:#666;letter-spacing:.05em}.pv{font-size:15px;font-weight:700;word-break:break-all}.cp{background:#18181b;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}.nopix{margin-top:10px;font-size:12px;color:#b45309;font-weight:700}' +
             '.bk{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}.ln{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed #eee}.ln span{color:#666}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}' +
             '.tot{display:flex;justify-content:space-between;font-size:17px;font-weight:800;border-top:2px solid #18181b;padding-top:10px;margin-top:6px}.ft{margin-top:18px;font-size:11px;color:#888}.no-print{}@media print{.no-print{display:none!important}body{padding:0}}@media(max-width:520px){.bk{grid-template-columns:1fr}.top{flex-direction:column-reverse;align-items:flex-start}.top img{height:42px}}' +
@@ -20429,7 +20494,8 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             '<div class="top"><div><h1>Pagamento da equipe</h1><div class="sub"><b>' + esc(title) + '</b><br>' + br(s.date) + (T(s.venue) ? ' • ' + esc(T(s.venue)) : '') + (city ? ' • ' + esc(city) : '') + '<br>' + esc(T(a.name)) + '</div><span class="tag">Cachê de ' + LBL[tp] + '</span></div>' +
             '<div class="lg">' + (alogo ? '<img src="' + alogo + '" alt="' + esc(T(a.name)) + '">' : '') + (window.ALPHA_LOGO_PNG ? '<img src="' + window.ALPHA_LOGO_PNG + '" alt="Alpha Produções">' : '<b>ALPHA PRODUÇÕES</b>') + '</div></div>' +
             (R.length ? R.map(card).join('') : '<p>Nenhum integrante escalado para este show.</p>') +
-            '<div class="tot"><span>Total da equipe (' + R.length + ' ' + (R.length === 1 ? 'pessoa' : 'pessoas') + ')</span><span>' + brl(tot) + '</span></div>' +
+            (totR ? '<div class="ln" style="font-size:13px"><span>Cachês</span><b>' + brl(totC) + '</b></div><div class="ln" style="font-size:13px;margin-bottom:6px"><span>Reembolsos (Uber etc.)</span><b>' + brl(totR) + '</b></div>' : '') +
+            '<div class="tot"><span>Total a pagar à equipe (' + R.length + ' ' + (R.length === 1 ? 'pessoa' : 'pessoas') + ')</span><span>' + brl(tot) + '</span></div>' +
             '<div class="ft">Alpha Produções • Servir com excelência • gerado em ' + new Date().toLocaleDateString('pt-BR') + '</div>' +
             '<div class="no-print" style="margin-top:16px"><button onclick="window.print()" style="padding:12px 18px;font-weight:bold;border:0;border-radius:10px;background:#F5B301;cursor:pointer;font-family:inherit">Salvar em PDF / Imprimir</button></div>' +
             '<script>function cp(i,b){var t=document.getElementById("px"+i).textContent;function ok(){var o=b.textContent;b.textContent="✓ Copiado!";setTimeout(function(){b.textContent=o},1600)}try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}}<\/script>' +
@@ -20445,7 +20511,8 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         if (mobile) { window.AlphaPdfView.show(html, title); return; }
         w.document.open(); w.document.write(html); w.document.close();
     }
-    window.AlphaPagEq = { pdf: pdf, html: docHtml, rows: rows, tableHtml: tableHtml, setCache: setCache, _t(v) { tabOpen = !!v; } };
+    window.AlphaPagEq = { pdf: pdf, html: docHtml, rows: rows, tableHtml: tableHtml, setCache: setCache, rbList: rbList, rbSum: rbSum, rbHtml: rbHtml, addRb: addRb, delRb: delRb, _saveRb: saveRb, _t(v) { tabOpen = !!v; } };
+    const t2 = setInterval(() => { if (hookLogi()) clearInterval(t2); }, 700);
     const t = setInterval(() => { if (hookSave()) clearInterval(t); }, 700);
 })();
 </script>
@@ -21052,7 +21119,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const a = A(); const ro = ((((a.artistsRoster || []).find(x => String(x.id) === String(aid))) || {}).crewRoster) || [];
         const ids = s.assignedCrewIds || []; const crew = ids.length ? ro.filter(m => ids.indexOf(m.id) >= 0) : ro.slice();
         let tot = 0, open = 0; const tp = tipoEq(it, s);
-        crew.forEach(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; if (p.fora) return; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); if (!v) return; tot += v; if (!p.pago) open += v; });
+        crew.forEach(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; if (p.fora) return; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); const rb = window.AlphaPagEq ? window.AlphaPagEq.rbSum(s, m.id) : 0; if (!v && !rb) return; tot += v + rb; if (!p.pago) open += v + rb; });
         return { tot, open };
     }
     async function informeLC(aid, yr) {
