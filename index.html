@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-funcao342-->
-    <script>window.ALPHA_BUILD = '20261227-funcao342';</script>
+    <!--ALPHA_BUILD:20261227-tecsom343-->
+    <script>window.ALPHA_BUILD = '20261227-tecsom343';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -9573,6 +9573,7 @@ window.addEventListener('load', () => {
         const sp = s.specs || {};
         add('Local e produção', sp.produtorLocal, sp.localRole === 'cerimonialista' ? 'Cerimonialista' : (sp.localRole === 'cliente' ? 'Cliente' : (sp.contatoFuncao || 'Produtor local')), sp.telefoneLocal);
         add('Local e produção', sp.stageManager, 'Stage manager', '');
+        add('Local e produção', sp.tecnicoSom, 'Técnico de som do local', sp.tecnicoSomTel);
         (s.hotelsList && s.hotelsList.length ? s.hotelsList : (s.hotelInfo ? [s.hotelInfo] : [])).forEach(h => { if (h && (h.name || h.phone)) add('Hospedagem', h.name, 'Hotel', h.phone, h.address); });
         (s.groundTransfers || []).forEach(g => { if (g && (g.driverName || g.phone || g.companyName)) add('Transporte', g.driverName || g.companyName, (g.type || 'Veículo') + (g.vanPlate ? ' • ' + g.vanPlate : ''), g.phone, g.companyName && g.driverName ? g.companyName : ''); });
         const crew = (app.globalCrew || []).concat(it.tourCrewRoster || []); const seen = new Set();
@@ -9673,7 +9674,7 @@ window.addEventListener('load', () => {
     const br = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || ''); };
     const money = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const clean = (v) => { if (v === undefined || v === null) return ''; if (typeof v === 'string') { const t = v.trim(); return (t.indexOf('__AF:') === 0 || t.indexOf('data:') === 0) ? '' : t; } if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'SIM' : ''; return ''; };
-    const LBL = { produtorLocal: 'Produtor local', telefoneLocal: 'Telefone do produtor/local', stageManager: 'Stage manager', alvaraStatus: 'Alvará', energiaPalco: 'Energia no palco', horarioAbertura: 'Abertura de portas', horarioShow: 'Horário do show', observacoes: 'Observações',
+    const LBL = { produtorLocal: 'Produtor local', telefoneLocal: 'Telefone do produtor/local', tecnicoSom: 'Técnico de som do local', tecnicoSomTel: 'WhatsApp do técnico de som', stageManager: 'Stage manager', alvaraStatus: 'Alvará', energiaPalco: 'Energia no palco', horarioAbertura: 'Abertura de portas', horarioShow: 'Horário do show', observacoes: 'Observações',
         showTime: 'Horário do show', arrivalTime: 'Chegada da equipe', hasLedRobot: 'Robozão de LED', ledRobotCount: 'Qtd. robozões', hasSpecialFx: 'Efeitos especiais', specialFxDesc: 'Efeitos (descrição)', hasSound: 'Sonorização', soundPax: 'Público do som', soundSpace: 'Espaço do som', soundScope: 'Abrangência do som', hasLighting: 'Iluminação', lightingEquip: 'Equip. de iluminação', hasParisFloor: 'Pista Paris', parisFloorSize: 'Tamanho da pista',
         eventType: 'Tipo de evento', honoreeNames: 'Homenageados', ceremonialistName: 'Cerimonialista', ceremonialistPhone: 'Telefone do cerimonialista' };
     const human = (k) => LBL[k] || k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
@@ -16034,7 +16035,8 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         const role = sp.localRole === 'cerimonialista' ? 'Cerimonialista' : (sp.localRole === 'cliente' ? 'Cliente / contratante' : (T(sp.contatoFuncao) || 'Produtor local'));
         const cL = (T(s.venue) || T(s.address) || city) ? '<div class="cd"><span>📍 Local do evento</span>' + (maps ? '<a class="ad" href="' + esc(maps) + '">' : '<div>') + (T(s.venue) ? '<b>' + esc(s.venue) + '</b>' : '') + (T(s.address) ? '<p>' + esc(s.address) + '</p>' : '') + (city ? '<p>' + esc(city) + '</p>' : '') + (maps ? '<p class="gm">📍 Abrir no Google Maps ›</p></a>' : '</div>') + '</div>' : '';
         const cP = (T(sp.produtorLocal) || T(sp.telefoneLocal)) ? '<div class="cd"><span>👤 ' + esc(role) + '</span><b>' + esc(T(sp.produtorLocal) || '—') + '</b>' + (T(sp.telefoneLocal) ? '<p>' + (wa(sp.telefoneLocal) ? '<a href="' + wa(sp.telefoneLocal) + '">📱 ' + esc(sp.telefoneLocal) + '</a>' : esc(sp.telefoneLocal)) + '</p>' : '') + (T(sp.stageManager) ? '<p class="mt">Produção Alpha no local: <b class="sm">' + esc(sp.stageManager) + '</b></p>' : '') + '</div>' : (T(sp.stageManager) ? '<div class="cd"><span>🎧 Produção Alpha no local</span><b>' + esc(sp.stageManager) + '</b></div>' : '');
-        const cards = (cL || cP) ? '<div class="cds">' + cL + cP + '</div>' : '';
+        const cT = (T(sp.tecnicoSom) || T(sp.tecnicoSomTel)) ? '<div class="cd"><span>🎚️ Técnico de som do local</span><b>' + esc(T(sp.tecnicoSom) || '—') + '</b>' + (T(sp.tecnicoSomTel) ? '<p>' + (wa(sp.tecnicoSomTel) ? '<a href="' + wa(sp.tecnicoSomTel) + '">📱 ' + esc(sp.tecnicoSomTel) + '</a>' : esc(sp.tecnicoSomTel)) + '</p>' : '') + '</div>' : '';
+        const cards = (cL || cP || cT) ? '<div class="cds">' + cL + cP + cT + '</div>' : '';
         const tr = rows.map((r, i) => '<tr><td class="t"><span>' + esc(T(r.time) || '—') + '</span></td><td class="a">' + esc(r.activity) + '</td><td class="o">' + esc(r.area) + '</td><td class="r">' + esc(r.owner) + '</td></tr>').join('');
         return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cronograma — ' + esc(title) + '</title>' +
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">' +
@@ -16736,7 +16738,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         eventType: 'Tipo de evento', honoreeNames: 'Homenageados', ceremonialistName: 'Cerimonialista', ceremonialistPhone: 'Telefone do cerimonialista', guests: 'Convidados', dressCode: 'Traje',
         alvaraStatus: 'Alvará', energiaPalco: 'Energia no palco', horarioAbertura: 'Abertura de portas', horarioShow: 'Horário do show', passagemSom: 'Passagem de som', observacoes: 'Observações', capacidade: 'Capacidade' };
     const human = (k) => LBL[k] || k.replace(/([A-Z])/g, ' $1').replace(/^./, x => x.toUpperCase());
-    const SKIP = /^(produtorLocal|telefoneLocal|stageManager|localRole|contatoFuncao|observacoes|horarioShow|horarioAbertura|showTime|arrivalTime)$/;
+    const SKIP = /^(produtorLocal|telefoneLocal|tecnicoSom|tecnicoSomTel|stageManager|localRole|contatoFuncao|observacoes|horarioShow|horarioAbertura|showTime|arrivalTime)$/;
     function detail(it, s) {
         const sp = s.specs || {}, dj = s.djMotheSpecs || {}, cd = s.contractData || {}, sd = s.socialDetails || {}, af = s.artistFinancials || {}, su = s.setup || {};
         const d = parse(s.date); const t = timeOf(it, s);
@@ -16763,7 +16765,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
 
         /* contatos */
         const role = sp.localRole === 'cerimonialista' ? 'Cerimonialista' : sp.localRole === 'cliente' ? 'Cliente' : (T(sp.contatoFuncao) || 'Produtor local');
-        let ct = phone(role, sp.produtorLocal, sp.telefoneLocal) + phone('Stage manager', sp.stageManager, '') +
+        let ct = phone(role, sp.produtorLocal, sp.telefoneLocal) + phone('Stage manager', sp.stageManager, '') + phone('Técnico de som do local', sp.tecnicoSom, sp.tecnicoSomTel) +
             phone('Cerimonialista', cd.cerimonialista || sd.ceremonialistName, cd.cerimTel || sd.ceremonialistPhone) +
             phone('Contratante', cd.repNome || cd.nome, cd.telefone);
         const crew = (A().globalCrew || []).concat(it.tourCrewRoster || []); const seen = {};
@@ -17579,7 +17581,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         const ds = (s.daysheet || []).filter(r => r && (r.activity || r.time));
         if (ds.length) { L.push(''); L.push('CRONOGRAMA'); ds.forEach(r => L.push((T(r.time) || '--:--') + '  ' + T(r.activity) + (T(r.area) ? ' (' + T(r.area) + ')' : '') + (T(r.owner) ? ' — ' + T(r.owner) : ''))); }
         const ct = []; const pc = (lab, n, p) => { n = T(n); p = T(p); if (n || p) ct.push(lab + ': ' + [n, p].filter(Boolean).join(' • ')); };
-        pc(sp.localRole === 'cerimonialista' ? 'Cerimonialista' : sp.localRole === 'cliente' ? 'Cliente' : 'Produtor local', sp.produtorLocal, sp.telefoneLocal); pc('Stage manager', sp.stageManager, ''); pc('Cerimonialista', cd.cerimonialista || sd.ceremonialistName, cd.cerimTel || sd.ceremonialistPhone);
+        pc(sp.localRole === 'cerimonialista' ? 'Cerimonialista' : sp.localRole === 'cliente' ? 'Cliente' : 'Produtor local', sp.produtorLocal, sp.telefoneLocal); pc('Stage manager', sp.stageManager, ''); pc('Técnico de som do local', sp.tecnicoSom, sp.tecnicoSomTel); pc('Cerimonialista', cd.cerimonialista || sd.ceremonialistName, cd.cerimTel || sd.ceremonialistPhone);
         if (ct.length) { L.push(''); L.push('CONTATOS'); ct.forEach(x => L.push(x)); }
         const hts = (s.hotelsList && s.hotelsList.length ? s.hotelsList : (s.hotelInfo ? [s.hotelInfo] : [])).filter(x => x && (x.name || x.address));
         if (hts.length) { L.push(''); L.push('HOSPEDAGEM'); hts.forEach(x => L.push([T(x.name), T(x.address), T(x.phone)].filter(Boolean).join(' • '))); }
@@ -20682,6 +20684,31 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         f.__a9998 = true; app.openEditCrewMemberModal = f; return true;
     }
     const t = setInterval(() => { if (hook()) clearInterval(t); }, 500);
+})();
+</script>
+<script id="alpha-v9999">
+/* v9999: Ficha técnica — contato do TÉCNICO DE SOM da igreja/local (não é pedido no link do cliente). */
+(function () {
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function card(show) {
+        const app = window.app; const sp = (show && show.specs) || {}; const wa = app.getWhatsAppUrl ? app.getWhatsAppUrl(sp.tecnicoSomTel) : '';
+        return '<div data-a9999="1" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">' +
+            '<div class="bg-alpha-dark p-4 rounded-xl border border-alpha-border"><label class="text-xs text-alpha-muted uppercase font-bold block mb-1">🎚️ Técnico de som do local</label><input type="text" value="' + esc(sp.tecnicoSom) + '" placeholder="Nome do técnico de som da igreja / evento" onchange="app.updateSpec(\'tecnicoSom\', this.value)" class="editable-cell text-alpha-title font-semibold"></div>' +
+            '<div class="bg-alpha-dark p-4 rounded-xl border border-alpha-border"><div class="flex justify-between mb-1"><label class="text-xs text-alpha-muted uppercase font-bold">WhatsApp do técnico de som</label>' + (wa ? '<a href="' + wa + '" target="_blank" class="status-pos text-xs font-bold">💬 Abrir</a>' : '') + '</div><input type="text" value="' + esc(sp.tecnicoSomTel) + '" placeholder="(00) 90000-0000" onchange="app.updateSpec(\'tecnicoSomTel\', this.value)" class="editable-cell text-alpha-title font-bold"></div></div>';
+    }
+    function hook() {
+        const app = window.app; if (!app || !app.renderSpecsTab || !app.updateSpec || app.renderSpecsTab.__a9999) return false;
+        const o = app.renderSpecsTab;
+        const f = function (show) {
+            let h = o.apply(this, arguments);
+            try { if (show && h.indexOf('data-a9999') < 0) { const k = h.indexOf('Observações Técnicas'); const i = k >= 0 ? h.lastIndexOf('<div', h.lastIndexOf('<div', k) ) : -1;
+                const at = k >= 0 ? h.lastIndexOf('<div class="bg-alpha-dark', k) : -1;
+                h = at >= 0 ? h.slice(0, at) + card(show) + h.slice(at) : h + card(show); } } catch (e) { console.warn('v9999', e); }
+            return h;
+        };
+        f.__a9999 = true; app.renderSpecsTab = f; return true;
+    }
+    const t = setInterval(() => { if (hook()) clearInterval(t); }, 600);
 })();
 </script>
 <style id="alpha-v5600-tema-elegante">
