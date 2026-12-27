@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261226-artfix330-->
-    <script>window.ALPHA_BUILD = '20261226-artfix330';</script>
+    <!--ALPHA_BUILD:20261227-waze331-->
+    <script>window.ALPHA_BUILD = '20261227-waze331';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -20169,6 +20169,54 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
             try { this.saveWithFeedback ? this.saveWithFeedback() : this.save(); } catch (e) { try { this.save(); } catch (e2) {} }
         };
     }, 400);
+})();
+</script>
+<script id="alpha-v9950">
+/* v9950: todo link de mapa pergunta se quer abrir no Google Maps ou no Waze */
+(function () {
+    const MAP_RE = /^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|goo\.gl\/maps|maps\.app\.goo\.gl)/i;
+    function wazeOf(u) {
+        try {
+            const x = new URL(u); let q = x.searchParams.get('query') || x.searchParams.get('q') || x.searchParams.get('destination') || x.searchParams.get('daddr') || '';
+            if (!q) { const m = /\/maps\/(?:place|search|dir\/[^/]*)\/([^/@?]+)/.exec(x.pathname); if (m) q = decodeURIComponent(m[1].replace(/\+/g, ' ')); }
+            let ll = /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/.exec(q || '');
+            if (!ll && !q) { const m = /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/.exec(x.pathname + x.hash); if (m) ll = m; }
+            if (ll) return 'https://waze.com/ul?ll=' + ll[1] + ',' + ll[2] + '&navigate=yes';
+            if (q) return 'https://waze.com/ul?q=' + encodeURIComponent(q) + '&navigate=yes';
+        } catch (e) {}
+        return '';
+    }
+    const rawOpen = window.open.bind(window);
+    function go(u) { const w = rawOpen(u, '_blank', 'noopener'); if (!w) location.href = u; }
+    function close() { const el = document.getElementById('a99-mapchoice'); if (el) el.remove(); }
+    const ICO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+    const ICO2 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5A8 8 0 1 1 20 12c0 3-2 5.5-5 6.3L13 20l-1.3-1.6A8 8 0 0 1 4 15.5z"/><circle cx="9.5" cy="11" r=".9" fill="currentColor"/><circle cx="14.5" cy="11" r=".9" fill="currentColor"/><path d="M9.5 14a3.5 3.5 0 0 0 5 0"/></svg>';
+    function choose(gUrl) {
+        const wz = wazeOf(gUrl); if (!wz) { go(gUrl); return; }
+        close();
+        const btn = 'display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 16px;border-radius:14px;border:1px solid var(--borda,#E6E3DD);background:var(--card,#fff);color:var(--titulo,#18181B);font:700 16px Inter,system-ui,sans-serif;cursor:pointer;text-align:left';
+        const el = document.createElement('div'); el.id = 'a99-mapchoice';
+        el.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
+        el.innerHTML = '<div style="width:100%;max-width:440px;background:var(--fundo,#F6F5F2);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,.2)">' +
+            '<div style="font:800 17px Inter,system-ui,sans-serif;color:var(--titulo,#18181B);text-align:center;margin-bottom:4px">Abrir o endereço no…</div>' +
+            '<button type="button" data-m="g" style="' + btn + '">' + ICO + 'Google Maps</button>' +
+            '<button type="button" data-m="w" style="' + btn + '">' + ICO2 + 'Waze</button>' +
+            '<button type="button" data-m="x" style="' + btn + ';justify-content:center;border:none;background:transparent;color:var(--texto-discreto,#7A7A80);font-weight:600;min-height:44px">Cancelar</button></div>';
+        el.addEventListener('click', ev => {
+            const b = ev.target.closest('[data-m]'); if (ev.target === el || (b && b.dataset.m === 'x')) { close(); return; }
+            if (!b) return; close(); go(b.dataset.m === 'w' ? wz : gUrl);
+        });
+        document.body.appendChild(el);
+    }
+    window.AlphaMapChoice = { open: choose, waze: wazeOf };
+    /* links <a href="...maps..."> */
+    document.addEventListener('click', ev => {
+        const a = ev.target && ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+        const h = a.getAttribute('href') || ''; if (!MAP_RE.test(h)) return;
+        ev.preventDefault(); ev.stopPropagation(); choose(a.href);
+    }, true);
+    /* botões que abrem o mapa por código */
+    window.open = function (u) { try { if (typeof u === 'string' && MAP_RE.test(u)) { choose(u); return { closed: false, focus() {}, close() {} }; } } catch (e) {} return rawOpen.apply(window, arguments); };
 })();
 </script>
 <style id="alpha-v5600-tema-elegante">
