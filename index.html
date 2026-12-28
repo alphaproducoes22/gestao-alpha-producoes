@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-mapas357-->
-    <script>window.ALPHA_BUILD = '20261228-mapas357';</script>
+    <!--ALPHA_BUILD:20261228-docinfo358-->
+    <script>window.ALPHA_BUILD = '20261228-docinfo358';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21516,11 +21516,11 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
-            id: '2026-12-28-lumia-mapas-vouchers', data: '2026-12-28', titulo: 'LUMIA com endereço no mapa e vouchers', para: ['admin', 'artist', 'colab'],
+            id: '2026-12-28-lumia-mapas-vouchers', data: '2026-12-28', titulo: 'LUMIA com mapa, voos e hotéis', para: ['admin', 'artist', 'colab'],
             texto: {
-                admin: 'Agora, quando a LUMIA passar um endereço, aparecem os botões do Google Maps e do Waze. E ela já envia bilhete aéreo e voucher de hotel que estiverem anexados no evento: é só pedir, por exemplo, "me manda o voucher do hotel de sábado". Lembrando: você e a Vivi também podem ensinar a LUMIA, escrevendo "aprenda:" na conversa.',
-                artist: 'Agora, quando a LUMIA passar um endereço, aparecem os botões do Google Maps e do Waze. E ela já envia seu bilhete aéreo e o voucher do hotel que estiverem no evento: é só pedir, por exemplo, "me manda meu bilhete de sábado".',
-                colab: 'Agora, quando a LUMIA passar um endereço, aparecem os botões do Google Maps e do Waze. E ela já envia bilhete aéreo e voucher de hotel que estiverem anexados no evento: é só pedir, por exemplo, "me manda o voucher do hotel de sábado".'
+                admin: 'A LUMIA agora lê o que está nos bilhetes e vouchers anexados nos eventos. Pergunte uma informação ("que horas é o voo de amanhã?", "qual o aeroporto?", "qual o nome do hotel?") e ela responde só aquilo. Peça o arquivo ("me manda o voucher do aéreo") e ela envia o arquivo. Endereços vêm com botões do Google Maps e do Waze. E você e a Vivi podem ensinar a LUMIA escrevendo "aprenda:" na conversa.',
+                artist: 'A LUMIA agora lê o que está nos seus bilhetes e vouchers. Pergunte uma informação ("que horas é o meu voo amanhã?", "qual o aeroporto?", "qual o nome do hotel?") e ela responde só aquilo. Peça o arquivo ("me manda meu bilhete") e ela envia o arquivo. Endereços vêm com botões do Google Maps e do Waze.',
+                colab: 'A LUMIA agora lê o que está nos bilhetes e vouchers anexados nos eventos. Pergunte uma informação ("que horas é o voo de amanhã?", "qual o nome do hotel?") e ela responde só aquilo. Peça o arquivo ("me manda o voucher do hotel") e ela envia o arquivo. Endereços vêm com botões do Google Maps e do Waze.'
             },
             acao: { rotulo: 'Falar com a LUMIA', js: 'AlphaLumia.open()' }
         },
@@ -21738,6 +21738,30 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         return '';
     }
 
+    /* ---------------- leitura do texto de dentro dos documentos (PDF) ---------------- */
+    const TXT_CACHE = {};
+    async function textoPdf(d) {
+        if (!window.pdfjsLib || typeof d !== 'string') return '';
+        try {
+            let src;
+            if (d.indexOf('data:') === 0) { const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(d); if (!m || !/pdf/i.test(m[1] || '')) return ''; const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); src = { data: u8 }; }
+            else if (/^https?:/.test(d) && /\.pdf(\?|$)/i.test(d)) src = { url: d }; else return '';
+            const pdf = await window.pdfjsLib.getDocument(src).promise; let t = '';
+            for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) { const pg = await pdf.getPage(i); const c = await pg.getTextContent(); t += c.items.map(x => x.str).join(' ') + '\n'; }
+            return t.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim().slice(0, 1800);
+        } catch (e) { return ''; }
+    }
+    async function textoDosDocs() {
+        const ks = Object.keys(REF.DOC).slice(0, 4); const out = [];
+        for (const k of ks) {
+            const r = REF.DOC[k]; const d = dadoDoc(r.ref); if (!usavel(d)) continue;
+            const ck = JSON.stringify(r.ref) + ':' + d.length;
+            if (TXT_CACHE[ck] == null) TXT_CACHE[ck] = await Promise.race([textoPdf(d), new Promise(res => setTimeout(() => res(''), 6000))]);
+            if (TXT_CACHE[ck]) out.push('[' + k + '] ' + r.nome + ':\n' + TXT_CACHE[ck]);
+        }
+        return out.length ? '\n\nTEXTO DE DENTRO DOS DOCUMENTOS ANEXADOS (use para responder informações; só envie o código se pedirem o arquivo):\n' + out.join('\n---\n') : '';
+    }
+
     /* ---------------- texto com os dados (o que vai para a IA) ---------------- */
     function waNum(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d : ''; }
     function detalhe(e, quem) {
@@ -21914,7 +21938,9 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) throw new Error('Entre no sistema para falar com a LUMIA.');
         const tok = await u.getIdToken();
         const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).replace(/\s*\[(MAPA|DOC)\d+\]/g, '') }));
-        const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: contexto(q), nome: nomePessoa() }) });
+        let ctx = contexto(q);
+        if (/voo|v[ôo]o|aeroporto|embarque|port[ãa]o|terminal|localizador|companhia|a[ée]reo|passagem|bilhete|hotel|hosped|check.?in|check.?out|reserva|quarto|voucher/i.test(q) && Object.keys(REF.DOC).length) ctx += await textoDosDocs();
+        const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: ctx, nome: nomePessoa() }) });
         let j = {}; try { j = await r.json(); } catch (e) {}
         if (r.ok && j.resposta) return j.resposta;
         if (j.error === 'sem_ia') throw new Error(papel() === 'admin' ? 'A LUMIA ainda não foi ativada no Cloudflare. Falta ligar a IA (Workers AI) no painel do Cloudflare com o nome "AI".' : 'A LUMIA ainda está sendo preparada. Tente de novo mais tarde.');

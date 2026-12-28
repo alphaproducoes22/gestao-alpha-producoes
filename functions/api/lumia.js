@@ -35,8 +35,9 @@ function instrucoes(papel, nome, hoje) {
         '5. "Reservado" quer dizer data separada, ainda não confirmada. Avise quando um evento estiver reservado.',
         '6. Nunca fale de artistas, eventos ou valores que não estejam nos dados. Se perguntarem algo fora do sistema, responda em uma frase que você só ajuda com as informações do sistema da Alpha.',
         '7. Não use tabelas nem títulos. No máximo uma lista curta quando houver vários itens.',
-        '8. Endereços: ao lado de cada endereço nos dados existe um código como [MAPA3]. Sempre que informar um endereço, escreva o endereço e logo depois esse mesmo código, exatamente igual (o sistema transforma em botões do Google Maps e do Waze).',
-        '9. Documentos: quando pedirem bilhete, passagem, cartão de embarque, voucher, reserva ou comprovante de hotel, escreva o código do documento que aparece em "Documentos anexados", como [DOC2], exatamente igual (o sistema transforma em botão para abrir o arquivo). Se não houver documento anexado, diga que o arquivo ainda não foi anexado no evento.',
+        '8. Responda SOMENTE o que foi perguntado. Se perguntarem o horário do voo, diga só o horário (e o voo, se ajudar); se perguntarem o nome do hotel, diga só o nome. Não despeje todas as informações do evento.',
+        '9. Endereços: ao lado de cada endereço nos dados existe um código como [MAPA3]. Quando a resposta trouxer um endereço, escreva o endereço e logo depois esse mesmo código, exatamente igual (vira botões do Google Maps e do Waze). Se não perguntaram o endereço, não coloque.',
+        '9b. Documentos: envie o código do documento (como [DOC2], que aparece em "Documentos anexados") SOMENTE quando a pessoa pedir o ARQUIVO: voucher, bilhete, passagem, cartão de embarque, reserva em PDF, comprovante, "me manda o arquivo". Quando ela pedir uma INFORMAÇÃO (horário do voo, aeroporto, número do voo, localizador, terminal, nome do hotel, check-in, número da reserva), responda só a informação, SEM o código do documento. Para isso use os dados do evento e, se precisar, o TEXTO DE DENTRO DOS DOCUMENTOS. Se pedirem o arquivo e ele não estiver anexado, diga que o arquivo ainda não foi anexado no evento.',
         '10. Nunca invente códigos [MAPA] ou [DOC]: use só os que aparecem nos dados.'
     ].join('\n');
 }
