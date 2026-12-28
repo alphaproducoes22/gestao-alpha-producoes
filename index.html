@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-pend363-->
-    <script>window.ALPHA_BUILD = '20261228-pend363';</script>
+    <!--ALPHA_BUILD:20261228-carro364-->
+    <script>window.ALPHA_BUILD = '20261228-carro364';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -2331,14 +2331,14 @@
 
                     <div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mb-6">
                         <div class="flex justify-between items-center mb-3">
-                            <div><h4 class="text-base font-extrabold text-alpha-title uppercase">🚐 Transfers Terrestres (Van / Uber + Carretinha)</h4><span class="text-xs text-alpha-muted">Informe se precisará de Carretinha (SIM ou NÃO)</span></div>
-                            <button onclick="app.addGroundTransferRow()" class="btn-secondary-alpha px-3.5 py-2 rounded-xl text-xs">+ Cadastrar Van / Veículo</button>
+                            <div><h4 class="text-base font-extrabold text-alpha-title uppercase">🚐 Transfers Terrestres (Van / Uber / Carro próprio + Carretinha)</h4><span class="text-xs text-alpha-muted">Informe o tipo de veículo e se precisará de Carretinha (SIM ou NÃO)</span></div>
+                            <button onclick="app.addGroundTransferRow()" class="btn-secondary-alpha px-3.5 py-2 rounded-xl text-xs">+ Cadastrar Veículo</button>
                         </div>
                         <div class="space-y-3">
                             ${(show.groundTransfers || []).map((gt, gIdx) => `<div class="bg-alpha-card border border-alpha-border rounded-xl p-3 flex flex-col gap-3 text-xs">
                                 <div class="flex flex-col lg:flex-row items-stretch lg:items-end gap-2">
                                 <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 flex-1 items-end">
-                                    <div><label class="text-[10px] uppercase text-alpha-muted font-bold block mb-1">Tipo</label><select onchange="app.updateGroundTransfer(${gIdx}, 'type', this.value)" class="w-full h-9 bg-alpha-dark border border-alpha-border rounded-lg px-2 text-alpha-title font-bold"><option value="Van" ${gt.type !== 'Uber' ? 'selected' : ''}>🚐 Van</option><option value="Uber" ${gt.type === 'Uber' ? 'selected' : ''}>🚗 Uber / Carro</option></select></div>
+                                    <div><label class="text-[10px] uppercase text-alpha-muted font-bold block mb-1">Tipo</label><select onchange="app.updateGroundTransfer(${gIdx}, 'type', this.value)" class="w-full h-9 bg-alpha-dark border border-alpha-border rounded-lg px-2 text-alpha-title font-bold"><option value="Van" ${gt.type !== 'Uber' && gt.type !== 'Carro próprio' ? 'selected' : ''}>🚐 Van</option><option value="Uber" ${gt.type === 'Uber' ? 'selected' : ''}>🚗 Uber / Carro</option><option value="Carro próprio" ${gt.type === 'Carro próprio' ? 'selected' : ''}>🚙 Carro próprio</option></select></div>
                                     <div><label class="text-[10px] uppercase text-alpha-muted font-bold block mb-1">Carretinha?</label><select onchange="app.updateGroundTransfer(${gIdx}, 'hasTrailer', this.value)" class="w-full h-9 bg-alpha-dark border border-alpha-border rounded-lg px-2 font-extrabold ${gt.hasTrailer === 'SIM' ? 'status-warn' : 'text-alpha-text'}"><option value="NÃO" ${gt.hasTrailer !== 'SIM' ? 'selected' : ''}>NÃO</option><option value="SIM" ${gt.hasTrailer === 'SIM' ? 'selected' : ''}>SIM (Com Carretinha)</option></select></div>
                                     <div><label class="text-[10px] uppercase text-alpha-muted font-bold block mb-1">Motorista</label><input type="text" value="${gt.driverName || ''}" onchange="app.updateGroundTransfer(${gIdx}, 'driverName', this.value)" placeholder="Motorista" class="w-full h-9 px-2.5 rounded-lg text-alpha-title font-bold bg-alpha-dark border border-alpha-border"></div>
                                     <div><label class="text-[10px] uppercase text-alpha-muted font-bold block mb-1">Empresa / Placa</label><input type="text" value="${gt.companyName || ''}" onchange="app.updateGroundTransfer(${gIdx}, 'companyName', this.value)" placeholder="Empresa / Placa" class="w-full h-9 px-2.5 rounded-lg text-alpha-text bg-alpha-dark border border-alpha-border"></div>
@@ -2347,9 +2347,10 @@
                                 </div>
                                 <button onclick="app.removeGroundTransferRow(${gIdx})" class="btn-secondary-alpha status-neg h-9 px-3 rounded-lg text-xs shrink-0">🗑️ Deletar</button>
                                 </div>
-                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">${this.tripUi(gt, gIdx, 'out')}${this.tripUi(gt, gIdx, 'back')}</div>
+                                ${gt.type === 'Carro próprio' && this.__kmProprio ? this.__kmProprio(show, parent) : `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">${this.tripUi(gt, gIdx, 'out')}${this.tripUi(gt, gIdx, 'back')}</div>`}
                             </div>`).join('')}
                         </div>
+                        ${this.__apoioBlock ? this.__apoioBlock(show, parent) : ''}
                     </div>
 
                     <div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5">
@@ -18636,7 +18637,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             let m = {}; try { m = app.getArtistFinMetrics(s) || {}; } catch (e) {}
             const af = s.artistFinancials || {};
             return { it, s, st, date: s.date, title: T(it.kind === 'tour' ? (it.title + ' — ' + (s.city || '')) : (it.title || s.venue)) || 'Evento', city: T(s.city), uf: T(s.state || s.uf || (/\b([A-Z]{2})\s*$/.exec(T(s.city)) || [])[1] || ''),
-                tipo: it.kind === 'tour' || it.turneId ? 'Turnê' : (T(it.eventType) || 'Evento'), contracted: Number(m.contracted || 0), comm: Number(m.commVal || 0), net: Number(m.netArtist || 0), received: Number(m.received || 0), pending: Number(m.pending || 0),
+                tipo: it.kind === 'tour' || it.turneId ? 'Turnê' : (T(it.eventType) || 'Evento'), contracted: Number(m.contracted || 0), comm: Number(m.commVal || 0), net: Number(m.netArtist || 0), received: Number(m.received || 0), pending: Number(m.pending || 0), ap: Number(af.apoioLog || 0), apRec: af.apoioPago ? Number(af.apoioLog || 0) : 0,
                 parts: parcelas(af, s.date) };
         });
     }
@@ -18712,6 +18713,16 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             kpi('A receber', money(PD), 'dos eventos do período', '') +
             kpi('Atrasado', money(OV), overdue.length ? overdue.length + ' pagamento(s) vencido(s)' : 'nada atrasado 👍', OV ? 'status-neg' : 'status-pos') +
             kpi('Eventos', cur.length + ' evento' + (cur.length === 1 ? '' : 's'), 'ticket médio ' + money(ticket) + (R.cmp ? ' ' + delta(ticket, pticket) + '<br>' + prev.length + ' em ' + esc(R.cmp) : '')) + '</div>';
+        /* ⛽ apoio logístico: fora da comissão, mas é receita do artista */
+        { const AP = sum(cur, 'ap'), APR = sum(cur, 'apRec'); const ym = today.slice(0, 7), yy = today.slice(0, 4);
+          const mes = sum(all.filter(r => r.date.slice(0, 7) === ym), 'apRec'), ano = sum(all.filter(r => r.date.slice(0, 4) === yy), 'apRec'), anoTot = sum(all.filter(r => r.date.slice(0, 4) === yy), 'ap');
+          const evs = cur.filter(r => r.ap > 0).sort((x, y) => x.date.localeCompare(y.date));
+          if (AP > 0 || ano > 0 || anoTot > 0) {
+            const mini = (l, v, sub, cls) => '<div class="bg-alpha-dark border border-alpha-border rounded-xl p-3"><div class="text-[10px] font-bold uppercase text-alpha-muted">' + l + '</div><div class="text-lg font-black ' + (cls || 'text-alpha-title') + '">' + v + '</div>' + (sub ? '<div class="text-[11px] text-alpha-muted">' + sub + '</div>' : '') + '</div>';
+            h += card('<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-extrabold text-alpha-title">⛽ Apoio logístico</h3><span class="text-[11px] text-alpha-muted">Combustível e deslocamento pagos pelo contratante • fora da comissão</span></div>' +
+                '<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-3">' + mini('No período', money(AP), esc(R.lbl) + ' • ' + evs.length + ' evento' + (evs.length === 1 ? '' : 's')) + mini('Já recebido', money(APR), 'no período', 'status-pos') + mini('A receber', money(AP - APR), 'no período', AP - APR > 0 ? 'status-warn' : 'status-pos') + mini('Recebido este mês', money(mes), MES[+ym.slice(5, 7) - 1] + ' ' + yy) + mini('Recebido este ano', money(ano), 'de ' + money(anoTot) + ' combinados em ' + yy) + '</div>' +
+                (evs.length ? evs.map(r => '<div class="flex items-center justify-between gap-3 py-2 border-b border-alpha-border/50 cursor-pointer" onclick="app.openShow(\'' + esc(r.it.id) + '\',\'' + esc(r.s.id) + '\')"><div class="min-w-0"><div class="text-sm font-bold text-alpha-title truncate">' + esc(r.title) + '</div><div class="text-[11px] text-alpha-muted">' + br(r.date) + '</div></div><div class="text-right flex-none"><div class="text-sm font-black text-alpha-title">' + money(r.ap) + '</div><div class="text-[10px] font-bold ' + (r.apRec ? 'status-pos' : 'status-warn') + '">' + (r.apRec ? 'RECEBIDO' : 'A RECEBER') + '</div></div></div>').join('') : '<p class="text-xs text-alpha-muted">Nenhum apoio logístico neste período.</p>'), 'mb-4');
+          } }
         /* gráfico por mês */
         let buckets = [], prevVals = [];
         if (per === 'tudo') {
@@ -20711,6 +20722,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
 /* v9990: APOIO LOGÍSTICO (combustível, deslocamento…) separado do cachê do artista — não entra na comissão; o contratante paga junto. */
 (function () {
     const IN = "input[onchange*=\"updateArtistFinField('contractedValue'\"]";
+    if (true) return;   /* dez/2026: campo mudou para Logística → Transfers (carro próprio). Mesmos dados (apoioLog / apoioPago). */
     setInterval(() => {
         const app = window.app; if (!app || !app.getActiveShow) return;
         document.querySelectorAll(IN).forEach(inp => {
@@ -21424,6 +21436,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             k('Seu líquido', money(S('net')), 'cachês' + (S('ap') ? ' + apoio logístico' : '') + ' − comissão − banda/equipe', true) +
             k('Cachês', money(S('contr')), R0.length + (R0.length === 1 ? ' show' : ' shows') + (S('ap') ? ' • + ' + money(S('ap')) + ' de apoio logístico' : '')) + k('A receber', money(S('arec')), 'ainda não pago pelo contratante') +
             k('Já recebido', money(S('rec')), '') + k('Comissão do escritório', money(S('comm')), '') +
+            (all.some(r => r.ap > 0) ? k('⛽ Apoio logístico', money(S('ap')), 'recebido: ' + money(R0.reduce((t, r) => t + (r.e.s.artistFinancials && r.e.s.artistFinancials.apoioPago ? r.ap : 0), 0)) + ' • este mês: ' + money(all.filter(r => r.date.slice(0, 7) === today.slice(0, 7) && r.e.s.artistFinancials && r.e.s.artistFinancials.apoioPago).reduce((t, r) => t + r.ap, 0)) + ' • ano: ' + money(all.filter(r => r.date.slice(0, 4) === String(y) && r.e.s.artistFinancials && r.e.s.artistFinancials.apoioPago).reduce((t, r) => t + r.ap, 0)) + ' • fora da comissão') : '') +
             k('Banda/equipe', money(S('band')), ST.eq ? '' : 'carregando…') + k('Atrasado', money(late.reduce((t, r) => t + r.arec, 0)), late.length ? late.length + (late.length === 1 ? ' show já passou' : ' shows já passaram') : 'nada atrasado') +
             '</div>' + chart + label('Show por show') + rows +
             label('Para o contador') + '<div style="font-size:13px;color:' + MUT + '">Informe de cachês do ano (recebido, comissão e banda, mês a mês).</div>' +
@@ -21577,6 +21590,44 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 })();
 </script>
 
+<script id="alpha-carro-proprio">
+/* ===== alpha-carro-proprio (dez/2026): CARRO PRÓPRIO + APOIO LOGÍSTICO em Logística → Transfers
+   - Tipo "Carro próprio": mostra os trechos com km e tempo médio (mesmo cálculo do roadmap).
+   - Apoio logístico (combustível etc.): valor e "já recebido", nos mesmos campos de antes (artistFinancials.apoioLog / apoioPago).
+     Não entra na comissão (comissão é só sobre o cachê). Aparece no financeiro do artista. ===== */
+(function () {
+    'use strict';
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function kmProprio(show, parent) {
+        const R = window.AlphaRotas; if (!R || !parent || !parent.artistId) return '<div class="text-[11px] text-alpha-muted">Distância e tempo aparecem nos eventos de artista.</div>';
+        let L = []; try { L = R.trechos(parent, show) || []; } catch (e) {}
+        if (!L.length) return '<div class="text-[11px] text-alpha-muted">🛣️ Para calcular km e tempo, preencha o endereço do evento e o "Endereço de saída da banda" no cadastro do artista.</div>';
+        let falta = false;
+        const linhas = L.map(t => { const r = R.resultado(t); if (!r) falta = true;
+            return '<div class="flex flex-wrap items-center justify-between gap-2 bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2"><span class="text-alpha-text"><b class="text-alpha-title">' + esc(t.de.nome) + '</b> → ' + esc(t.para.nome) + '</span><span class="font-extrabold text-alpha-title whitespace-nowrap">' + (r ? (r.erro ? '—' : r.txtKm + ' • ' + r.txtTempo) : 'calculando…') + '</span></div>'; }).join('');
+        if (falta) { try { R.calcularEvento(parent, show).then(() => { try { window.app && window.app.view === 'show' && window.app.render(); } catch (e) {} }); } catch (e) {} }
+        return '<div class="flex flex-col gap-1.5"><div class="text-[10px] uppercase font-bold text-alpha-muted">🛣️ Distância e tempo médio (carro próprio, sem trânsito)</div>' + linhas + '</div>';
+    }
+    function apoioBlock(show, parent) {
+        if (!parent || !parent.artistId) return '';
+        const af = show.artistFinancials || {}; const v = Number(af.apoioLog || 0);
+        const temProprio = (show.groundTransfers || []).some(g => g && /carro pr[óo]prio/i.test(String(g.type || '')));
+        if (!temProprio && !(v > 0)) return '';
+        const ed = (function () { try { const a = window.app; return !a.perm || a.perm.admin || (a.canEditArtist ? a.canEditArtist(parent.artistId) : true); } catch (e) { return true; } })();
+        const dis = ed ? '' : ' disabled';
+        return '<div class="mt-3 bg-alpha-card border border-alpha-border rounded-xl p-3 text-xs" style="box-shadow:inset 4px 0 0 #F5B301">'
+            + '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><div class="font-extrabold text-alpha-title text-sm">⛽ Apoio logístico</div><div class="text-[11px] text-alpha-muted">Combustível, pedágio e deslocamento pagos pelo contratante. Não entra na comissão (a comissão é só sobre o cachê).</div></div></div>'
+            + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">'
+            + '<div><label class="text-[10px] uppercase text-alpha-muted font-bold block mb-1">Valor do apoio (R$)</label><input type="number" step="0.01" min="0" value="' + (v || '') + '" placeholder="0,00"' + dis + ' onchange="app.updateArtistFinField(\'apoioLog\', Math.max(0, Number(this.value) || 0)); app.render && app.render()" class="w-full h-9 px-2.5 rounded-lg text-alpha-title font-extrabold bg-alpha-dark border border-alpha-border"></div>'
+            + '<label class="flex items-center gap-2 h-9 cursor-pointer text-alpha-title font-bold"><input type="checkbox"' + (af.apoioPago ? ' checked' : '') + dis + ' onchange="app.updateArtistFinField(\'apoioPago\', this.checked); app.render && app.render()" style="width:20px;height:20px;accent-color:#16a34a"> Apoio já recebido</label>'
+            + '<div class="text-[11px] ' + (v > 0 ? (af.apoioPago ? 'status-pos' : 'status-warn') : 'text-alpha-muted') + ' font-bold">' + (v > 0 ? (af.apoioPago ? '✅ Recebido: ' + brl(v) : '⏳ A receber: ' + brl(v)) + '<div class="text-alpha-muted font-normal">Contratante paga no total: ' + brl(Number(af.contractedValue || 0) + v) + ' (cachê + apoio)</div>' : 'Sem apoio logístico neste evento') + '</div>'
+            + '</div></div>';
+    }
+    function install() { const a = window.app; if (!a) return setTimeout(install, 500); a.__kmProprio = kmProprio; a.__apoioBlock = apoioBlock; }
+    install();
+})();
+</script>
 <script id="alpha-pendencias">
 /* ===== alpha-pendencias (dez/2026): PENDÊNCIAS POR EVENTO — em "Alertas e Pendências", cada evento com o que falta resolver com a igreja.
    Clica no evento e vê a lista. O que já está no cadastro aparece como feito no checklist; o resto fica aqui cobrando. ===== */
@@ -21773,7 +21824,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
     function aero(cod) { const x = AERO[cod]; return x ? { nome: x[0], q: x[1] + ',' + x[2] } : { nome: 'Aeroporto ' + cod, q: 'Aeroporto ' + cod }; }
     function codigos(rota) { return (String(rota || '').toUpperCase().match(/\b[A-Z]{3}\b/g) || []).filter(c => c !== 'VOO'); }
-    function modo(s) { return (s.groundTransfers || []).some(g => g && /van|micro|ônibus|onibus/i.test(String(g.type || ''))) ? 'van' : 'carro'; }
+    function modo(s) { const G = s.groundTransfers || []; if (G.some(g => g && /van|micro|ônibus|onibus/i.test(String(g.type || '')))) return 'van'; if (G.some(g => g && /carro pr[óo]prio/i.test(String(g.type || '')))) return 'proprio'; return 'carro'; }
 
     function trechos(it, s) {
         if (!it || !s || !it.artistId) return [];
@@ -21816,14 +21867,14 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const L = trechos(it, s); if (!L.length) return '';
         let falta = false;
         const linhas = L.map(t => { const r = resultado(t); if (!r) falta = true;
-            return '<tr><td><strong>' + esc(t.de.nome) + '</strong><br>→ ' + esc(t.para.nome) + '</td><td><strong>' + (r ? (r.erro ? '—' : r.txtKm) : 'calculando…') + '</strong></td><td><strong>' + (r ? (r.erro ? '—' : r.txtTempo) : 'calculando…') + '</strong></td><td>' + (t.modo === 'van' ? 'Van' : 'Carro') + '</td></tr>'; }).join('');
+            return '<tr><td><strong>' + esc(t.de.nome) + '</strong><br>→ ' + esc(t.para.nome) + '</td><td><strong>' + (r ? (r.erro ? '—' : r.txtKm) : 'calculando…') + '</strong></td><td><strong>' + (r ? (r.erro ? '—' : r.txtTempo) : 'calculando…') + '</strong></td><td>' + (t.modo === 'van' ? 'Van' : t.modo === 'proprio' ? 'Carro próprio' : 'Carro') + '</td></tr>'; }).join('');
         if (falta) calcularEvento(it, s);
         const aprox = L.some(t => t.de.aprox);
         return '<div class="sec" data-alpha-rotas="1"><h2>🛣️ DESLOCAMENTOS (DISTÂNCIA E TEMPO MÉDIO)</h2><table><thead><tr><th>Trecho</th><th style="width:110px">Distância</th><th style="width:110px">Tempo médio</th><th style="width:70px">Meio</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
             '<div style="font-size:10px;color:#666;margin-top:4px">Distâncias e tempos estimados pelo mapa (OpenStreetMap), sem contar trânsito.' + (L.some(t => t.modo === 'van') ? ' Tempo de van estimado um pouco acima do tempo de carro.' : '') + (aprox ? ' Saída calculada a partir do centro da cidade do artista: cadastre o "Endereço de saída da banda" no cadastro do artista para ficar exato.' : '') + (falta ? ' Alguns trechos ainda estavam sendo calculados: gere o roadmap de novo em alguns segundos.' : '') + '</div></div>';
     }
     /* linhas para a LUMIA */
-    function linhas(it, s) { return trechos(it, s).map(t => { const r = resultado(t); return r && !r.erro ? '  Deslocamento: ' + t.de.nome + ' → ' + t.para.nome + ': ' + r.txtKm + ', cerca de ' + r.txtTempo + ' de ' + t.modo + ' (sem trânsito)' : ''; }).filter(Boolean); }
+    function linhas(it, s) { return trechos(it, s).map(t => { const r = resultado(t); return r && !r.erro ? '  Deslocamento: ' + t.de.nome + ' → ' + t.para.nome + ': ' + r.txtKm + ', cerca de ' + r.txtTempo + ' de ' + (t.modo === 'proprio' ? 'carro próprio' : t.modo) + ' (sem trânsito)' : ''; }).filter(Boolean); }
 
     function injetar(h) {
         const a = A(); const it = a && a.getActiveParent && a.getActiveParent(); const s = a && a.getActiveShow && a.getActiveShow();
@@ -21887,6 +21938,14 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-28-carro-proprio-apoio', data: '2026-12-28', titulo: 'Carro próprio e apoio logístico', para: ['admin', 'artist', 'colab'],
+            texto: {
+                admin: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio", para quando o artista vai com o próprio carro. Ao escolher, aparecem a distância em km e o tempo médio de cada trecho, e o campo de Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê, mas os valores já preenchidos continuam lá. Ele continua fora da comissão e agora aparece no financeiro do artista, com o total do período, o que já foi recebido, o recebido no mês e no ano.',
+                artist: 'No seu Financeiro agora aparece o Apoio logístico (combustível, pedágio, deslocamento) de cada agenda: quanto foi combinado, quanto você já recebeu, o recebido no mês e no ano. Esse valor é todo seu: não entra na comissão do escritório.',
+                colab: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio". Ao escolher, aparecem a distância em km e o tempo médio de cada trecho, e o campo de Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê; os valores já preenchidos continuam.'
+            }
+        },
         {
             id: '2026-12-28-pendencias-por-evento', data: '2026-12-28', titulo: 'Pendências por evento', para: ['admin', 'colab'],
             texto: 'Em "Alertas e Pendências" agora tem a aba "Pendências por evento": cada evento aparece com quantas coisas faltam resolver com a igreja. Toque no evento e veja a lista: cronograma, técnico de som, almoço e jantar, comprovantes, saldo, nota fiscal, contrato, hotel e voucher, bilhete aéreo, quem busca no aeroporto, rooming list, equipe, arte do evento e a mensagem de confirmação (com botão que já abre o WhatsApp da igreja com o texto pronto). O que já veio no cadastro (data, horário, endereço, contato) entra no checklist como feito sozinho. Resolveu? Marque o quadradinho. Não precisa? Toque em "não se aplica".'
