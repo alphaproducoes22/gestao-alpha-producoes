@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-lumia350-->
-    <script>window.ALPHA_BUILD = '20261228-lumia350';</script>
+    <!--ALPHA_BUILD:20261228-lumia351-->
+    <script>window.ALPHA_BUILD = '20261228-lumia351';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21535,7 +21535,8 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     function logado() { return !!(perm() && window.firebaseAuth && window.firebaseAuth.currentUser); }
     function nomePessoa() {
         const p = perm() || {}; const t = p.__team || {}; const u = (window.firebaseAuth && window.firebaseAuth.currentUser) || {};
-        const n = T(t.personName) || T(t.nome) || T(t.name) || T(u.displayName) || T(String(u.email || '').split('@')[0]).replace(/[._\-+]\w*$/, '');
+        const NOMES = { 'alphaproducoes22@gmail.com': 'Higor Medeiros', 'viviannyassis94@gmail.com': 'Vivi Medeiros' };
+        const n = T(t.personName) || T(t.nome) || T(t.name) || NOMES[String(u.email || '').toLowerCase()] || T(u.displayName) || T(String(u.email || '').split('@')[0]).replace(/[._\-+]\w*$/, '').replace(/\d+$/, '');
         return n;
     }
     const primeiroNome = () => { const n = nomePessoa().split(/\s+/)[0] || ''; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; };
