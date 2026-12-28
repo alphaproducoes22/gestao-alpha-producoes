@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-lumia352-->
-    <script>window.ALPHA_BUILD = '20261228-lumia352';</script>
+    <!--ALPHA_BUILD:20261228-novidades353-->
+    <script>window.ALPHA_BUILD = '20261228-novidades353';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21501,6 +21501,96 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 })();
 </script>
 
+<script id="alpha-novidades">
+/* ===== alpha-novidades: 📣 AVISO DE NOVIDADES
+   Toda atualização do sistema ganha um item na lista NOVIDADES abaixo (o mais novo primeiro).
+   Na primeira vez que cada pessoa entra depois da atualização, aparece um aviso explicando o que mudou.
+   Ao tocar em "Entendi", o aviso fica marcado como visto para aquela pessoa (no servidor, vale em qualquer aparelho).
+   Cada item diz para quem é: 'admin' (Higor e Vivi), 'artist' (login de artista) e 'colab' (colaboradores).
+   O texto pode ser um só para todos ou um texto para cada perfil. Avisos com mais de 45 dias não aparecem para quem chega depois. ===== */
+(function () {
+    'use strict';
+    if (window.AlphaNovidades) return;
+
+    /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
+    const NOVIDADES = [
+        {
+            id: '2026-12-28-lumia', data: '2026-12-28', titulo: 'Conheça a LUMIA', para: ['admin', 'artist', 'colab'],
+            texto: {
+                admin: 'A LUMIA é a assistente de IA da Alpha Produções. Toque no botão amarelo no canto da tela e pergunte do seu jeito sobre agenda, logística, contatos e valores. Por exemplo: “Quanto tenho de receita prevista para março?” ou “Qual o WhatsApp do motorista de hoje?”.',
+                artist: 'A LUMIA é a assistente de IA da Alpha Produções. Toque no botão amarelo no canto da tela e pergunte do seu jeito sobre os seus eventos: horários, endereço, voo, hotel, motorista e quanto você tem a receber. Por exemplo: “Qual o WhatsApp do motorista de hoje?”.',
+                colab: 'A LUMIA é a assistente de IA da Alpha Produções. Toque no botão amarelo no canto da tela e pergunte do seu jeito sobre os eventos que você acompanha: horários, endereço, logística e contatos. Por exemplo: “Qual o WhatsApp do motorista de hoje?”.'
+            },
+            acao: { rotulo: 'Falar com a LUMIA', js: 'AlphaLumia.open()' }
+        }
+    ];
+
+    const A = () => window.app;
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const LOGO = '<svg width="44" height="44" viewBox="0 0 1416 1416" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="708.0" cy="708.0" r="708.0" fill="#FAB90B"/><path fill="#000" fill-rule="evenodd" d="M257.2,957.1C257.7,955.8 707.4,460.3 708.3,460.1C709.1,459.9 1159.1,955.3 1159.8,957.2L1160.2,958.0L1115.1,958.0L1070.1,958.0L889.8,759.1L709.5,560.2L708.5,560.4C708.0,560.5 626.4,650.0 527.2,759.3L346.9,958.0L301.9,958.0L256.8,958.0L257.2,957.1Z M375.2,955.2C376.6,953.7 450.5,872.2 539.5,774.0C628.5,675.8 702.9,593.8 705.0,591.7L708.6,587.9L873.1,769.1C963.5,868.8 1039.0,952.0 1040.8,954.2L1044.2,958.0L998.8,958.0L953.5,958.0L831.1,823.0C763.8,748.7 708.6,688.0 708.5,688.0C708.4,688.0 653.3,748.7 585.9,823.0L463.5,958.0L418.1,958.0L372.6,958.0L375.2,955.2Z M490.0,957.5C490.0,956.7 708.1,716.5 708.7,716.7C709.5,716.9 927.0,956.9 927.0,957.5C927.0,957.8 906.8,958.0 882.0,958.0L837.1,958.0L773.4,887.8C738.3,849.1 709.2,817.4 708.6,817.3L707.5,817.1L644.0,887.3L580.4,957.5L535.2,957.8C510.3,957.9 490.0,957.8 490.0,957.5Z"/></svg>';
+
+    function papel() { const a = A(); const p = a && a.perm; if (!p) return ''; if (p.admin) return 'admin'; const t = p.__team; if (t && t.kind === 'artist' && t.artistId) return 'artist'; return 'colab'; }
+    function email() { const u = window.firebaseAuth && window.firebaseAuth.currentUser; return (u && u.email ? String(u.email).toLowerCase() : ''); }
+    function hoje() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function diasAtras(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    const LS = () => 'alpha_nov_vistos_' + email();
+    function vistosLocal() { try { return JSON.parse(localStorage.getItem(LS()) || '[]') || []; } catch (e) { return []; } }
+    function guardarLocal(ids) { try { localStorage.setItem(LS(), JSON.stringify(Array.from(new Set(vistosLocal().concat(ids))).slice(-300))); } catch (e) {} }
+    async function token() { const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) throw new Error('sem login'); return u.getIdToken(); }
+
+    const S = { feito: '', abrindo: false, mostrando: [] };
+
+    function pendentes(vistos) {
+        const p = papel(); const lim = diasAtras(45); const h = hoje();
+        return NOVIDADES.filter(n => n && n.id && vistos.indexOf(n.id) < 0 && (n.para || []).indexOf(p) >= 0 && (!n.data || (n.data >= lim && n.data <= h)));
+    }
+    function txt(n) { const t = n.texto; return typeof t === 'string' ? t : (t && (t[papel()] || t.admin)) || ''; }
+
+    function mostrar(lista) {
+        if (!lista.length || document.getElementById('alpha-nov')) return;
+        S.mostrando = lista.map(n => n.id);
+        const um = lista.length === 1;
+        const corpo = lista.map(n => '<div style="display:flex;flex-direction:column;gap:6px' + (um ? '' : ';padding:12px 0;border-top:1px solid var(--borda,#E6E3DD)') + '">' +
+            '<div style="font-size:' + (um ? '21px' : '16px') + ';font-weight:800;color:var(--titulo,#18181B);line-height:1.25">' + esc(n.titulo) + '</div>' +
+            '<div style="font-size:14.5px;line-height:1.55;color:var(--texto,#4B4B50)">' + esc(txt(n)) + '</div>' +
+            (n.acao && n.acao.js ? '<div><button type="button" data-js="' + esc(n.acao.js) + '" class="nov-acao" style="margin-top:4px;border:1px solid var(--borda,#E6E3DD);background:var(--card,#fff);color:var(--titulo,#18181B);border-radius:999px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer">' + esc(n.acao.rotulo || 'Ver') + '</button></div>' : '') +
+            '</div>').join('');
+        const w = document.createElement('div'); w.id = 'alpha-nov'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Novidades no sistema');
+        w.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(10,10,12,.55);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,system-ui,-apple-system,sans-serif';
+        w.innerHTML = '<div style="width:100%;max-width:440px;max-height:calc(100vh - 40px);overflow-y:auto;background:var(--card,#fff);border:1px solid var(--borda,#E6E3DD);border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.35);padding:24px 22px 20px;display:flex;flex-direction:column;gap:14px">' +
+            '<div style="display:flex;align-items:center;gap:12px">' + LOGO + '<div><div style="font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--amarelo,#C99400)">' + (um ? 'Novidade no sistema' : 'Novidades no sistema') + '</div><div style="font-size:13px;color:var(--texto-discreto,#7A7A80)">Alpha Produções</div></div></div>' +
+            corpo +
+            '<button type="button" id="nov-ok" style="margin-top:4px;width:100%;height:48px;border:0;border-radius:14px;background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);font:700 15px Inter,system-ui,sans-serif;cursor:pointer">Entendi</button></div>';
+        document.body.appendChild(w);
+        w.querySelector('#nov-ok').onclick = () => fechar();
+        w.querySelectorAll('.nov-acao').forEach(b => b.onclick = () => { const js = b.getAttribute('data-js'); fechar(); setTimeout(() => { try { if (js === 'AlphaLumia.open()' && window.AlphaLumia) window.AlphaLumia.open(); } catch (e) {} }, 150); });
+    }
+    async function fechar() {
+        const el = document.getElementById('alpha-nov'); if (el) el.remove();
+        const ids = S.mostrando.slice(); S.mostrando = []; if (!ids.length) return;
+        guardarLocal(ids);
+        try { await fetch('/api/novidades', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await token() }, body: JSON.stringify({ ids }) }); } catch (e) {}
+    }
+    async function verificar() {
+        const a = A(); const em = email();
+        if (!a || !a.perm || !em || a.__viewAs || S.abrindo) return;
+        if (S.feito === em) return;
+        if (!pendentes(vistosLocal()).length) { S.feito = em; return; }
+        S.abrindo = true;
+        try {
+            let vistos = vistosLocal();
+            try { const r = await fetch('/api/novidades', { headers: { authorization: 'Bearer ' + await token() } }); if (r.ok) { const j = await r.json(); vistos = Array.from(new Set(vistos.concat((j && j.vistos) || []))); guardarLocal(vistos); } } catch (e) {}
+            const lista = pendentes(vistos);
+            S.feito = em;
+            if (lista.length) setTimeout(() => { if (email() === em) mostrar(lista); }, 1200);
+        } finally { S.abrindo = false; }
+    }
+
+    window.AlphaNovidades = { lista: NOVIDADES, verificar, mostrarTodas() { mostrar(NOVIDADES.slice(0, 5)); } };
+    setInterval(verificar, 2500);
+})();
+
+</script>
 <script id="alpha-lumia">
 /* ===== alpha-lumia: ✨ LUMIA — assistente de IA do sistema
    Botão no canto da tela (para administradores, colaboradores e artistas). A pessoa pergunta em português
@@ -21741,7 +21831,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
     function bolhas() {
         const nome = primeiroNome();
-        const ola = '<div class="b ia">Olá' + (nome ? ', ' + esc(nome) : '') + '! Eu sou a <strong>LUMIA</strong>, assistente da Alpha Produções. Pode me perguntar sobre agenda, logística, contatos e valores' + (papel() === 'colab' ? ' dos eventos que você acompanha' : '') + '.</div>';
+        const ola = '<div class="b ia">Olá' + (nome ? ', ' + esc(nome) : '') + '! Eu sou a <strong>LUMIA</strong>, assistente de IA da Alpha Produções. Pode me perguntar sobre ' + (papel() === 'artist' ? 'seus eventos, logística, contatos e o que você tem a receber' : papel() === 'colab' ? 'os eventos que você acompanha, logística e contatos' : 'agenda, logística, contatos e valores') + '.</div>';
         const sug = S.msgs.length ? '' : '<div class="sug">' + sugestoes().map(x => '<button type="button" onclick="AlphaLumia.ask(this.textContent)">' + esc(x) + '</button>').join('') + '</div>';
         return ola + sug + S.msgs.map(m => '<div class="b ' + (m.de === 'eu' ? 'eu' : m.err ? 'ia err' : 'ia') + '">' + (m.de === 'eu' ? esc(m.txt) : fmtResp(m.txt)) + '</div>').join('') + (S.busy ? '<div class="b ia"><span class="dots"><i></i><i></i><i></i></span></div>' : '');
     }
