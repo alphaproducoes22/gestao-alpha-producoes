@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-carro364-->
-    <script>window.ALPHA_BUILD = '20261228-carro364';</script>
+    <!--ALPHA_BUILD:20261228-trechos365-->
+    <script>window.ALPHA_BUILD = '20261228-trechos365';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -2347,9 +2347,10 @@
                                 </div>
                                 <button onclick="app.removeGroundTransferRow(${gIdx})" class="btn-secondary-alpha status-neg h-9 px-3 rounded-lg text-xs shrink-0">🗑️ Deletar</button>
                                 </div>
-                                ${gt.type === 'Carro próprio' && this.__kmProprio ? this.__kmProprio(show, parent) : `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">${this.tripUi(gt, gIdx, 'out')}${this.tripUi(gt, gIdx, 'back')}</div>`}
+                                ${gt.type === 'Carro próprio' ? `<div class="text-[11px] text-alpha-muted">🚙 Artista vai com o próprio carro. Distância e tempo de cada trecho logo abaixo.</div>` : `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">${this.tripUi(gt, gIdx, 'out')}${this.tripUi(gt, gIdx, 'back')}</div>`}
                             </div>`).join('')}
                         </div>
+                        ${this.__kmProprio ? this.__kmProprio(show, parent) : ''}
                         ${this.__apoioBlock ? this.__apoioBlock(show, parent) : ''}
                     </div>
 
@@ -21600,14 +21601,15 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     function kmProprio(show, parent) {
-        const R = window.AlphaRotas; if (!R || !parent || !parent.artistId) return '<div class="text-[11px] text-alpha-muted">Distância e tempo aparecem nos eventos de artista.</div>';
+        const R = window.AlphaRotas; if (!R || !parent || !parent.artistId) return '';
         let L = []; try { L = R.trechos(parent, show) || []; } catch (e) {}
-        if (!L.length) return '<div class="text-[11px] text-alpha-muted">🛣️ Para calcular km e tempo, preencha o endereço do evento e o "Endereço de saída da banda" no cadastro do artista.</div>';
+        if (!L.length) return '<div class="mt-3 text-[11px] text-alpha-muted">🛣️ Para calcular km e tempo de cada trecho, preencha o endereço do evento e o "Endereço de saída da banda" no cadastro do artista.</div>';
+        const MEIO = { van: '🚐 Van', proprio: '🚙 Carro próprio', carro: '🚗 Carro / Uber' };
         let falta = false;
         const linhas = L.map(t => { const r = R.resultado(t); if (!r) falta = true;
-            return '<div class="flex flex-wrap items-center justify-between gap-2 bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2"><span class="text-alpha-text"><b class="text-alpha-title">' + esc(t.de.nome) + '</b> → ' + esc(t.para.nome) + '</span><span class="font-extrabold text-alpha-title whitespace-nowrap">' + (r ? (r.erro ? '—' : r.txtKm + ' • ' + r.txtTempo) : 'calculando…') + '</span></div>'; }).join('');
+            return '<div class="flex flex-wrap items-center justify-between gap-2 bg-alpha-card border border-alpha-border rounded-lg px-3 py-2"><span class="text-alpha-text"><b class="text-alpha-title">' + esc(t.de.nome) + '</b> → ' + esc(t.para.nome) + ' <span class="text-[10px] text-alpha-muted whitespace-nowrap">' + (MEIO[t.modo] || '🚗 Carro') + '</span></span><span class="font-extrabold text-alpha-title whitespace-nowrap">' + (r ? (r.erro ? '—' : r.txtKm + ' • ' + r.txtTempo) : 'calculando…') + '</span></div>'; }).join('');
         if (falta) { try { R.calcularEvento(parent, show).then(() => { try { window.app && window.app.view === 'show' && window.app.render(); } catch (e) {} }); } catch (e) {} }
-        return '<div class="flex flex-col gap-1.5"><div class="text-[10px] uppercase font-bold text-alpha-muted">🛣️ Distância e tempo médio (carro próprio, sem trânsito)</div>' + linhas + '</div>';
+        return '<div class="mt-3 flex flex-col gap-1.5"><div class="text-[10px] uppercase font-bold text-alpha-muted">🛣️ Trechos da banda — distância e tempo médio (sem trânsito)</div>' + linhas + (L.some(t => t.modo === 'van') ? '<div class="text-[10px] text-alpha-muted">Tempo de van estimado um pouco acima do tempo de carro.</div>' : '') + '</div>';
     }
     function apoioBlock(show, parent) {
         if (!parent || !parent.artistId) return '';
@@ -21941,9 +21943,9 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         {
             id: '2026-12-28-carro-proprio-apoio', data: '2026-12-28', titulo: 'Carro próprio e apoio logístico', para: ['admin', 'artist', 'colab'],
             texto: {
-                admin: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio", para quando o artista vai com o próprio carro. Ao escolher, aparecem a distância em km e o tempo médio de cada trecho, e o campo de Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê, mas os valores já preenchidos continuam lá. Ele continua fora da comissão e agora aparece no financeiro do artista, com o total do período, o que já foi recebido, o recebido no mês e no ano.',
+                admin: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio", para quando o artista vai com o próprio carro. E em todo evento de artista a seção mostra cada trecho que a banda percorre (van, Uber ou carro próprio) com a distância em km e o tempo médio. Com carro próprio aparece também o Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê, mas os valores já preenchidos continuam lá. Ele continua fora da comissão e agora aparece no financeiro do artista, com o total do período, o que já foi recebido, o recebido no mês e no ano.',
                 artist: 'No seu Financeiro agora aparece o Apoio logístico (combustível, pedágio, deslocamento) de cada agenda: quanto foi combinado, quanto você já recebeu, o recebido no mês e no ano. Esse valor é todo seu: não entra na comissão do escritório.',
-                colab: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio". Ao escolher, aparecem a distância em km e o tempo médio de cada trecho, e o campo de Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê; os valores já preenchidos continuam.'
+                colab: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio". A seção agora mostra cada trecho que a banda percorre (van, Uber ou carro próprio) com a distância em km e o tempo médio. Com carro próprio aparece também o Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê; os valores já preenchidos continuam.'
             }
         },
         {
