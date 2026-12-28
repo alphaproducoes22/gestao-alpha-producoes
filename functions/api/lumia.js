@@ -38,6 +38,55 @@ function instrucoes(papel, nome, hoje) {
     ].join('\n');
 }
 
+
+/* ---------------- CADERNO DE APRENDIZADOS ----------------
+   Só administradores ensinam. Cada aprendizado vale para: 'admin' (só Higor e Vivi), 'artistas', 'equipe' (colaboradores) ou 'todos'.
+   Comandos (na própria conversa):
+     "aprenda: ..."  /  "aprenda para todos: ..."  /  "aprenda para artistas: ..."  /  "aprenda para a equipe: ..."
+     "o que você aprendeu?"   "esqueça o 3"   "corrija o 2: novo texto"   "esqueça todos os aprendizados"   */
+const CAD = 'lumia:caderno';
+const ROT = { admin: 'só administradores', artistas: 'artistas e administradores', equipe: 'colaboradores e administradores', todos: 'todos' };
+async function caderno(K) { try { const v = K && await K.get(CAD, { type: 'json' }); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+async function salvarCad(K, L) { await K.put(CAD, JSON.stringify(L.slice(-150))); }
+const semAcento = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function paraQuem(w) { return w.admin ? null : (w.artist ? ['todos', 'artistas'] : ['todos', 'equipe']); }
+function lista(L) { return L.map((x, i) => (i + 1) + '. ' + x.txt + ' (vale para: ' + (ROT[x.para] || x.para) + ')').join('\n'); }
+
+async function comando(pergunta, w, K) {
+    const q = pergunta.trim(); const n = semAcento(q).replace(/^lumia[\s,:!.-]*/, '');
+    const ehAprender = /^(aprend[ae]|anot[ae]|grav[ae]|memoriz[ae]|lembre-se|lembre que|guarde)\b/.test(n);
+    const ehListar = /^(o que (voce )?(ja )?aprendeu|(mostre|liste|ver|veja)( os| seus)? aprendizados|(seu |o )?caderno( de aprendizados)?\??$|quais (sao )?(os )?(seus )?aprendizados)/.test(n);
+    const ehApagar = /^(esqueca|apague|apaga|remova|exclua|delete)\b/.test(n);
+    const ehCorrigir = /^(corrija|corrige|altere|mude|edite)\s+(o\s+)?(aprendizado\s+|item\s+)?(n[ºo°]?\s*)?\d+/.test(n);
+    if (!ehAprender && !ehListar && !ehApagar && !ehCorrigir) return null;
+    if (!w.admin) return ehListar ? 'Os meus aprendizados são cuidados pela Alpha Produções. Pode me perguntar o que precisar!' : 'Só os administradores da Alpha podem me ensinar coisas novas. Se for algo importante, fale com a produção.';
+    if (!K) return 'Não consegui acessar meu caderno agora. Tente de novo em instantes.';
+    let L = await caderno(K);
+    if (ehListar) return L.length ? 'Isto é o que eu já aprendi:\n' + lista(L) + '\n\nPara apagar, diga "esqueça o número". Para mudar, "corrija o número: novo texto".' : 'Ainda não aprendi nada. Para me ensinar, escreva por exemplo: "aprenda: quando eu falar o Mothé, é o DJ Mothé".';
+    if (ehApagar) {
+        if (/todos|tudo/.test(n) && /aprendizad|caderno|tudo/.test(n)) { await salvarCad(K, []); return 'Pronto, apaguei todos os meus aprendizados.'; }
+        const m = /(\d+)/.exec(n); if (!m) return 'Me diga o número do aprendizado. Ex.: "esqueça o 2". Para ver os números, pergunte "o que você aprendeu?".';
+        const i = +m[1] - 1; if (!L[i]) return 'Não achei o aprendizado ' + m[1] + '. Tenho ' + L.length + ' no caderno.';
+        const tirado = L.splice(i, 1)[0]; await salvarCad(K, L); return 'Esqueci: "' + tirado.txt + '".';
+    }
+    if (ehCorrigir) {
+        const m = /(\d+)\s*[:\-–]?\s*(.*)$/.exec(q); const i = m ? +m[1] - 1 : -1; const novo = m ? m[2].trim().slice(0, 400) : '';
+        if (!L[i]) return 'Não achei esse número. Pergunte "o que você aprendeu?" para ver a lista.';
+        if (!novo) return 'Escreva o novo texto depois do número. Ex.: "corrija o 2: prefeitura paga em 45 dias".';
+        L[i].txt = novo; L[i].em = new Date().toISOString(); L[i].por = w.email; await salvarCad(K, L); return 'Corrigido! O aprendizado ' + (i + 1) + ' agora é: "' + novo + '".';
+    }
+    /* aprender */
+    let resto = q.replace(/^\s*lumia[\s,:!.-]*/i, '').replace(/^(aprend[ae]|anot[ae]|grav[ae]|memoriz[ae]|lembre-se|lembre que|guarde)\b\s*(que\s+)?/i, '');
+    let para = '';
+    const pm = /^(para|pra)\s+(todos|todo mundo|os artistas|artistas|a equipe|equipe|os colaboradores|colaboradores|administradores|os administradores|admin|mim|nos)\b\s*(que\s+)?[:\-–]?\s*/i.exec(resto);
+    if (pm) { const k = semAcento(pm[2]); para = /todo/.test(k) ? 'todos' : /artista/.test(k) ? 'artistas' : /equipe|colabor/.test(k) ? 'equipe' : 'admin'; resto = resto.slice(pm[0].length); }
+    resto = resto.replace(/^[:\-–\s]+/, '').trim().slice(0, 400);
+    if (resto.length < 4) return 'O que você quer que eu aprenda? Escreva depois de "aprenda:". Ex.: "aprenda: prefeitura costuma pagar em 30 dias".';
+    if (!para) para = /\b(artista|artistas)\b.*\b(pergunt|quiser saber|pedir)/i.test(semAcento(resto)) ? 'todos' : 'admin';
+    L.push({ id: Date.now().toString(36), txt: resto, para, por: w.email, em: new Date().toISOString() }); await salvarCad(K, L);
+    return 'Anotado! Aprendi: "' + resto + '". Vale para: ' + ROT[para] + ' (item ' + L.length + ').' + (para === 'admin' ? '\nSe quiser que valha também nas respostas para artistas ou equipe, diga "aprenda para todos: ...".' : '');
+}
+
 export async function onRequestPost({ request, env }) {
     const w = await who(request, env);
     if (!w) return J({ error: 'Entre no sistema para falar com a LUMIA.' }, 403);
@@ -47,8 +96,11 @@ export async function onRequestPost({ request, env }) {
     const pergunta = String(b.pergunta || '').trim().slice(0, 600);
     if (!pergunta) return J({ error: 'Escreva sua pergunta.' }, 400);
 
-    /* limite diário por pessoa */
     const K = kv(env); const hoje = hojeSP();
+    /* caderno de aprendizados (não usa a IA) */
+    try { const r = await comando(pergunta, w, K); if (r) return J({ ok: true, resposta: r }); } catch (e) {}
+
+    /* limite diário por pessoa */
     if (K) {
         const chave = 'lumia:' + hoje + ':' + w.email;
         const n = Number(await K.get(chave) || 0);
@@ -61,7 +113,9 @@ export async function onRequestPost({ request, env }) {
     const nome = String(b.nome || '').slice(0, 60);
     const ctx = limpar(b.contexto, !!w.admin);
 
-    const msgs = [{ role: 'system', content: instrucoes(papel, nome, hoje) + '\n\n=== DADOS DO SISTEMA ===\n' + (ctx || '(nenhum dado disponível)') + '\n=== FIM DOS DADOS ===' }];
+    const vale = paraQuem(w); const apr = (await caderno(K)).filter(x => !vale || vale.indexOf(x.para) >= 0);
+    const aprTxt = apr.length ? '\n\n=== APRENDIZADOS (ensinados pela Alpha; siga sempre, eles valem mais que o costume) ===\n' + apr.map(x => '- ' + x.txt).join('\n') : '';
+    const msgs = [{ role: 'system', content: instrucoes(papel, nome, hoje) + aprTxt + '\n\n=== DADOS DO SISTEMA ===\n' + (ctx || '(nenhum dado disponível)') + '\n=== FIM DOS DADOS ===' }];
     (Array.isArray(b.historico) ? b.historico : []).slice(-6).forEach(m => {
         const t = String((m && m.txt) || '').slice(0, 1200); if (!t) return;
         msgs.push({ role: m.de === 'lumia' ? 'assistant' : 'user', content: t });

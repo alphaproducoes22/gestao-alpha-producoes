@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-logo355-->
-    <script>window.ALPHA_BUILD = '20261228-logo355';</script>
+    <!--ALPHA_BUILD:20261228-aprende356-->
+    <script>window.ALPHA_BUILD = '20261228-aprende356';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21515,6 +21515,11 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-28-lumia-aprende', data: '2026-12-28', titulo: 'Agora você pode ensinar a LUMIA', para: ['admin'],
+            texto: 'A LUMIA ganhou um caderno de aprendizados. Na conversa com ela, escreva "aprenda:" e a regra (ex.: "aprenda: prefeitura costuma pagar em 30 dias"). Para valer também nas respostas para artistas e equipe, use "aprenda para todos:". Pergunte "o que você aprendeu?" para ver a lista, "esqueça o 2" para apagar e "corrija o 2: novo texto" para mudar. Só você e a Vivi podem ensinar.',
+            acao: { rotulo: 'Ensinar a LUMIA', js: 'AlphaLumia.open()' }
+        },
         {
             id: '2026-12-28-lumia', data: '2026-12-28', titulo: 'Conheça a LUMIA', para: ['admin', 'artist', 'colab'],
             texto: {
