@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-docigreja370-->
-    <script>window.ALPHA_BUILD = '20261228-docigreja370';</script>
+    <!--ALPHA_BUILD:20261228-aereoobs371-->
+    <script>window.ALPHA_BUILD = '20261228-aereoobs371';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -14859,6 +14859,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             + '<h2>✈️ DADOS DA EQUIPE PARA COMPRA DAS PASSAGENS (' + people.length + ')</h2>'
             + (people.length ? '<table><thead><tr><th>#</th><th>Nome completo</th><th>Função</th><th>CPF</th><th>Nascimento</th><th>WhatsApp</th></tr></thead><tbody>' + linhas + '</tbody></table>' : '<p>Nenhuma pessoa escalada.</p>')
             + (bags ? '<div class="box"><b>🧳 Bagagens extras necessárias:</b> ' + esc(bags) + (T(s.extraBagsObs) ? ' — ' + esc(s.extraBagsObs) : '') + '</div>' : '')
+            + (T(s.aereoObs) ? '<div class="box" style="border-color:#F5B301;background:#fffbeb"><b>📝 Observações sobre os aéreos:</b><br>' + esc(T(s.aereoObs)).replace(/\n/g, '<br>') + '</div>' : '')
             + (falta.length ? '<div class="av">⚠️ Faltam CPF ou data de nascimento de: ' + falta.join(', ') + '</div>' : '')
             + '<h2>🛏️ ROOMING LIST</h2><div class="info" style="margin-bottom:8px"><div><b>Hotel:</b> ' + (h ? esc(T(h.name)) : 'a definir') + '</div><div><b>Check-in:</b> ' + (br(r.checkin) || '—') + ' &nbsp; <b>Check-out:</b> ' + (br(r.checkout) || '—') + '</div></div>'
             + (quartos || '<p>Quartos ainda não divididos.</p>') + (sem.length ? '<div class="q"><div class="qh">Sem quarto definido</div>' + sem.map(m => '<div class="qp">• ' + esc(m.name) + '</div>').join('') + '</div>' : '')
@@ -14883,6 +14884,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             + '<button onclick="AlphaDocIgreja.pdf()" class="' + (people.length ? 'btn-primary-alpha' : 'btn-secondary-alpha') + ' px-4 py-2 rounded-lg text-xs">📄 Gerar PDF</button></div>'
             + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Bagagens extras (opcional)</label><input type="number" min="0" step="1" value="' + esc(T(s.extraBags)) + '" placeholder="Ex.: 3" onchange="AlphaDocIgreja.set(\'extraBags\', this.value)" class="w-full ' + inp + '"></div>'
             + '<div class="sm:col-span-2"><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Observação das bagagens (opcional)</label><input type="text" maxlength="200" value="' + esc(T(s.extraBagsObs)) + '" placeholder="Ex.: 2 cases de instrumento de 23 kg + 1 bag de 32 kg" onchange="AlphaDocIgreja.set(\'extraBagsObs\', this.value)" class="w-full ' + inp + '"></div></div>'
+            + '<div class="mt-3"><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Observações sobre os aéreos (opcional)</label><textarea rows="2" maxlength="600" placeholder="Ex.: a banda precisa chegar até 10h da manhã; voltar no voo do fim da tarde" onchange="AlphaDocIgreja.set(\'aereoObs\', this.value)" class="w-full bg-alpha-card border border-alpha-border rounded-lg px-2 py-2 text-xs text-alpha-title">' + esc(T(s.aereoObs)) + '</textarea></div>'
             + (people.length ? '' : '<p class="text-[11px] text-alpha-muted mt-2">Escale a equipe acima para gerar o documento.</p>') + '</div>';
     }
     function roomingCard(it, s) {
@@ -22063,7 +22065,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const NOVIDADES = [
         {
             id: '2026-12-28-doc-igreja-equipe-rooming', data: '2026-12-28', titulo: 'PDF da equipe + rooming list para a igreja', para: ['admin', 'colab'],
-            texto: 'Na aba Logística & Equipe de cada evento, depois de escalar a equipe, tem o quadro "✈️ Documento para a igreja". Ele gera um PDF só com os dados da equipe (nome, função, CPF, nascimento e WhatsApp) para a igreja comprar os aéreos e, no mesmo documento, a rooming list dos quartos. Dá para informar também quantas bagagens extras a banda vai precisar (opcional).'
+            texto: 'Na aba Logística & Equipe de cada evento, depois de escalar a equipe, tem o quadro "✈️ Documento para a igreja". Ele gera um PDF só com os dados da equipe (nome, função, CPF, nascimento e WhatsApp) para a igreja comprar os aéreos e, no mesmo documento, a rooming list dos quartos. Dá para informar também quantas bagagens extras a banda vai precisar e observações sobre os aéreos, como "a banda precisa chegar até 10h" (opcionais).'
         },
         {
             id: '2026-12-28-contrato-juliane', data: '2026-12-28', titulo: 'Contrato da Juliane Nogueira revisado', para: ['admin'],
