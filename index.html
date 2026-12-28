@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-avisofecha367-->
-    <script>window.ALPHA_BUILD = '20261228-avisofecha367';</script>
+    <!--ALPHA_BUILD:20261228-apoiocad368-->
+    <script>window.ALPHA_BUILD = '20261228-apoiocad368';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -20888,6 +20888,39 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     }, 300);
 })();
 </script>
+<script id="alpha-v10005">
+/* v10005: APOIO LOGÍSTICO já no cadastro do evento do artista (ao lado do valor contratado). */
+(function () {
+    const IDV = 'ae-apoio-val';
+    let vis = false, snap = null, val = 0, closeAt = 0;
+    const ids = () => new Set(((window.app && window.app.data) || []).map(x => x && x.id));
+    setInterval(() => {
+        const c = document.getElementById('ae-contracted-val');
+        if (c && !document.getElementById(IDV)) {
+            const cell = c.parentElement; if (cell) {
+                const lb = cell.querySelector('label'); const d = document.createElement('div');
+                d.innerHTML = '<label class="' + ((lb && lb.className) || 'block text-[10px] font-bold uppercase text-alpha-muted mb-1') + '" title="Combustível, deslocamento… pago pelo contratante. Não entra na comissão.">+ Apoio logístico (R$)</label>' +
+                    '<input type="number" step="0.01" min="0" id="' + IDV + '" placeholder="0 = sem apoio" class="' + (c.className || '') + '">';
+                cell.parentElement.insertBefore(d, cell.nextSibling);
+            }
+        }
+        const md = document.getElementById('artist-event-modal'); const v2 = !!(md && !md.classList.contains('hidden'));
+        if (v2 && !vis) { snap = ids(); val = 0; closeAt = 0; const el = document.getElementById(IDV); if (el) el.value = ''; }
+        if (v2) { const el = document.getElementById(IDV); val = Math.max(0, Number((el && el.value) || 0) || 0); }
+        if (!v2 && vis) closeAt = Date.now();
+        vis = v2;
+        /* evento recém-criado por este cadastro recebe o apoio */
+        if (snap && val > 0 && (v2 || Date.now() - closeAt < 20000)) {
+            const app = window.app; const novos = ((app && app.data) || []).filter(x => x && x.artistId && !snap.has(x.id));
+            if (novos.length) {
+                novos.forEach(it => { snap.add(it.id); (it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : [])).forEach(s => { s.artistFinancials = s.artistFinancials || {}; if (!(Number(s.artistFinancials.apoioLog) > 0)) s.artistFinancials.apoioLog = val; }); });
+                try { app.saveWithFeedback ? app.saveWithFeedback() : app.save(); } catch (e) {}
+            }
+        }
+        if (!v2 && closeAt && Date.now() - closeAt >= 20000) { snap = null; val = 0; closeAt = 0; }
+    }, 300);
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -21617,6 +21650,8 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     function kmProprio(show, parent) {
         const R = window.AlphaRotas; if (!R || !parent || !parent.artistId) return '';
+        /* v10005: distâncias de carro só quando um transporte terrestre for cadastrado (van, Uber, carro próprio). Sem nada marcado = em branco */
+        if (!(show.groundTransfers || []).some(g => g && String(g.type || '').trim())) return '';
         let L = []; try { L = R.trechos(parent, show) || []; } catch (e) {}
         if (!L.length) return '<div class="mt-3 text-[11px] text-alpha-muted">🛣️ Para calcular km e tempo de cada trecho, preencha o endereço do evento e o "Endereço de saída da banda" no cadastro do artista.</div>';
         const MEIO = { van: '🚐 Van', proprio: '🚙 Carro próprio', carro: '🚗 Carro / Uber' };
@@ -21630,7 +21665,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (!parent || !parent.artistId) return '';
         const af = show.artistFinancials || {}; const v = Number(af.apoioLog || 0);
         const temProprio = (show.groundTransfers || []).some(g => g && /carro pr[óo]prio/i.test(String(g.type || '')));
-        if (!temProprio && !(v > 0)) return '';
+        /* v10005: apoio logístico vale para qualquer transporte (avião, van, Uber, carro próprio) — sempre visível */
         const ed = (function () { try { const a = window.app; return !a.perm || a.perm.admin || (a.canEditArtist ? a.canEditArtist(parent.artistId) : true); } catch (e) { return true; } })();
         const dis = ed ? '' : ' disabled';
         return '<div class="mt-3 bg-alpha-card border border-alpha-border rounded-xl p-3 text-xs" style="box-shadow:inset 4px 0 0 #F5B301">'
