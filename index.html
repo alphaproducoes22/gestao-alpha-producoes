@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-aereoobs371-->
-    <script>window.ALPHA_BUILD = '20261228-aereoobs371';</script>
+    <!--ALPHA_BUILD:20261228-pdflimpo372-->
+    <script>window.ALPHA_BUILD = '20261228-pdflimpo372';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -14849,10 +14849,10 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         const by = (id) => people.find(m => String(m.id) === String(id));
         let nq = 0; const quartos = r.rooms.filter(q => (q.ids || []).length).map(q => { nq++; return '<div class="q"><div class="qh">Quarto ' + nq + ' — ' + esc(roomLabel(q)) + '</div>' + q.ids.map(id => { const m = by(id); return m ? '<div class="qp">• ' + esc(m.name) + '</div>' : ''; }).join('') + '</div>'; }).join('');
         const sem = people.filter(m => roomOfPerson(r, m.id) < 0);
-        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Equipe e rooming list - ' + esc(T(it.title)) + '</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#18181b;font-size:12px;margin:0}'
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>&#8203;</title><style>@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Inter,Arial,sans-serif;color:#18181b;font-size:12px;margin:0}table.pg{width:100%;border-collapse:collapse}table.pg>thead td,table.pg>tfoot td{height:12mm;padding:0;border:0}table.pg>tbody>tr>td.pc{padding:0 14mm;border:0}'
             + '.top{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #F5B301;padding-bottom:10px;margin-bottom:14px}.top img{height:44px}h1{font-size:17px;margin:0}h2{font-size:13px;margin:18px 0 8px;background:#111827;color:#F5B301;padding:7px 10px;border-radius:6px}'
             + '.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}.info b{color:#111}table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#f3f4f6;text-align:left;padding:6px;border:1px solid #d1d5db;font-size:10.5px;text-transform:uppercase}td{padding:6px;border:1px solid #e5e7eb}td.c{text-align:center;width:28px}td.m{white-space:nowrap}'
-            + '.box{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:8px}.q{border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;margin-bottom:6px;break-inside:avoid}.qh{font-weight:800;margin-bottom:3px}.qp{padding-left:4px}.av{color:#b45309;font-size:11px;margin-top:6px}.foot{margin-top:18px;color:#8b8b90;font-size:10px;text-align:center}</style></head><body>'
+            + '.box{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:8px}.q{border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;margin-bottom:6px;break-inside:avoid}.qh{font-weight:800;margin-bottom:3px}.qp{padding-left:4px}.av{color:#b45309;font-size:11px;margin-top:6px}.foot{margin-top:18px;color:#8b8b90;font-size:10px;text-align:center}</style></head><body><table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td class="pc">'
             + '<div class="top"><div><h1>Equipe para compra de aéreos e rooming list</h1><div>' + esc(T(it.title)) + (a ? ' • ' + esc(a.name) : '') + '</div></div><img src="' + location.origin + '/logo-alpha.png" onerror="this.remove()"></div>'
             + '<div class="info"><div><b>Evento:</b> ' + cel(it.title) + '</div><div><b>Data:</b> ' + (br(s.date) || '—') + '</div><div><b>Cidade:</b> ' + cel(s.city) + '</div><div><b>Local:</b> ' + cel(s.venue) + '</div>'
             + '<div><b>Total de pessoas:</b> ' + people.length + '</div><div><b>Bagagens extras:</b> ' + (bags ? esc(bags) : 'nenhuma informada') + '</div></div>'
@@ -14864,7 +14864,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             + '<h2>🛏️ ROOMING LIST</h2><div class="info" style="margin-bottom:8px"><div><b>Hotel:</b> ' + (h ? esc(T(h.name)) : 'a definir') + '</div><div><b>Check-in:</b> ' + (br(r.checkin) || '—') + ' &nbsp; <b>Check-out:</b> ' + (br(r.checkout) || '—') + '</div></div>'
             + (quartos || '<p>Quartos ainda não divididos.</p>') + (sem.length ? '<div class="q"><div class="qh">Sem quarto definido</div>' + sem.map(m => '<div class="qp">• ' + esc(m.name) + '</div>').join('') + '</div>' : '')
             + (nq ? '<div style="margin-top:6px"><b>Total:</b> ' + (people.length - sem.length) + ' pessoa' + (people.length - sem.length === 1 ? '' : 's') + ' em ' + nq + ' quarto' + (nq === 1 ? '' : 's') + '.</div>' : '')
-            + '<div class="foot">Alpha Produções • alphaproducoes.app.br • gerado em ' + new Date().toLocaleString('pt-BR') + '</div></body></html>';
+            + '</td></tr></tbody></table></body></html>';
     }
     window.AlphaDocIgreja = {
         set(k, v) { const { it, s } = ctx(); if (!s) return; s[k] = v; save(); },
