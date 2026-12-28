@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-pend362-->
-    <script>window.ALPHA_BUILD = '20261228-pend362';</script>
+    <!--ALPHA_BUILD:20261228-pend363-->
+    <script>window.ALPHA_BUILD = '20261228-pend363';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -12181,6 +12181,8 @@ window.__alphaCrmOn = false;
         // ---- v-pend: tudo que um evento de artista precisa ter (feito = já está no cadastro; o resto fica em pendências)
         if (art) {
             const sp0 = s.specs || {}, cd0 = s.contractData || {}, dj0 = s.djMotheSpecs || {};
+            const tipoEv = T(it.eventType || (s.socialDetails || {}).eventType);
+            const externo = /show externo|prefeitura/i.test(tipoEv);   /* rider técnico e de camarim: só show externo e prefeitura (igreja não) */
             const hora = T(sp0.horarioShow) || T(dj0.showTime) || T(cd0.hora);
             const resp = T(sp0.produtorLocal) || T(s.produtorLocal) || T(cd0.contatoNome);
             const fone = T(sp0.telefoneLocal) || T(s.telefoneLocal) || T(cd0.telefone);
@@ -12191,23 +12193,57 @@ window.__alphaCrmOn = false;
             add(D, 'p|endereco', 'Endereço do evento', { done: !!T(s.address), prio: 1, info: T(s.address) || 'Pedir o endereço completo' });
             add(D, 'p|cidade', 'Cidade do evento', { done: !!T(s.city), info: T(s.city) || 'Pedir a cidade' });
             add(D, 'p|contato', 'Contato responsável no local (nome e WhatsApp)', { done: !!(resp && fone), prio: 1, info: [resp, fone].filter(Boolean).join(' • ') || 'Pedir nome e WhatsApp do responsável' });
+            add(D, 'p|tecsom', 'Contato do técnico de som do local', { done: !!(T(sp0.tecnicoSom) && T(sp0.tecnicoSomTel)), prio: 1, info: [T(sp0.tecnicoSom), T(sp0.tecnicoSomTel)].filter(Boolean).join(' • ') || 'Pedir nome e WhatsApp do técnico de som' });
             const C = 'Cronograma do dia';
             const ds0 = (s.daysheet || []).filter(d => T(d.activity) && !I.is('ds', I.ds, I.kDs(d)));
-            add(C, 'p|crono', 'Cronograma do evento recebido', { done: ds0.length > 0, prio: 1, info: ds0.length ? ds0.length + ' atividade' + (ds0.length > 1 ? 's' : '') + ' no cronograma' : 'Pedir à igreja o cronograma do evento' });
-            const psd = ds0.find(d => /passagem|soundcheck/i.test(d.activity));
-            const ps = T(sp0.passagemSom) || (psd ? (T(psd.time) || 'no cronograma') : '');
-            add(C, 'p|passagem', 'Horário da passagem de som', { done: !!ps, prio: 1, info: ps ? 'Passagem de som: ' + ps : 'Combinar o horário da passagem de som' });
+            add(C, 'p|crono', 'Cronograma do evento recebido', { done: ds0.length > 0, prio: 1, info: ds0.length ? ds0.length + ' atividade' + (ds0.length > 1 ? 's' : '') + ' no cronograma' : 'Pedir à igreja o cronograma (com passagem de som, chegada da banda e duração da ministração)' });
+            if (externo) {
+                const R = 'Riders';
+                add(R, 'p|ridertec', 'Rider técnico enviado', { prio: 1, info: tipoEv + ' • marque quando enviar ao contratante' });
+                add(R, 'p|ridercam', 'Rider de camarim enviado', { prio: 1, info: tipoEv + ' • marque quando enviar ao contratante' });
+            }
+            const nf0 = s.nf || {};
+            if (/^s/i.test(T(nf0.need))) add('Cachê e contrato', 'p|nf', 'Nota fiscal emitida', { done: !!nf0.issued, prio: 1, info: nf0.issued ? [T(nf0.number) ? 'Nº ' + T(nf0.number) : '', fmtD(nf0.date)].filter(Boolean).join(' • ') : 'O evento precisa de nota fiscal' });
+            const ml = s.meals || {}; const ref = (k) => { const m = ml[k]; return m && m.on && T(m.place) && T(m.time) ? T(m.place) + ' às ' + T(m.time) : ''; };
+            const A = 'Alimentação';
+            add(A, 'p|almoco', 'Almoço: onde e que horas', { done: !!ref('lunch'), info: ref('lunch') || 'Combinar com a igreja o local e o horário' });
+            add(A, 'p|jantar', 'Jantar: onde e que horas', { done: !!ref('dinner'), info: ref('dinner') || 'Combinar com a igreja o local e o horário' });
             const ro = ((window.app && app.artistsRoster) || []).find(r => r && r.id === it.artistId) || {};
             const ufBanda = T(ro.homeUf).toUpperCase(), ufEv = (T(s.stateUf || s.state || s.uf) || (/-\s*([A-Z]{2})\s*$/.exec(T(s.city)) || [])[1] || '').toUpperCase();
-            const hotelOk = (s.hotelsList || []).some(h => h && !isPlaceholder(h.name)) || !isPlaceholder((s.hotelInfo || {}).name);
+            const hoteis = (s.hotelsList || []).filter(h => h && !isPlaceholder(h.name)); const hotelOk = hoteis.length > 0 || !isPlaceholder((s.hotelInfo || {}).name);
             const voos = (s.flights || []).filter(f => f && (T(f.route) || T(f.flightNo) || T(f.passenger)));
-            if (voos.length || hotelOk || (ufBanda && ufEv && ufBanda !== ufEv)) {
-                const V = 'Logística';
+            const norm = (v) => T(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split('-')[0].trim();
+            const foraCidade = T(ro.homeCity) && T(s.cityName || s.city) && norm(ro.homeCity) !== norm(s.cityName || s.city);
+            const viagem = voos.length || hotelOk || (ufBanda && ufEv && ufBanda !== ufEv);
+            const V = 'Logística';
+            if (viagem) {
                 if (!hotelOk) add(V, 'p|hotel', 'Hospedagem da banda reservada', { prio: 1, info: 'Agenda fora da cidade da banda. Se não precisar de hotel, marque "não se aplica".' });
+                else {
+                    const vch = hoteis.some(h => (h.vouchers || []).length) || !!T((s.hotelInfo || {}).voucherData);
+                    add(V, 'p|voucher', 'Voucher do hotel anexado', { done: vch, prio: 1, info: 'Anexar em Logística → Hospedagem' });
+                    add(A, 'p|cafe', 'Café da manhã no hotel', { done: !!(ml.breakfast && ml.breakfast.on), info: ref('breakfast') || 'Confirmar se o hotel serve café da manhã e o horário' });
+                    add(V, 'p|rooming', 'Rooming list (lista de quartos) enviada', { prio: 1, info: 'Montar em Logística → Rooming list e enviar' });
+                }
                 if (!voos.length) add(V, 'p|aereo', 'Passagens aéreas compradas', { prio: 1, info: 'Se a ida for de carro ou van, marque "não se aplica".' });
-                if (voos.length && !(s.groundTransfers || []).some(g => g && (T(g.driverName) || T(g.companyName) || T(g.routeText)))) add(V, 'p|transfer', 'Transporte local (aeroporto, hotel e igreja)', { prio: 2, info: 'Cadastrar motorista ou van que busca a banda' });
-                const ml = s.meals || {}; add(V, 'p|alim', 'Alimentação da banda combinada', { done: Object.keys(ml).some(k => ml[k] && ml[k].on), info: 'Café, almoço, lanche e jantar' });
             }
+            if (voos.length) {
+                const gts = (s.groundTransfers || []).filter(g => g && (T(g.type) || T(g.driverName) || T(g.companyName) || T(g.vanPlate)));
+                let falta = 'Uber, motorista da igreja ou van?';
+                const ok = gts.some(g => {
+                    const tp = T(g.type).toLowerCase();
+                    if (/uber|app|táxi|taxi/.test(tp)) return true;
+                    if (/van|micro|ônibus|onibus/.test(tp)) { const f = []; if (!T(g.driverName)) f.push('motorista'); if (!T(g.companyName)) f.push('empresa'); if (!T(g.vanPlate)) f.push('placa'); if (!T(g.phone)) f.push('WhatsApp'); if (f.length) { falta = 'Van: falta ' + f.join(', '); return false; } return true; }
+                    if (T(g.driverName) && T(g.phone)) return true; falta = 'Falta nome e WhatsApp do motorista'; return false;
+                });
+                const g1 = gts[0] || {};
+                add(V, 'p|busca', 'Quem busca a banda no aeroporto', { done: ok, prio: 1, info: ok ? [T(g1.type), T(g1.driverName), T(g1.companyName), T(g1.vanPlate), T(g1.phone)].filter(Boolean).join(' • ') : falta });
+            }
+            if (!voos.length && (foraCidade || (ufBanda && ufEv && ufBanda !== ufEv))) add(V, 'p|pedagio', 'Pedágio: valor e quem paga combinado', { info: 'Viagem de carro ou van' });
+            const crewN = (s.assignedCrewIds || []).filter(x => !I.crew.has(x)).length;
+            add('Equipe', 'p|equipe', 'Equipe escalada para o evento', { done: crewN > 0, prio: 1, info: crewN ? crewN + ' pessoa' + (crewN > 1 ? 's' : '') + ' escalada' + (crewN > 1 ? 's' : '') : 'Escalar quem vai neste evento' });
+            const Cm = 'Comunicação com a igreja';
+            add(Cm, 'p|confirma', 'Mensagem de confirmação enviada (está tudo certo? precisam de algo?)', { prio: 1, due: (function () { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s.date || ''); if (!m) return ''; const d = new Date(+m[1], +m[2] - 1, +m[3] - 7); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); })(), info: 'Enviar uma semana antes do evento' });
+            add(Cm, 'p|arte', 'Arte / banner do evento recebido da igreja', { info: 'Para a Alpha postar' });
         }
         // ---- cachê / contrato (artistas)
         const af = s.artistFinancials;
@@ -12247,7 +12283,7 @@ window.__alphaCrmOn = false;
         }
         // ---- alimentação
         const meals = s.meals || {};
-        Object.keys(MEALS).forEach(k => { const m = meals[k]; if (m && m.on) add('Alimentação', 'meal|' + k, MEALS[k] + ' combinado', { done: art, info: [T(m.place), T(m.time) ? 'às ' + m.time : '', T(m.notes)].filter(Boolean).join(' • ') }); });
+        Object.keys(MEALS).forEach(k => { const m = meals[k]; if (art && k !== 'snack') return; if (m && m.on) add('Alimentação', 'meal|' + k, MEALS[k] + ' combinado', { done: art, info: [T(m.place), T(m.time) ? 'às ' + m.time : '', T(m.notes)].filter(Boolean).join(' • ') }); });
         if (!art) (s.hospitalityRooms || []).forEach((rm, ri) => (rm.items || []).forEach((x, i) => { if (T(x.item) && !I.is('room', I.room, I.kRoom(x))) add('Alimentação', 'hosp|' + (rm.id || ri) + '|' + i, (T(x.item)) + (T(rm.name) ? ' — ' + T(rm.name) : ''), { done: !!x.ready, info: [T(x.type), T(x.notes)].filter(Boolean).join(' • ') }); }));
         // ---- fornecedores
         if (!art) try {
@@ -12277,10 +12313,10 @@ window.__alphaCrmOn = false;
             add('Financeiro', 'rec|' + gi + '|' + i, 'Receber ' + T(x.desc) + ' — ' + brl(total), { done: !!x.recebido });
         }));
         // ---- logística
-        (s.flights || []).forEach((f, i) => { if ((T(f.passenger) || T(f.route) || T(f.flightNo)) && !I.is('fl', I.fl, I.kFl(f))) add('Logística', 'voo|' + i, 'Passagem de ' + (T(f.passenger) || 'passageiro') + (T(f.route) ? ' — ' + T(f.route) : ''), { done: !!(f.ticketData && Object.keys(f.ticketData).length), info: [fmtD(f.date), T(f.time), T(f.flightNo)].filter(Boolean).join(' • ') }); });
+        (s.flights || []).forEach((f, i) => { if ((T(f.passenger) || T(f.route) || T(f.flightNo)) && !I.is('fl', I.fl, I.kFl(f))) add('Logística', 'voo|' + i, (art ? 'Bilhete aéreo anexado: ' : 'Passagem de ') + (T(f.passenger) || 'passageiro') + (T(f.route) ? ' — ' + T(f.route) : ''), { done: !!(f.ticketData && Object.keys(f.ticketData).length), info: [fmtD(f.date), T(f.time), T(f.flightNo)].filter(Boolean).join(' • ') }); });
         (s.hotelsList || []).forEach((h, i) => { if (!isPlaceholder(h.name) && !I.is('ht', I.ht, I.kHt(h))) add('Logística', 'hotel|' + i, 'Hospedagem: ' + T(h.name), { done: art, info: [T(h.address), T(h.phone)].filter(Boolean).join(' • ') }); });
         (s.groundTransfers || []).forEach((g, i) => { const nm = T(g.driverName) || T(g.companyName); if ((nm || T(g.routeText)) && !(T(g.vanPlate) && I.is('gt', I.gt, I.kGt(g)))) add('Logística', 'transp|' + i, 'Transporte' + (T(g.type) ? ' (' + T(g.type) + ')' : '') + (nm ? ' — ' + nm : ''), { done: art, info: [T(g.vanPlate), T(g.phone), T(g.routeText)].filter(Boolean).join(' • ') }); });
-        const crew = (s.assignedCrewIds || []).filter(x => !I.crew.has(x)).length; if (crew) add('Logística', 'equipe', 'Equipe escalada confirmada (' + crew + ' pessoa' + (crew > 1 ? 's' : '') + ')', { done: art });
+        const crew = (s.assignedCrewIds || []).filter(x => !I.crew.has(x)).length; if (crew && !art) add('Logística', 'equipe', 'Equipe escalada confirmada (' + crew + ' pessoa' + (crew > 1 ? 's' : '') + ')', { done: art });
         // ---- cronograma
         if (!art) { const ds = (s.daysheet || []).filter(d => T(d.activity) && !I.is('ds', I.ds, I.kDs(d))); if (ds.length) { const ok = ds.filter(d => d.status === 'Concluído').length; add('Cronograma do dia', 'cronograma', 'Cronograma do dia pronto e conferido', { done: ok === ds.length, info: ds.length + ' atividade' + (ds.length > 1 ? 's' : '') + ' • ' + ok + ' concluída' + (ok === 1 ? '' : 's') }); } }
         // ---- ficha técnica
@@ -12291,9 +12327,9 @@ window.__alphaCrmOn = false;
         if (!art && (T(sp.produtorLocal) || T(sp.telefoneLocal)) && !(I.spec.produtorLocal && I.spec.produtorLocal.has(T(sp.produtorLocal)))) add('Ficha técnica', 'contato', 'Contato local confirmado', { info: [T(sp.produtorLocal), T(sp.telefoneLocal)].filter(Boolean).join(' • ') });
         if (T(sp.observacoes) && !(I.spec.observacoes && I.spec.observacoes.has(T(sp.observacoes)))) add('Ficha técnica', 'obs', 'Observação anotada: ' + T(sp.observacoes).slice(0, 90), { info: T(sp.observacoes).length > 90 ? T(sp.observacoes) : '' });
         const rb = s.riderBlocks || {};
-        if (T(rb.audio) && !I.rider.has('audio|' + T(rb.audio))) add('Ficha técnica', 'rider-a', 'Rider de áudio atendido', { info: T(rb.audio).slice(0, 160) });
-        if (T(rb.light) && !I.rider.has('light|' + T(rb.light))) add('Ficha técnica', 'rider-l', 'Rider de luz atendido', { info: T(rb.light).slice(0, 160) });
-        if (T(rb.ledSize) && !I.rider.has('ledSize|' + T(rb.ledSize))) add('Ficha técnica', 'rider-led', 'LED conforme o rider', { info: T(rb.ledSize) });
+        if (!art && T(rb.audio) && !I.rider.has('audio|' + T(rb.audio))) add('Ficha técnica', 'rider-a', 'Rider de áudio atendido', { info: T(rb.audio).slice(0, 160) });
+        if (!art && T(rb.light) && !I.rider.has('light|' + T(rb.light))) add('Ficha técnica', 'rider-l', 'Rider de luz atendido', { info: T(rb.light).slice(0, 160) });
+        if (!art && T(rb.ledSize) && !I.rider.has('ledSize|' + T(rb.ledSize))) add('Ficha técnica', 'rider-led', 'LED conforme o rider', { info: T(rb.ledSize) });
         return L;
     }
 
@@ -21552,7 +21588,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     const br = (d) => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : 'sem data';
     const dias = (d) => { if (!/^\d{4}-\d{2}-\d{2}/.test(d || '')) return null; const a = new Date(d.slice(0, 10) + 'T12:00:00'), b = new Date(hoje() + 'T12:00:00'); return Math.round((a - b) / 864e5); };
-    const ORDEM = ['Dados do evento', 'Cronograma do dia', 'Cachê e contrato', 'Logística', 'Alimentação', 'Show do DJ', 'Cerimonial e repertório', 'Ficha técnica', 'Fornecedores', 'Financeiro'];
+    const ORDEM = ['Comunicação com a igreja', 'Dados do evento', 'Cronograma do dia', 'Cachê e contrato', 'Riders', 'Equipe', 'Logística', 'Alimentação', 'Show do DJ', 'Cerimonial e repertório', 'Ficha técnica', 'Fornecedores', 'Financeiro'];
     const P = { open: null, art: '', todos: false };
     let ultimoSync = 0;
     const aberta = (t) => t && t.status !== 'concluida' && t.cat !== 'Pós-evento';
@@ -21575,6 +21611,15 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
     function nomeArtista(it) { const r = ((app.artistsRoster || []).find(a => a && a.id === it.artistId)) || {}; return T(r.name) || T(it.artist) || ''; }
     function zap(fone) { let d = String(fone || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; }
+    function primeiroNome(n) { return T(n).replace(/\s*\(.*\)\s*$/, '').split(/\s+/)[0] || ''; }
+    function msgConfirma(it, s, resp) {
+        const a = nomeArtista(it); const pn = primeiroNome(resp);
+        return 'Olá' + (pn ? ', ' + pn : '') + '! Aqui é da Alpha Produções. 😊\n\nEstamos chegando perto do evento *' + T(it.title) + '*' + (a ? ' com ' + a : '') + ', no dia ' + br(s.date) + '.\n\nEstá tudo certo por aí? A igreja precisa de alguma coisa da nossa parte?\n\nQualquer dúvida, estamos à disposição. Deus abençoe!';
+    }
+    function msgArte(it, s, resp) {
+        const pn = primeiroNome(resp);
+        return 'Olá' + (pn ? ', ' + pn : '') + '! Aqui é da Alpha Produções. 😊\n\nVocês podem nos enviar a arte / banner do evento *' + T(it.title) + '* (' + br(s.date) + ')? Queremos divulgar nas nossas redes também.\n\nObrigado! Deus abençoe!';
+    }
     function cartao(e) {
         const it = e.it, s = e.s, sp = s.specs || {}, cd = s.contractData || {};
         const key = it.id + '|' + s.id; const ab = P.open === key; const n = e.pend.length; const dd = dias(s.date);
@@ -21599,7 +21644,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
                     h += '<div class="flex items-start gap-2 py-2" style="border-bottom:1px dashed var(--border, #e5e7eb)">'
                         + (podeEditar() ? '<input type="checkbox" title="Marcar como feito" onchange="AlphaPend.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'feito\')" style="width:22px;height:22px;min-width:22px;accent-color:#16a34a;cursor:pointer;margin-top:1px">' : '')
                         + '<div class="flex-1 min-w-0"><div class="text-sm font-bold text-alpha-title">' + (t.prio === 1 ? '<span style="color:#dc2626">●</span> ' : '') + esc(t.text) + '</div>'
-                        + (t.info ? '<div class="text-xs text-alpha-muted">' + esc(t.info) + '</div>' : '') + (t.due ? '<div class="text-xs text-alpha-muted">Prazo: ' + br(t.due) + '</div>' : '') + '</div>'
+                        + (t.info ? '<div class="text-xs text-alpha-muted">' + esc(t.info) + '</div>' : '') + (t.src === 'p|confirma' && fone ? '<a href="' + esc(zap(fone) + '?text=' + encodeURIComponent(msgConfirma(it, s, resp))) + '" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-1 rounded-lg text-[11px] font-bold text-white" style="background:#16a34a">💬 Enviar mensagem no WhatsApp</a>' : '') + (t.src === 'p|arte' && fone ? '<a href="' + esc(zap(fone) + '?text=' + encodeURIComponent(msgArte(it, s, resp))) + '" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-1 rounded-lg text-[11px] font-bold text-white" style="background:#16a34a">💬 Pedir a arte no WhatsApp</a>' : '') + (t.due ? '<div class="text-xs text-alpha-muted">Prazo: ' + br(t.due) + '</div>' : '') + '</div>'
                         + (podeEditar() ? '<button type="button" onclick="AlphaPend.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'na\')" class="text-[11px] underline text-alpha-muted whitespace-nowrap">não se aplica</button>' : '')
                         + '</div>';
                 });
@@ -21844,7 +21889,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const NOVIDADES = [
         {
             id: '2026-12-28-pendencias-por-evento', data: '2026-12-28', titulo: 'Pendências por evento', para: ['admin', 'colab'],
-            texto: 'Em "Alertas e Pendências" agora tem a aba "Pendências por evento": cada evento aparece com quantas coisas faltam resolver com a igreja. Toque no evento e veja a lista: cronograma, passagem de som, comprovante do sinal, saldo, contrato, hotel, aéreo e o que mais faltar, com o WhatsApp do contato da igreja. O que já veio no cadastro (data, horário, endereço, contato) entra no checklist como feito sozinho. Resolveu? Marque o quadradinho. Não precisa? Toque em "não se aplica".'
+            texto: 'Em "Alertas e Pendências" agora tem a aba "Pendências por evento": cada evento aparece com quantas coisas faltam resolver com a igreja. Toque no evento e veja a lista: cronograma, técnico de som, almoço e jantar, comprovantes, saldo, nota fiscal, contrato, hotel e voucher, bilhete aéreo, quem busca no aeroporto, rooming list, equipe, arte do evento e a mensagem de confirmação (com botão que já abre o WhatsApp da igreja com o texto pronto). O que já veio no cadastro (data, horário, endereço, contato) entra no checklist como feito sozinho. Resolveu? Marque o quadradinho. Não precisa? Toque em "não se aplica".'
         },
         {
             id: '2026-12-28-roadmap-deslocamentos', data: '2026-12-28', titulo: 'Roadmap com distância e tempo de viagem', para: ['admin', 'colab'],
