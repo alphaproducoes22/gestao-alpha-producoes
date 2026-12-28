@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-escala347-->
-    <script>window.ALPHA_BUILD = '20261227-escala347';</script>
+    <!--ALPHA_BUILD:20261227-ministra348-->
+    <script>window.ALPHA_BUILD = '20261227-ministra348';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -3548,7 +3548,7 @@ import { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot } from "https:/
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 my-5">
                         <div class="bg-alpha-dark border border-alpha-border rounded-xl p-3.5">
                             <span class="text-[10px] uppercase font-bold text-alpha-muted">Eventos Agendados</span>
-                            <div class="text-xl font-extrabold text-alpha-title mt-0.5">${artistEvents.length} ${artistEvents.length === 1 ? 'show' : 'shows'}</div>
+                            <div class="text-xl font-extrabold text-alpha-title mt-0.5">${artistEvents.length} ${(window.__artIsDJ ? window.__artIsDJ(art) : true) ? (artistEvents.length === 1 ? 'show' : 'shows') : (artistEvents.length === 1 ? 'evento' : 'eventos')}</div>
                             <span class="text-[10px] text-alpha-muted">Agenda oficial</span>
                         </div>
                         <div class="bg-alpha-dark border border-alpha-border rounded-xl p-3.5">
@@ -14006,6 +14006,7 @@ window.__ALPHA_MUN = {"AC":"Acrelândia;-9.83;-66.90|Assis Brasil;-10.93;-69.57|
 
 <script id="alpha-v4700">
 /* ícone do artista: 🎧 só para DJ; bandas/cantores usam 🎤 */
+window.__artIsDJ = function (a) { const t = String((a && a.name) || '') + ' ' + String((a && a.genre) || ''); return /(^|[^a-z])dj([^a-z]|$)/i.test(t); };   /* v10003: DJ fala em shows; bandas falam em eventos/ministrações */
 window.__artIcon = function (a) { const t = String((a && a.name) || '') + ' ' + String((a && a.genre) || ''); return /(^|[^a-z])dj([^a-z]|$)/i.test(t) ? '🎧' : '🎤'; };
 try { setTimeout(function () { if (window.app && app.render) app.render(); }, 3000); } catch (e) {}
 </script>
@@ -21158,7 +21159,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             const falta = dias === 0 ? 'É hoje!' : dias === 1 ? 'É amanhã' : 'Faltam ' + dias + ' dias';
             const mp = mapOf(n.s);
             hero = '<div style="' + card + ';box-shadow:inset 4px 0 0 ' + Y + ';padding:18px 18px 18px 20px;display:flex;flex-direction:column;gap:14px">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUT + '">Próximo show</span><span style="font-size:12px;font-weight:700;background:' + YS + ';color:' + INK + ';padding:4px 10px;border-radius:999px">' + falta + '</span></div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUT + '">' + (window.__artIsDJ && !window.__artIsDJ(((A() && A().artistsRoster) || []).find(x => String(x.id) === String(artistId())) || { name: artName() }) ? 'Próxima ministração' : 'Próximo show') + '</span><span style="font-size:12px;font-weight:700;background:' + YS + ';color:' + INK + ';padding:4px 10px;border-radius:999px">' + falta + '</span></div>' +
                 '<div style="display:flex;gap:14px;align-items:center"><div style="background:' + HOV + ';color:' + INK + ';border-radius:14px;width:62px;height:66px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:26px;font-weight:800;line-height:1">' + pad(d.getDate()) + '</span><span style="font-size:12px;font-weight:700;color:' + MUT + '">' + MESC[d.getMonth()] + '</span></div>' +
                 '<div style="min-width:0"><div style="font-size:19px;font-weight:800;line-height:1.2">' + esc(T(n.it.title) || T(n.s.venue) || 'Evento') + '</div><div style="font-size:14px;margin-top:3px;color:' + TXT + '">' + esc([cityOf(n.s), WD[d.getDay()]].filter(Boolean).join(' • ')) + '</div>' + (T(n.s.venue) ? '<div style="font-size:13px;margin-top:2px;color:' + MUT + '">' + esc(n.s.venue) + '</div>' : '') + (n.hm ? '<div style="font-size:14px;font-weight:700;margin-top:4px">Show às ' + esc(n.hm) + '</div>' : '') + (reserved(n) ? '<div>' + RES_UI + '</div>' : '') + '</div></div>' +
                 '<div style="display:flex;gap:10px">' + (mp ? '<a href="' + esc(mp) + '" target="_blank" rel="noopener" style="flex:1;min-height:46px;background:' + BTN + ';color:' + BTNT + ';border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;text-decoration:none">📍 Abrir no mapa</a>' : '') +
