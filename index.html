@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-docinfo358-->
-    <script>window.ALPHA_BUILD = '20261228-docinfo358';</script>
+    <!--ALPHA_BUILD:20261228-rotas359-->
+    <script>window.ALPHA_BUILD = '20261228-rotas359';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -7013,6 +7013,7 @@ window.addEventListener('load', () => {
                 '<div><label class="block text-[10px] font-bold uppercase text-alpha-text mb-1">Nome do artista / banda *</label><input type="text" id="af-name" required placeholder="Ex: DJ Fulano / Banda Exemplo" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold"></div>' +
                 '<div><label class="block text-[10px] font-bold uppercase text-alpha-text mb-1">Estilo / descrição</label><input type="text" id="af-genre" placeholder="Ex: Cantor Gospel / Eventos e Festas" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title"></div>' +
                 '<div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-bold uppercase text-alpha-text mb-1">Estado do artista *</label><select id="af-uf" required onchange="AlphaLocal.load(this)" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-2 py-2 text-alpha-title font-bold"><option value="">UF</option>' + ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].map(u => '<option value="' + u + '">' + u + '</option>').join('') + '</select></div><div class="col-span-2"><label class="block text-[10px] font-bold uppercase text-alpha-text mb-1">Cidade onde o artista mora *</label><select id="af-city" required data-alpha-city-of="af-uf" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title"><option value="">Escolha o estado primeiro</option></select></div></div><p class="text-[10px] text-alpha-muted -mt-2">Usado na “casadinha”: o aviso de igrejas próximas só aparece quando o artista vai tocar fora do estado dele.</p>' +
+                '<div><label class="block text-[10px] font-bold uppercase text-alpha-text mb-1">Endereço de saída da banda</label><input type="text" id="af-addr" placeholder="Ex: Barra da Tijuca, Rio de Janeiro (bairro ou endereço)" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title"><p class="text-[10px] text-alpha-muted mt-1">Usado no roadmap para calcular a distância e o tempo de viagem da banda até o evento.</p></div>' +
                 '<div><label class="block text-[10px] font-bold uppercase text-alpha-text mb-1">Comissão padrão da Alpha (%)</label><input type="number" id="af-pct" step="0.1" min="0" max="100" placeholder="Ex: 20" class="w-full bg-alpha-dark border border-alpha-border rounded-lg px-3 py-2 text-alpha-title font-bold"><p class="text-[10px] text-alpha-muted mt-1">Já vem preenchida em cada evento novo desse artista. Se deixar vazio, usa 20%.</p></div>' +
                 '<div class="flex justify-end gap-2 pt-3 border-t border-alpha-border"><button type="button" onclick="app.closeArtistFormModal()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-xs">Cancelar</button><button type="submit" id="af-submit" class="btn-primary-alpha px-6 py-2 rounded-lg text-xs">Criar artista</button></div>' +
                 '</form></div>';
@@ -7029,6 +7030,7 @@ window.addEventListener('load', () => {
             document.getElementById('af-uf').value = a ? (a.homeUf || (PROTECTED.indexOf(a.id) !== -1 ? 'RJ' : '')) : '';
             window.AlphaLocal.init('af-uf', 'af-city', document.getElementById('af-uf').value, a ? (a.homeCity || (PROTECTED.indexOf(a.id) !== -1 ? 'Rio de Janeiro' : '')) : '');
             document.getElementById('af-pct').value = (a && a.defaultCommissionPct !== undefined && a.defaultCommissionPct !== null) ? a.defaultCommissionPct : '';
+            { const ad = document.getElementById('af-addr'); if (ad) ad.value = a ? (a.homeAddress || '') : ''; }
             const m = document.getElementById('artist-form-modal'); m.classList.remove('hidden'); m.classList.add('flex');
             setTimeout(() => { const n = document.getElementById('af-name'); if (n) n.focus(); }, 50);
         };
@@ -7039,18 +7041,18 @@ window.addEventListener('load', () => {
             const name = document.getElementById('af-name').value.trim().toUpperCase();
             const genre = document.getElementById('af-genre').value.trim();
             const pctRaw = document.getElementById('af-pct').value;
-            const homeUf = document.getElementById('af-uf').value, homeCity = document.getElementById('af-city').value.trim();
+            const homeUf = document.getElementById('af-uf').value, homeCity = document.getElementById('af-city').value.trim(); const homeAddress = ((document.getElementById('af-addr') || {}).value || '').trim();
             if (!name) return;
             if ((this.artistsRoster || []).some(a => a.id !== id && String(a.name || '').toUpperCase() === name)) { alert('Já existe um artista com esse nome.'); return; }
             const pct = pctRaw === '' ? undefined : Number(pctRaw);
             if (id) {
                 const a = this.artistsRoster.find(x => x.id === id); if (!a) return;
-                a.name = name; a.genre = genre; a.homeUf = homeUf; a.homeCity = homeCity; if (pct === undefined) delete a.defaultCommissionPct; else a.defaultCommissionPct = pct;
+                a.name = name; a.genre = genre; a.homeUf = homeUf; a.homeCity = homeCity; a.homeAddress = homeAddress; if (pct === undefined) delete a.defaultCommissionPct; else a.defaultCommissionPct = pct;
                 (this.data || []).filter(d => d.artistId === id).forEach(d => { d.artist = name; });
                 this.activeArtistId = id;
             } else {
                 const nid = 'art_' + slug(name) + '_' + Date.now().toString(36);
-                const a = { id: nid, name: name, genre: genre, homeUf: homeUf, homeCity: homeCity, crewRoster: [] }; if (pct !== undefined) a.defaultCommissionPct = pct;
+                const a = { id: nid, name: name, genre: genre, homeUf: homeUf, homeCity: homeCity, homeAddress: homeAddress, crewRoster: [] }; if (pct !== undefined) a.defaultCommissionPct = pct;
                 this.artistsRoster.push(a); this.activeArtistId = nid;
             }
             this.closeArtistFormModal();
@@ -21501,6 +21503,149 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 })();
 </script>
 
+<script id="alpha-rotas">
+/* ===== alpha-rotas: 🛣️ DESLOCAMENTOS NO ROADMAP — distância (km) e tempo médio de cada trecho
+   Para cada evento de artista, monta os trechos que a banda percorre:
+   - Com voo: endereço de saída da banda → aeroporto de embarque; aeroporto de chegada → hotel (se houver) → local do evento.
+   - Sem voo: endereço de saída da banda → hotel (se houver) → local do evento.
+   O endereço de saída vem do cadastro do artista ("Endereço de saída da banda"); sem ele, usa a cidade do artista.
+   Tempo de carro pelo mapa (OpenStreetMap, sem trânsito). Se houver van cadastrada no evento, o tempo é estimado para van
+   (um pouco mais lento que carro). Os cálculos são feitos ao abrir o evento e guardados; o roadmap só mostra. ===== */
+(function () {
+    'use strict';
+    if (window.AlphaRotas) return;
+    const A = () => window.app;
+    const T = (v) => String(v == null ? '' : v).trim();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const VAN = 1.15;   /* van: ~15% mais lenta que carro */
+    /* aeroportos (código IATA → nome e coordenadas) */
+    const AERO = {
+        GIG: ['Aeroporto do Galeão (GIG) - Rio de Janeiro', -22.8090, -43.2506], SDU: ['Aeroporto Santos Dumont (SDU) - Rio de Janeiro', -22.9105, -43.1631],
+        GRU: ['Aeroporto de Guarulhos (GRU) - São Paulo', -23.4356, -46.4731], CGH: ['Aeroporto de Congonhas (CGH) - São Paulo', -23.6261, -46.6564], VCP: ['Aeroporto de Viracopos (VCP) - Campinas', -23.0074, -47.1345],
+        BSB: ['Aeroporto de Brasília (BSB)', -15.8697, -47.9208], CNF: ['Aeroporto de Confins (CNF) - Belo Horizonte', -19.6244, -43.9719], PLU: ['Aeroporto da Pampulha (PLU) - Belo Horizonte', -19.8512, -43.9506],
+        SSA: ['Aeroporto de Salvador (SSA)', -12.9086, -38.3225], REC: ['Aeroporto do Recife (REC)', -8.1265, -34.9236], FOR: ['Aeroporto de Fortaleza (FOR)', -3.7763, -38.5326],
+        NAT: ['Aeroporto de Natal (NAT)', -5.7681, -35.3761], JPA: ['Aeroporto de João Pessoa (JPA)', -7.1458, -34.9486], MCZ: ['Aeroporto de Maceió (MCZ)', -9.5108, -35.7917],
+        AJU: ['Aeroporto de Aracaju (AJU)', -10.9840, -37.0703], THE: ['Aeroporto de Teresina (THE)', -5.0599, -42.8235], SLZ: ['Aeroporto de São Luís (SLZ)', -2.5854, -44.2341],
+        BEL: ['Aeroporto de Belém (BEL)', -1.3792, -48.4763], MAO: ['Aeroporto de Manaus (MAO)', -3.0386, -60.0497], CGB: ['Aeroporto de Cuiabá (CGB) - Várzea Grande', -15.6529, -56.1167],
+        CGR: ['Aeroporto de Campo Grande (CGR)', -20.4687, -54.6725], GYN: ['Aeroporto de Goiânia (GYN)', -16.6320, -49.2207], VIX: ['Aeroporto de Vitória (VIX)', -20.2581, -40.2864],
+        CWB: ['Aeroporto de Curitiba (CWB) - São José dos Pinhais', -25.5285, -49.1758], FLN: ['Aeroporto de Florianópolis (FLN)', -27.6703, -48.5525], NVT: ['Aeroporto de Navegantes (NVT)', -26.8800, -48.6514],
+        JOI: ['Aeroporto de Joinville (JOI)', -26.2245, -48.7974], POA: ['Aeroporto de Porto Alegre (POA)', -29.9939, -51.1714], LDB: ['Aeroporto de Londrina (LDB)', -23.3336, -51.1301],
+        MGF: ['Aeroporto de Maringá (MGF)', -23.4794, -52.0122], IGU: ['Aeroporto de Foz do Iguaçu (IGU)', -25.6003, -54.4850], PMW: ['Aeroporto de Palmas (PMW)', -10.2915, -48.3570],
+        PVH: ['Aeroporto de Porto Velho (PVH)', -8.7093, -63.9023], RBR: ['Aeroporto de Rio Branco (RBR)', -9.8689, -67.8981], MCP: ['Aeroporto de Macapá (MCP)', 0.0507, -51.0722],
+        BVB: ['Aeroporto de Boa Vista (BVB)', 2.8414, -60.6922], UDI: ['Aeroporto de Uberlândia (UDI)', -18.8836, -48.2253], RAO: ['Aeroporto de Ribeirão Preto (RAO)', -21.1364, -47.7767],
+        IOS: ['Aeroporto de Ilhéus (IOS)', -14.8160, -39.0333], BPS: ['Aeroporto de Porto Seguro (BPS)', -16.4386, -39.0809], MOC: ['Aeroporto de Montes Claros (MOC)', -16.7069, -43.8189],
+        IMP: ['Aeroporto de Imperatriz (IMP)', -5.5313, -47.4600], JDO: ['Aeroporto de Juazeiro do Norte (JDO)', -7.2190, -39.2701], STM: ['Aeroporto de Santarém (STM)', -2.4247, -54.7858],
+        CAW: ['Aeroporto de Campos dos Goytacazes (CAW)', -21.6983, -41.3017], MEA: ['Aeroporto de Macaé (MEA)', -22.3430, -41.7660], CFB: ['Aeroporto de Cabo Frio (CFB)', -22.9217, -42.0743],
+        CXJ: ['Aeroporto de Caxias do Sul (CXJ)', -29.1971, -51.1875], XAP: ['Aeroporto de Chapecó (XAP)', -27.1342, -52.6566], CPV: ['Aeroporto de Campina Grande (CPV)', -7.2699, -35.8964]
+    };
+    const LS = 'alpha_rotas_v1';
+    let CACHE = {}; try { CACHE = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { CACHE = {}; }
+    const salvar = () => { try { const ks = Object.keys(CACHE); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete CACHE[k]); localStorage.setItem(LS, JSON.stringify(CACHE)); } catch (e) {} };
+    const EM_CURSO = {};
+
+    function artista(it) { const a = A(); return ((a && a.artistsRoster) || []).find(x => String(x.id) === String(it.artistId)) || null; }
+    function cidadeEv(s) { const c = T(s.cityName) || T(s.city); const uf = T(s.stateUf) || T(s.uf); return c && uf && c.indexOf(uf) < 0 ? c + ' - ' + uf : c; }
+    function pontoLocal(s) { const end = T(s.address); const ok = end && !/a definir/i.test(end); const txt = [ok ? end : '', cidadeEv(s)].filter(Boolean).join(', '); return txt ? { nome: T(s.venue) || 'Local do evento', q: [T(s.venue), txt].filter(Boolean).join(', ') } : null; }
+    function pontoHotel(s) { const h = (s.hotelsList || []).find(x => x && T(x.address) && !/a definir/i.test(x.address)) || (s.hotelInfo && T(s.hotelInfo.address) && !/a definir/i.test(s.hotelInfo.address) ? s.hotelInfo : null); return h ? { nome: T(h.name) || 'Hotel', q: [T(h.address), cidadeEv(s)].filter(Boolean).join(', ') } : null; }
+    function pontoBase(it) {
+        const a = artista(it); if (!a) return null;
+        const cid = [T(a.homeCity), T(a.homeUf)].filter(Boolean).join(' - ');
+        if (T(a.homeAddress)) return { nome: 'Saída da banda (' + T(a.homeAddress) + ')', q: [T(a.homeAddress), cid].filter(Boolean).join(', ') };
+        return cid ? { nome: 'Saída da banda (' + cid + ', centro)', q: cid, aprox: true } : null;
+    }
+    function aero(cod) { const x = AERO[cod]; return x ? { nome: x[0], q: x[1] + ',' + x[2] } : { nome: 'Aeroporto ' + cod, q: 'Aeroporto ' + cod }; }
+    function codigos(rota) { return (String(rota || '').toUpperCase().match(/\b[A-Z]{3}\b/g) || []).filter(c => c !== 'VOO'); }
+    function modo(s) { return (s.groundTransfers || []).some(g => g && /van|micro|ônibus|onibus/i.test(String(g.type || ''))) ? 'van' : 'carro'; }
+
+    function trechos(it, s) {
+        if (!it || !s || !it.artistId) return [];
+        const L = []; const local = pontoLocal(s), hotel = pontoHotel(s), base = pontoBase(it); const m = modo(s);
+        const f = (s.flights || []).find(x => x && codigos(x.route).length >= 2);
+        if (f) {
+            const cs = codigos(f.route); const ida = aero(cs[0]), chega = aero(cs[cs.length - 1]);
+            if (base) L.push({ de: base, para: ida, modo: 'carro' });
+            if (hotel) { L.push({ de: chega, para: hotel, modo: m }); if (local) L.push({ de: hotel, para: local, modo: m }); }
+            else if (local) L.push({ de: chega, para: local, modo: m });
+        } else {
+            if (base && hotel) { L.push({ de: base, para: hotel, modo: m }); if (local) L.push({ de: hotel, para: local, modo: m }); }
+            else if (base && local) L.push({ de: base, para: local, modo: m });
+        }
+        return L;
+    }
+    const chave = (t) => t.de.q.toLowerCase() + '|' + t.para.q.toLowerCase();
+
+    async function calcular(t) {
+        const k = chave(t); if (CACHE[k] || EM_CURSO[k]) return EM_CURSO[k] || CACHE[k];
+        EM_CURSO[k] = (async () => {
+            try {
+                const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) return null;
+                const r = await fetch('/api/rota?de=' + encodeURIComponent(t.de.q) + '&para=' + encodeURIComponent(t.para.q), { headers: { authorization: 'Bearer ' + await u.getIdToken() } });
+                const j = await r.json().catch(() => ({}));
+                if (j && j.ok) { CACHE[k] = { km: j.km, min: j.min, at: Date.now() }; salvar(); return CACHE[k]; }
+                if (j && j.error === 'endereco') { CACHE[k] = { erro: j.msg, at: Date.now() }; salvar(); }
+                return null;
+            } catch (e) { return null; } finally { delete EM_CURSO[k]; }
+        })();
+        return EM_CURSO[k];
+    }
+    async function calcularEvento(it, s) { const L = trechos(it, s); for (const t of L) await calcular(t); return L; }
+
+    const fmtTempo = (min) => { min = Math.round(min); if (min < 60) return min + ' min'; const h = Math.floor(min / 60), r = min % 60; return h + 'h' + (r ? String(r).padStart(2, '0') : ''); };
+    function resultado(t) { const c = CACHE[chave(t)]; if (!c) return null; if (c.erro) return { erro: c.erro }; const min = t.modo === 'van' ? c.min * VAN : c.min; return { km: c.km, min, txtKm: String(c.km).replace('.', ',') + ' km', txtTempo: fmtTempo(min) }; }
+
+    /* seção do roadmap */
+    function secao(it, s) {
+        const L = trechos(it, s); if (!L.length) return '';
+        let falta = false;
+        const linhas = L.map(t => { const r = resultado(t); if (!r) falta = true;
+            return '<tr><td><strong>' + esc(t.de.nome) + '</strong><br>→ ' + esc(t.para.nome) + '</td><td><strong>' + (r ? (r.erro ? '—' : r.txtKm) : 'calculando…') + '</strong></td><td><strong>' + (r ? (r.erro ? '—' : r.txtTempo) : 'calculando…') + '</strong></td><td>' + (t.modo === 'van' ? 'Van' : 'Carro') + '</td></tr>'; }).join('');
+        if (falta) calcularEvento(it, s);
+        const aprox = L.some(t => t.de.aprox);
+        return '<div class="sec" data-alpha-rotas="1"><h2>🛣️ DESLOCAMENTOS (DISTÂNCIA E TEMPO MÉDIO)</h2><table><thead><tr><th>Trecho</th><th style="width:110px">Distância</th><th style="width:110px">Tempo médio</th><th style="width:70px">Meio</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+            '<div style="font-size:10px;color:#666;margin-top:4px">Distâncias e tempos estimados pelo mapa (OpenStreetMap), sem contar trânsito.' + (L.some(t => t.modo === 'van') ? ' Tempo de van estimado um pouco acima do tempo de carro.' : '') + (aprox ? ' Saída calculada a partir do centro da cidade do artista: cadastre o "Endereço de saída da banda" no cadastro do artista para ficar exato.' : '') + (falta ? ' Alguns trechos ainda estavam sendo calculados: gere o roadmap de novo em alguns segundos.' : '') + '</div></div>';
+    }
+    /* linhas para a LUMIA */
+    function linhas(it, s) { return trechos(it, s).map(t => { const r = resultado(t); return r && !r.erro ? '  Deslocamento: ' + t.de.nome + ' → ' + t.para.nome + ': ' + r.txtKm + ', cerca de ' + r.txtTempo + ' de ' + t.modo + ' (sem trânsito)' : ''; }).filter(Boolean); }
+
+    function injetar(h) {
+        const a = A(); const it = a && a.getActiveParent && a.getActiveParent(); const s = a && a.getActiveShow && a.getActiveShow();
+        h = String(h); if (h.indexOf('data-alpha-rotas') >= 0) return h;
+        const sec = secao(it, s); if (!sec) return h;
+        const m = /<div class="sec"><h2>\s*\d*\.?\s*TRANSFERS/i.exec(h) || /<div class="sec"><h2>\s*\d*\.?\s*EQUIPE/i.exec(h);
+        if (m) return h.slice(0, m.index) + sec + h.slice(m.index);
+        const i = h.lastIndexOf('</body>'); return i >= 0 ? h.slice(0, i) + sec + h.slice(i) : h + sec;
+    }
+    function instalar() {
+        const a = A(); if (!a || !a.generatePdfReport) return false; if (a.__rotasHook || a.generatePdfReport.__rotas) return true;
+        const base = a.generatePdfReport;
+        const w = function (type) {
+            if (!/^roadmap/.test(String(type || 'roadmap_producer'))) return base.apply(this, arguments);
+            const realOpen = window.open;
+            window.open = function () {
+                const win = realOpen.apply(window, arguments); if (!win || !win.document) return win;
+                return { document: { write: (h) => win.document.write(injetar(h)), close: () => win.document.close() }, focus: () => win.focus && win.focus(), close: () => win.close && win.close(), print: () => win.print && win.print() };
+            };
+            try { return base.apply(this, arguments); } finally { window.open = realOpen; }
+        };
+        Object.keys(base).forEach(k => { try { w[k] = base[k]; } catch (e) {} });
+        w.__rotas = true; a.generatePdfReport = w; a.__rotasHook = true; return true;
+    }
+    /* calcula em segundo plano o evento aberto, para o roadmap já sair com os números */
+    let ultimo = '';
+    function vigiar() {
+        const a = A(); if (!a || !a.getActiveShow || !(window.firebaseAuth && window.firebaseAuth.currentUser)) return;
+        instalar();
+        let it, s; try { it = a.getActiveParent(); s = a.getActiveShow(); } catch (e) { return; }
+        if (!it || !s || !it.artistId) return;
+        const k = trechos(it, s).map(chave).join('#'); if (!k || k === ultimo) return; ultimo = k; calcularEvento(it, s);
+    }
+
+    window.AlphaRotas = { trechos, calcularEvento, resultado, secao, linhas, instalar };
+    setInterval(vigiar, 2000);
+    setTimeout(instalar, 9000); setTimeout(instalar, 20000);   /* depois dos outros complementos do PDF */
+})();
+
+</script>
 <script id="alpha-novidades">
 /* ===== alpha-novidades: 📣 AVISO DE NOVIDADES
    Toda atualização do sistema ganha um item na lista NOVIDADES abaixo (o mais novo primeiro).
@@ -21515,6 +21660,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-28-roadmap-deslocamentos', data: '2026-12-28', titulo: 'Roadmap com distância e tempo de viagem', para: ['admin', 'colab'],
+            texto: 'O roadmap agora mostra cada deslocamento da banda com a distância em km e o tempo médio: da casa da banda até o aeroporto, do aeroporto de chegada até o hotel e a igreja, ou direto da casa até o evento quando não tem voo. Com van cadastrada, o tempo já é de van. Para a saída ficar exata, preencha o novo campo "Endereço de saída da banda" no cadastro de cada artista.'
+        },
         {
             id: '2026-12-28-lumia-mapas-vouchers', data: '2026-12-28', titulo: 'LUMIA com mapa, voos e hotéis', para: ['admin', 'artist', 'colab'],
             texto: {
@@ -21783,6 +21932,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (s.hotelsList && s.hotelsList.length) (s.hotelsList || []).forEach((h, i) => (h && h.vouchers || []).forEach((v, j) => { if (v && usavel(v.data)) docs.push(regDoc('Voucher do hotel' + (T(h.name) ? ' ' + T(h.name) : ''), [it.id, s.id, 'ht', i, j]) + ' voucher de hospedagem' + (T(h.name) ? ' (' + T(h.name) + ')' : '')); }));
         else if (s.hotelInfo && usavel(s.hotelInfo.voucherData)) docs.push(regDoc('Voucher do hotel' + (T(s.hotelInfo.name) ? ' ' + T(s.hotelInfo.name) : ''), [it.id, s.id, 'hi']) + ' voucher de hospedagem');
         if (docs.length) L.push('  Documentos anexados: ' + docs.join('; '));
+        try { if (window.AlphaRotas) window.AlphaRotas.linhas(it, s).forEach(x => L.push(x)); } catch (e) {}
         if (quem !== 'colab') {
             const a = A(); const crew = ((a && a.globalCrew) || []).concat(it.tourCrewRoster || []); const eq = [];
             (s.assignedCrewIds || []).forEach(id => { const c = crew.find(x => String(x.id) === String(id)); if (c) eq.push([T(c.name), T(c.role), T(c.whatsapp || c.phone)].filter(Boolean).join(' ')); });
