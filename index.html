@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-rotas359-->
-    <script>window.ALPHA_BUILD = '20261228-rotas359';</script>
+    <!--ALPHA_BUILD:20261228-saidas360-->
+    <script>window.ALPHA_BUILD = '20261228-saidas360';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21547,10 +21547,29 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     function cidadeEv(s) { const c = T(s.cityName) || T(s.city); const uf = T(s.stateUf) || T(s.uf); return c && uf && c.indexOf(uf) < 0 ? c + ' - ' + uf : c; }
     function pontoLocal(s) { const end = T(s.address); const ok = end && !/a definir/i.test(end); const txt = [ok ? end : '', cidadeEv(s)].filter(Boolean).join(', '); return txt ? { nome: T(s.venue) || 'Local do evento', q: [T(s.venue), txt].filter(Boolean).join(', ') } : null; }
     function pontoHotel(s) { const h = (s.hotelsList || []).find(x => x && T(x.address) && !/a definir/i.test(x.address)) || (s.hotelInfo && T(s.hotelInfo.address) && !/a definir/i.test(s.hotelInfo.address) ? s.hotelInfo : null); return h ? { nome: T(h.name) || 'Hotel', q: [T(h.address), cidadeEv(s)].filter(Boolean).join(', ') } : null; }
+    /* saída padrão informada pelo Higor (dez/2026) — usada enquanto o campo do cadastro estiver vazio */
+    /* NC Music sai sempre da Novos Começos Niterói: usa o endereço do lead cadastrado no sistema */
+    function enderecoLeadNC() {
+        const L = (A() && A().artistClients) || [];
+        const sem = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const c = L.find(x => x && /novos\s*comec/.test(sem(x.org)) && /niter/.test(sem(x.org) + ' ' + sem(x.city) + ' ' + sem(x.ctEnd)) && T(x.ctEnd || x.address || x.endereco));
+        if (!c) return '';
+        const end = T(c.ctEnd || c.address || c.endereco); const cid = T(c.city);
+        return /niter/.test(sem(end)) ? end : [end, cid || 'Niterói'].filter(Boolean).join(', ');
+    }
+    function saidaPadrao(a) {
+        const n = String(a.name || '').toLowerCase();
+        if (a.id === 'art_dj_mothe' || /moth/.test(n)) return 'Condomínio Terra Nova, Campos dos Goytacazes';
+        if (a.id === 'art_nc_music' || /nc\s*music/.test(n)) return enderecoLeadNC() || 'Igreja Novos Começos, Piratininga, Niterói';
+        if (/kennto/.test(n)) return 'Taguatinga, Brasília';
+        if (/juliane/.test(n)) return 'Barra da Tijuca, Rio de Janeiro';
+        return '';
+    }
     function pontoBase(it) {
         const a = artista(it); if (!a) return null;
+        if (!T(a.homeAddress) && saidaPadrao(a)) { const sp = saidaPadrao(a); return { nome: 'Saída da banda (' + sp + ')', q: sp + (/kennto/i.test(a.name || '') ? ' - DF' : ' - RJ') }; }
         const cid = [T(a.homeCity), T(a.homeUf)].filter(Boolean).join(' - ');
-        if (T(a.homeAddress)) return { nome: 'Saída da banda (' + T(a.homeAddress) + ')', q: [T(a.homeAddress), cid].filter(Boolean).join(', ') };
+        if (T(a.homeAddress)) { const ha = T(a.homeAddress); return { nome: 'Saída da banda (' + ha + ')', q: ha.indexOf(',') >= 0 ? ha : [ha, cid].filter(Boolean).join(', ') }; }
         return cid ? { nome: 'Saída da banda (' + cid + ', centro)', q: cid, aprox: true } : null;
     }
     function aero(cod) { const x = AERO[cod]; return x ? { nome: x[0], q: x[1] + ',' + x[2] } : { nome: 'Aeroporto ' + cod, q: 'Aeroporto ' + cod }; }
@@ -21639,6 +21658,15 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (!it || !s || !it.artistId) return;
         const k = trechos(it, s).map(chave).join('#'); if (!k || k === ultimo) return; ultimo = k; calcularEvento(it, s);
     }
+
+    let gravou = false;
+    function gravarPadroes() {
+        const a = A(); if (gravou || !a || !a.perm || !a.perm.admin || a.__viewAs || !(a.artistsRoster || []).length) return;
+        gravou = true; let mudou = false;
+        (a.artistsRoster || []).forEach(r => { if (!r || T(r.homeAddress) || !saidaPadrao(r)) return; const nc = r.id === 'art_nc_music' || /nc\s*music/i.test(r.name || ''); if (nc && !enderecoLeadNC()) return; r.homeAddress = saidaPadrao(r); mudou = true; });
+        if (mudou) { try { a.saveLocalOnly && a.saveLocalOnly(); } catch (e) {} try { window.saveArtistRosterToCloud && window.saveArtistRosterToCloud(); } catch (e) {} }
+    }
+    setTimeout(function tenta() { const a = A(); if (a && a.perm && (a.artistsRoster || []).length && (a.artistClients || []).length) gravarPadroes(); else setTimeout(tenta, 3000); }, 8000);
 
     window.AlphaRotas = { trechos, calcularEvento, resultado, secao, linhas, instalar };
     setInterval(vigiar, 2000);
