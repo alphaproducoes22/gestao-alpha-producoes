@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-lumia351-->
-    <script>window.ALPHA_BUILD = '20261228-lumia351';</script>
+    <!--ALPHA_BUILD:20261228-lumia352-->
+    <script>window.ALPHA_BUILD = '20261228-lumia352';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21693,20 +21693,21 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
 
     /* ---------------- tela ---------------- */
-    const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
+    const LOGO = (sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 1416 1416" aria-hidden="true" style="display:block;flex-shrink:0"><circle cx="708.0" cy="708.0" r="708.0" fill="#FAB90B"/><path fill="#000" fill-rule="evenodd" d="M257.2,957.1C257.7,955.8 707.4,460.3 708.3,460.1C709.1,459.9 1159.1,955.3 1159.8,957.2L1160.2,958.0L1115.1,958.0L1070.1,958.0L889.8,759.1L709.5,560.2L708.5,560.4C708.0,560.5 626.4,650.0 527.2,759.3L346.9,958.0L301.9,958.0L256.8,958.0L257.2,957.1Z M375.2,955.2C376.6,953.7 450.5,872.2 539.5,774.0C628.5,675.8 702.9,593.8 705.0,591.7L708.6,587.9L873.1,769.1C963.5,868.8 1039.0,952.0 1040.8,954.2L1044.2,958.0L998.8,958.0L953.5,958.0L831.1,823.0C763.8,748.7 708.6,688.0 708.5,688.0C708.4,688.0 653.3,748.7 585.9,823.0L463.5,958.0L418.1,958.0L372.6,958.0L375.2,955.2Z M490.0,957.5C490.0,956.7 708.1,716.5 708.7,716.7C709.5,716.9 927.0,956.9 927.0,957.5C927.0,957.8 906.8,958.0 882.0,958.0L837.1,958.0L773.4,887.8C738.3,849.1 709.2,817.4 708.6,817.3L707.5,817.1L644.0,887.3L580.4,957.5L535.2,957.8C510.3,957.9 490.0,957.8 490.0,957.5Z"/></svg>';
+    const ICON = LOGO(30);
     const IC_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const IC_NEW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
     const IC_SEND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
     const IC_WA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 1.8 1.8 3.8 4.2 4.7l1.2-1.2 2 .9c-.2 1.1-1.1 1.8-2.2 1.7C10.6 15.3 8.3 13 8 9.6c-.1-1.1.6-2 1.7-2.2l.9 2z"/></svg>';
     const CSS = '<style id="lumia-css">' +
-        '#lumia-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:9988;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);font:700 13px Inter,system-ui,sans-serif;letter-spacing:.18em;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;transition:transform .15s}' +
-        '#lumia-fab:hover{transform:translateY(-1px)}#lumia-fab svg{color:var(--amarelo,#F5B301)}' +
-        '@media(max-width:640px){#lumia-fab{padding:0;width:52px;justify-content:center}#lumia-fab span{display:none}}' +
+        '#lumia-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:9988;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);font:700 13px Inter,system-ui,sans-serif;letter-spacing:.18em;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;transition:transform .15s}' +
+        '#lumia-fab:hover{transform:translateY(-1px)}#lumia-fab .lg2{display:none}' +
+        '@media(max-width:640px){#lumia-fab{padding:0;width:58px;height:58px;justify-content:center;background:transparent;border:0;box-shadow:none}#lumia-fab .lg1,#lumia-fab .tx{display:none}#lumia-fab .lg2{display:block;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.28)}}' +
         '#lumia-box{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:9992;width:400px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card,#fff);color:var(--texto,#4B4B50);border:1px solid var(--borda,#E6E3DD);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif}' +
         '@media(max-width:640px){#lumia-box{inset:0;width:auto;max-width:none;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}' +
-        '#lumia-box .lh{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--borda,#E6E3DD)}' +
-        '#lumia-box .lt{font-weight:800;letter-spacing:.24em;color:var(--titulo,#18181B);font-size:14px}#lumia-box .ls{font-size:12px;color:var(--texto-discreto,#7A7A80);margin-top:1px}' +
-        '#lumia-box .lb{width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--titulo,#18181B);display:flex;align-items:center;justify-content:center;cursor:pointer}#lumia-box .lb:hover{background:var(--card-hover,#F2F1EE)}' +
+        '#lumia-box .lh{display:flex;align-items:center;gap:9px;padding:12px 8px 12px 14px;border-bottom:1px solid var(--borda,#E6E3DD)}' +
+        '#lumia-box .lt{font-weight:800;letter-spacing:.1em;color:var(--titulo,#18181B);font-size:13px}#lumia-box .ls{font-size:11.5px;font-weight:500;color:var(--texto-discreto,#7A7A80)}#lumia-box .lh>div{white-space:nowrap;overflow:hidden}@media(max-width:380px){#lumia-box .lh>div{white-space:normal}}' +
+        '#lumia-box .lb{width:32px;height:32px;border-radius:10px;border:0;background:transparent;color:var(--titulo,#18181B);display:flex;align-items:center;justify-content:center;cursor:pointer}#lumia-box .lb:hover{background:var(--card-hover,#F2F1EE)}' +
         '#lumia-box .lm{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--fundo,#F6F5F2)}' +
         '#lumia-box .b{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}' +
         '#lumia-box .b.eu{align-self:flex-end;background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);border-bottom-right-radius:6px}' +
@@ -21740,7 +21741,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
     function bolhas() {
         const nome = primeiroNome();
-        const ola = '<div class="b ia">Olá' + (nome ? ', ' + esc(nome) : '') + '! Eu sou a <strong>LUMIA</strong>, a assistente da Alpha. Pode me perguntar sobre agenda, logística, contatos e valores' + (papel() === 'colab' ? ' dos eventos que você acompanha' : '') + '.</div>';
+        const ola = '<div class="b ia">Olá' + (nome ? ', ' + esc(nome) : '') + '! Eu sou a <strong>LUMIA</strong>, assistente da Alpha Produções. Pode me perguntar sobre agenda, logística, contatos e valores' + (papel() === 'colab' ? ' dos eventos que você acompanha' : '') + '.</div>';
         const sug = S.msgs.length ? '' : '<div class="sug">' + sugestoes().map(x => '<button type="button" onclick="AlphaLumia.ask(this.textContent)">' + esc(x) + '</button>').join('') + '</div>';
         return ola + sug + S.msgs.map(m => '<div class="b ' + (m.de === 'eu' ? 'eu' : m.err ? 'ia err' : 'ia') + '">' + (m.de === 'eu' ? esc(m.txt) : fmtResp(m.txt)) + '</div>').join('') + (S.busy ? '<div class="b ia"><span class="dots"><i></i><i></i><i></i></span></div>' : '');
     }
@@ -21749,7 +21750,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (!S.open) { if (el) el.remove(); return; }
         if (!el) {
             el = document.createElement('div'); el.id = 'lumia-box'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'LUMIA, assistente da Alpha');
-            el.innerHTML = '<div class="lh"><div style="width:34px;height:34px;border-radius:12px;background:var(--btn-primary-bg,#18181B);color:var(--amarelo,#F5B301);display:flex;align-items:center;justify-content:center">' + ICON + '</div><div style="flex:1;min-width:0"><div class="lt">LUMIA</div><div class="ls">Assistente da Alpha Produções</div></div>' +
+            el.innerHTML = '<div class="lh">' + LOGO(38) + '<div style="flex:1;min-width:0;line-height:1.3"><span class="lt">LUMIA</span><span class="ls"> - Assistente da Alpha Produções</span></div>' +
                 '<button type="button" class="lb" title="Nova conversa" onclick="AlphaLumia.limpar()">' + IC_NEW + '</button><button type="button" class="lb" title="Fechar" onclick="AlphaLumia.close()">' + IC_X + '</button></div>' +
                 '<div class="lm" id="lumia-msgs"></div>' +
                 '<div class="lf"><textarea id="lumia-in" rows="1" placeholder="Pergunte para a LUMIA..." aria-label="Sua pergunta"></textarea><button type="button" class="send" id="lumia-send" aria-label="Enviar" onclick="AlphaLumia.enviar()">' + IC_SEND + '</button></div>' +
@@ -21767,7 +21768,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         let fab = document.getElementById('lumia-fab');
         if (!logado()) { if (fab) fab.remove(); if (S.open) { S.open = false; paintBox(); } return; }
         if (!document.getElementById('lumia-css')) document.head.insertAdjacentHTML('beforeend', CSS);
-        if (!fab) { fab = document.createElement('button'); fab.id = 'lumia-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Abrir a LUMIA, assistente da Alpha'); fab.innerHTML = ICON + '<span>LUMIA</span>'; fab.onclick = () => (S.open ? AlphaLumia.close() : AlphaLumia.open()); document.body.appendChild(fab); }
+        if (!fab) { fab = document.createElement('button'); fab.id = 'lumia-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Abrir a LUMIA, assistente da Alpha'); fab.innerHTML = '<span class="lg1">' + LOGO(30) + '</span><span class="lg2">' + LOGO(58) + '</span><span class="tx">LUMIA</span>'; fab.onclick = () => (S.open ? AlphaLumia.close() : AlphaLumia.open()); document.body.appendChild(fab); }
         const tapado = document.getElementById('ag-sheet') || document.getElementById('a89-view');
         fab.style.display = (tapado || (S.open && window.innerWidth <= 640)) ? 'none' : '';
     }
