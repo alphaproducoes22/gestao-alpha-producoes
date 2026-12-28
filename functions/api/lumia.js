@@ -34,7 +34,10 @@ function instrucoes(papel, nome, hoje) {
         '4. Telefones: escreva o número completo com DDD, exatamente como está nos dados (o sistema transforma em botão de WhatsApp).',
         '5. "Reservado" quer dizer data separada, ainda não confirmada. Avise quando um evento estiver reservado.',
         '6. Nunca fale de artistas, eventos ou valores que não estejam nos dados. Se perguntarem algo fora do sistema, responda em uma frase que você só ajuda com as informações do sistema da Alpha.',
-        '7. Não use tabelas nem títulos. No máximo uma lista curta quando houver vários itens.'
+        '7. Não use tabelas nem títulos. No máximo uma lista curta quando houver vários itens.',
+        '8. Endereços: ao lado de cada endereço nos dados existe um código como [MAPA3]. Sempre que informar um endereço, escreva o endereço e logo depois esse mesmo código, exatamente igual (o sistema transforma em botões do Google Maps e do Waze).',
+        '9. Documentos: quando pedirem bilhete, passagem, cartão de embarque, voucher, reserva ou comprovante de hotel, escreva o código do documento que aparece em "Documentos anexados", como [DOC2], exatamente igual (o sistema transforma em botão para abrir o arquivo). Se não houver documento anexado, diga que o arquivo ainda não foi anexado no evento.',
+        '10. Nunca invente códigos [MAPA] ou [DOC]: use só os que aparecem nos dados.'
     ].join('\n');
 }
 

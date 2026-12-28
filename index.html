@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-aprende356-->
-    <script>window.ALPHA_BUILD = '20261228-aprende356';</script>
+    <!--ALPHA_BUILD:20261228-mapas357-->
+    <script>window.ALPHA_BUILD = '20261228-mapas357';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21516,6 +21516,15 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
+            id: '2026-12-28-lumia-mapas-vouchers', data: '2026-12-28', titulo: 'LUMIA com endereço no mapa e vouchers', para: ['admin', 'artist', 'colab'],
+            texto: {
+                admin: 'Agora, quando a LUMIA passar um endereço, aparecem os botões do Google Maps e do Waze. E ela já envia bilhete aéreo e voucher de hotel que estiverem anexados no evento: é só pedir, por exemplo, "me manda o voucher do hotel de sábado". Lembrando: você e a Vivi também podem ensinar a LUMIA, escrevendo "aprenda:" na conversa.',
+                artist: 'Agora, quando a LUMIA passar um endereço, aparecem os botões do Google Maps e do Waze. E ela já envia seu bilhete aéreo e o voucher do hotel que estiverem no evento: é só pedir, por exemplo, "me manda meu bilhete de sábado".',
+                colab: 'Agora, quando a LUMIA passar um endereço, aparecem os botões do Google Maps e do Waze. E ela já envia bilhete aéreo e voucher de hotel que estiverem anexados no evento: é só pedir, por exemplo, "me manda o voucher do hotel de sábado".'
+            },
+            acao: { rotulo: 'Falar com a LUMIA', js: 'AlphaLumia.open()' }
+        },
+        {
             id: '2026-12-28-lumia-aprende', data: '2026-12-28', titulo: 'Agora você pode ensinar a LUMIA', para: ['admin'],
             texto: 'A LUMIA ganhou um caderno de aprendizados. Na conversa com ela, escreva "aprenda:" e a regra (ex.: "aprenda: prefeitura costuma pagar em 30 dias"). Para valer também nas respostas para artistas e equipe, use "aprenda para todos:". Pergunte "o que você aprendeu?" para ver a lista, "esqueça o 2" para apagar e "corrija o 2: novo texto" para mudar. Só você e a Vivi podem ensinar.',
             acao: { rotulo: 'Ensinar a LUMIA', js: 'AlphaLumia.open()' }
@@ -21715,13 +21724,27 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         return { ini, fim, rot, art, passado, proximo };
     }
 
+    /* ---------------- endereços e documentos (viram botões na resposta) ---------------- */
+    let REF = { MAPA: {}, DOC: {}, n: { MAPA: 0, DOC: 0 } };
+    const usavel = (d) => typeof d === 'string' && (d.indexOf('data:') === 0 || /^https?:\/\//.test(d));
+    function regMapa(endereco, mapsUrl) { endereco = T(endereco); if (!endereco) return ''; const k = 'MAPA' + (++REF.n.MAPA); REF.MAPA[k] = { e: endereco, u: T(mapsUrl) }; return '[' + k + ']'; }
+    function regDoc(nome, ref) { const k = 'DOC' + (++REF.n.DOC); REF.DOC[k] = { nome: T(nome) || 'Documento', ref }; return '[' + k + ']'; }
+    function dadoDoc(ref) {
+        const a = A(); const it = ((a && a.data) || []).find(x => String(x.id) === String(ref[0])); if (!it) return '';
+        const s = it.kind === 'tour' ? (it.shows || []).find(x => String(x.id) === String(ref[1])) : it.show; if (!s) return '';
+        if (ref[2] === 'fl') { const f = (s.flights || [])[ref[3]]; return f ? f.ticketData : ''; }
+        if (ref[2] === 'ht') { const h = (s.hotelsList || [])[ref[3]]; const v = h && (h.vouchers || [])[ref[4]]; return v ? v.data : ''; }
+        if (ref[2] === 'hi') { return (s.hotelInfo || {}).voucherData || ''; }
+        return '';
+    }
+
     /* ---------------- texto com os dados (o que vai para a IA) ---------------- */
     function waNum(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d : ''; }
     function detalhe(e, quem) {
         const it = e.it, s = e.s, sp = s.specs || {}; const L = []; const d = parse(e.date);
         const titulo = it.kind === 'tour' ? (T(it.title) || 'Turnê') + (cidade(s) ? ' — ' + cidade(s) : '') : (T(it.title) || T(s.venue) || 'Evento');
         L.push('• ' + brd(e.date) + ' (' + WD[d.getDay()] + ')' + (e.hm ? ' às ' + e.hm : '') + ' — ' + titulo + (e.art ? ' — Artista: ' + e.art : '') + ' (' + e.tipo + ') — ' + (e.res ? 'RESERVADO (ainda não confirmado)' : 'Status: ' + (T(s.status) || T(it.status) || 'Confirmado')));
-        const loc = [T(s.venue), T(s.address), cidade(s)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '); if (loc) L.push('  Local: ' + loc);
+        const loc = [T(s.venue), T(s.address), cidade(s)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '); if (loc) L.push('  Local: ' + loc + ' ' + regMapa(loc, s.mapsUrl));
         if (T(sp.produtorLocal) || T(sp.telefoneLocal)) L.push('  Contato do local/contratante: ' + [T(sp.produtorLocal), T(sp.contatoFuncao) || (sp.localRole === 'cerimonialista' ? 'cerimonialista' : sp.localRole === 'cliente' ? 'cliente' : 'produtor local'), T(sp.telefoneLocal)].filter(Boolean).join(' — '));
         if (T(sp.tecnicoSom) || T(sp.tecnicoSomTel)) L.push('  Técnico de som do local: ' + [T(sp.tecnicoSom), T(sp.tecnicoSomTel)].filter(Boolean).join(' — '));
         (s.flights || []).forEach(f => {
@@ -21730,7 +21753,12 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             if (T(f.returnRoute) || T(f.returnFlightNo)) L.push('  Voo de volta: ' + [T(f.returnRoute), T(f.returnFlightNo) && 'voo ' + T(f.returnFlightNo), T(f.returnDate) && brd(f.returnDate), T(f.returnTime), T(f.returnLoc) && 'localizador ' + T(f.returnLoc)].filter(Boolean).join(' • ') + pas);
         });
         (s.groundTransfers || []).forEach(g => { if (!g || !(T(g.driverName) || T(g.phone) || T(g.companyName))) return; L.push('  Transporte (' + (T(g.type) || 'veículo') + '): motorista ' + (T(g.driverName) || 'não informado') + (T(g.phone) ? ' — WhatsApp ' + T(g.phone) : '') + (T(g.companyName) ? ' — empresa ' + T(g.companyName) : '') + (T(g.vanPlate) ? ' — placa ' + T(g.vanPlate) : '') + (T(g.routeText) ? ' — trajeto: ' + T(g.routeText) : '')); });
-        (s.hotelsList && s.hotelsList.length ? s.hotelsList : (s.hotelInfo ? [s.hotelInfo] : [])).forEach(h => { if (h && (T(h.name) || T(h.phone))) L.push('  Hotel: ' + [T(h.name), T(h.address), T(h.phone)].filter(Boolean).join(' — ')); });
+        (s.hotelsList && s.hotelsList.length ? s.hotelsList : (s.hotelInfo ? [s.hotelInfo] : [])).forEach(h => { if (h && (T(h.name) || T(h.phone))) { const he = [T(h.name), T(h.address), cidade(s)].filter(Boolean).join(', '); L.push('  Hotel: ' + [T(h.name), T(h.address), T(h.phone)].filter(Boolean).join(' — ') + (T(h.address) ? ' ' + regMapa(he) : '')); } });
+        const docs = [];
+        (s.flights || []).forEach((f, i) => { if (f && usavel(f.ticketData)) docs.push(regDoc('Bilhete aéreo' + (T(f.route) ? ' ' + T(f.route) : '') + (T(f.passenger) ? ' — ' + T(f.passenger) : ''), [it.id, s.id, 'fl', i]) + ' bilhete aéreo' + (T(f.route) ? ' ' + T(f.route) : '') + (T(f.passenger) ? ' (' + T(f.passenger) + ')' : '')); });
+        if (s.hotelsList && s.hotelsList.length) (s.hotelsList || []).forEach((h, i) => (h && h.vouchers || []).forEach((v, j) => { if (v && usavel(v.data)) docs.push(regDoc('Voucher do hotel' + (T(h.name) ? ' ' + T(h.name) : ''), [it.id, s.id, 'ht', i, j]) + ' voucher de hospedagem' + (T(h.name) ? ' (' + T(h.name) + ')' : '')); }));
+        else if (s.hotelInfo && usavel(s.hotelInfo.voucherData)) docs.push(regDoc('Voucher do hotel' + (T(s.hotelInfo.name) ? ' ' + T(s.hotelInfo.name) : ''), [it.id, s.id, 'hi']) + ' voucher de hospedagem');
+        if (docs.length) L.push('  Documentos anexados: ' + docs.join('; '));
         if (quem !== 'colab') {
             const a = A(); const crew = ((a && a.globalCrew) || []).concat(it.tourCrewRoster || []); const eq = [];
             (s.assignedCrewIds || []).forEach(id => { const c = crew.find(x => String(x.id) === String(id)); if (c) eq.push([T(c.name), T(c.role), T(c.whatsapp || c.phone)].filter(Boolean).join(' ')); });
@@ -21767,6 +21795,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
 
     function contexto(pergunta) {
+        REF = { MAPA: {}, DOC: {}, n: { MAPA: 0, DOC: 0 } };
         const quem = papel(); const Q = entender(pergunta); const hoje = new Date(); hoje.setHours(0, 0, 0, 0); const ht = ymd(hoje);
         let E = eventos(); if (Q.art && quem !== 'artist') E = E.filter(e => String(e.it.artistId || '') === Q.art);
         const P = [];
@@ -21810,6 +21839,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         '#lumia-box .b.ia{align-self:flex-start;background:var(--card,#fff);color:var(--titulo,#18181B);border:1px solid var(--borda,#E6E3DD);border-bottom-left-radius:6px}' +
         '#lumia-box .b.err{border-color:#e7b4b4;background:#fff6f6;color:#7a2121}' +
         '#lumia-box .wa{display:inline-flex;align-items:center;gap:4px;margin:2px 0 2px 4px;padding:2px 8px;border-radius:999px;border:1px solid var(--borda,#E6E3DD);color:var(--titulo,#18181B);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;background:var(--fundo,#F6F5F2)}' +
+        '#lumia-box .end{display:block;margin-top:2px}#lumia-box .bts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}#lumia-box .bts a,#lumia-box .bts button{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid var(--borda,#E6E3DD);background:var(--fundo,#F6F5F2);color:var(--titulo,#18181B);font:700 12.5px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}' +
         '#lumia-box .sug{display:flex;flex-wrap:wrap;gap:8px}#lumia-box .sug button{border:1px solid var(--borda,#E6E3DD);background:var(--card,#fff);color:var(--titulo,#18181B);border-radius:999px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}#lumia-box .sug button:hover{border-color:var(--amarelo,#F5B301)}' +
         '#lumia-box .dots{display:inline-flex;gap:4px}#lumia-box .dots i{width:6px;height:6px;border-radius:50%;background:var(--texto-discreto,#7A7A80);animation:lumiaD 1s infinite}#lumia-box .dots i:nth-child(2){animation-delay:.15s}#lumia-box .dots i:nth-child(3){animation-delay:.3s}@keyframes lumiaD{0%,80%,100%{opacity:.25}40%{opacity:1}}' +
         '#lumia-box .lf{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--borda,#E6E3DD);background:var(--card,#fff)}' +
@@ -21829,17 +21859,28 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (q === 'artist') { const banda = /nc music|juliane/i.test(rosterName(artistId())); return ['Qual é ' + (banda ? 'minha próxima ministração' : 'meu próximo show') + '?', 'Quanto tenho a receber em ' + mp + '?', 'Qual o WhatsApp do motorista de hoje?', 'Qual o hotel e o voo do próximo evento?']; }
         return ['Quais eventos temos esta semana?', 'Qual o WhatsApp do motorista de hoje?', 'Qual o endereço do próximo evento?'];
     }
-    function fmtResp(t) {
+    const IC_PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+    const IC_DOC = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+    function fmtResp(t, refs) {
+        refs = refs || { MAPA: {}, DOC: {} }; const tok = [];
         let h = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/\[(MAPA|DOC)(\d+)\]/g, (m, k, n) => {
+            const r = (refs[k] || {})[k + n]; if (!r) return '';
+            let x;
+            if (k === 'MAPA') { const q = encodeURIComponent(r.e); x = '<span class="bts"><a href="' + esc(r.u || ('https://www.google.com/maps/search/?api=1&query=' + q)) + '" target="_blank" rel="noopener">' + IC_PIN + 'Google Maps</a><a href="https://waze.com/ul?q=' + q + '&navigate=yes" target="_blank" rel="noopener">' + IC_PIN + 'Waze</a></span>'; }
+            else x = '<span class="bts"><button type="button" onclick=\'AlphaLumia.doc(' + esc(JSON.stringify(r.ref)) + ',' + esc(JSON.stringify(r.nome)) + ')\'>' + IC_DOC + esc(r.nome) + '</button></span>';
+            tok.push(x); return '\u0001' + (tok.length - 1) + '\u0001';
+        });
         h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">$1</a>');
         h = h.replace(/(\+?55\s?)?(\(?\d{2}\)?[\s.-]?9?\s?\d{4}[\s.-]?\d{4})/g, (m) => { const d = waNum(m); if (d.length < 10 || d.length > 13) return m; const full = d.length <= 11 ? '55' + d : d; return m + '<a class="wa" href="https://wa.me/' + full + '" target="_blank" rel="noopener">' + IC_WA + 'WhatsApp</a>'; });
+        h = h.replace(/\u0001(\d+)\u0001/g, (m, i) => tok[+i] || '');
         return h;
     }
     function bolhas() {
         const nome = primeiroNome();
         const ola = '<div class="b ia">Olá' + (nome ? ', ' + esc(nome) : '') + '! Eu sou a <strong>LUMIA</strong>, assistente de IA da Alpha Produções. Pode me perguntar sobre ' + (papel() === 'artist' ? 'seus eventos, logística, contatos e o que você tem a receber' : papel() === 'colab' ? 'os eventos que você acompanha, logística e contatos' : 'agenda, logística, contatos e valores') + '.</div>';
         const sug = S.msgs.length ? '' : '<div class="sug">' + sugestoes().map(x => '<button type="button" onclick="AlphaLumia.ask(this.textContent)">' + esc(x) + '</button>').join('') + '</div>';
-        return ola + sug + S.msgs.map(m => '<div class="b ' + (m.de === 'eu' ? 'eu' : m.err ? 'ia err' : 'ia') + '">' + (m.de === 'eu' ? esc(m.txt) : fmtResp(m.txt)) + '</div>').join('') + (S.busy ? '<div class="b ia"><span class="dots"><i></i><i></i><i></i></span></div>' : '');
+        return ola + sug + S.msgs.map(m => '<div class="b ' + (m.de === 'eu' ? 'eu' : m.err ? 'ia err' : 'ia') + '">' + (m.de === 'eu' ? esc(m.txt) : fmtResp(m.txt, m.refs)) + '</div>').join('') + (S.busy ? '<div class="b ia"><span class="dots"><i></i><i></i><i></i></span></div>' : '');
     }
     function paintBox() {
         let el = document.getElementById('lumia-box');
@@ -21872,7 +21913,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     async function perguntar(q) {
         const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) throw new Error('Entre no sistema para falar com a LUMIA.');
         const tok = await u.getIdToken();
-        const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: m.txt }));
+        const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).replace(/\s*\[(MAPA|DOC)\d+\]/g, '') }));
         const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: contexto(q), nome: nomePessoa() }) });
         let j = {}; try { j = await r.json(); } catch (e) {}
         if (r.ok && j.resposta) return j.resposta;
@@ -21889,9 +21930,23 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             const ta = document.getElementById('lumia-in'); const q = T(ta && ta.value); if (!q || S.busy) return;
             ta.value = ''; ta.style.height = 'auto';
             S.msgs.push({ de: 'eu', txt: q }); S.busy = true; save(); paintBox();
-            try { const resp = await perguntar(q); S.msgs.push({ de: 'lumia', txt: resp }); }
+            try { const resp = await perguntar(q); const usados = { MAPA: {}, DOC: {} }; String(resp).replace(/\[(MAPA|DOC)(\d+)\]/g, (m, k, n) => { if (REF[k][k + n]) usados[k][k + n] = REF[k][k + n]; return m; }); S.msgs.push({ de: 'lumia', txt: resp, refs: usados }); }
             catch (e) { S.msgs.push({ de: 'lumia', txt: String((e && e.message) || e), err: true }); }
             S.busy = false; save(); paintBox();
+        },
+        doc(ref, nome) {
+            const d = dadoDoc(ref || []);
+            if (!usavel(d)) { alert('Não consegui abrir este documento agora. Abra o evento para baixar o arquivo.'); return; }
+            if (/^https?:/.test(d)) { window.open(d, '_blank', 'noopener'); return; }
+            try {
+                const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(d); const mime = (m && m[1]) || 'application/pdf';
+                const bin = m && m[2] ? atob(m[3]) : decodeURIComponent((m && m[3]) || ''); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([u8], { type: mime }));
+                const ext = /pdf/.test(mime) ? '.pdf' : /png/.test(mime) ? '.png' : /jpe?g/.test(mime) ? '.jpg' : '';
+                const w = window.open(url, '_blank');
+                if (!w) { const a = document.createElement('a'); a.href = url; a.download = String(nome || 'documento').replace(/[\\/:*?"<>|]/g, '') + ext; document.body.appendChild(a); a.click(); a.remove(); }
+                setTimeout(() => URL.revokeObjectURL(url), 120000);
+            } catch (e) { alert('Não consegui abrir este documento agora. Abra o evento para baixar o arquivo.'); }
         },
         contexto, entender   /* para conferência/testes */
     };
