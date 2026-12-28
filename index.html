@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-saidas360-->
-    <script>window.ALPHA_BUILD = '20261228-saidas360';</script>
+    <!--ALPHA_BUILD:20261228-rotas361-->
+    <script>window.ALPHA_BUILD = '20261228-rotas361';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21538,7 +21538,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         CAW: ['Aeroporto de Campos dos Goytacazes (CAW)', -21.6983, -41.3017], MEA: ['Aeroporto de Macaé (MEA)', -22.3430, -41.7660], CFB: ['Aeroporto de Cabo Frio (CFB)', -22.9217, -42.0743],
         CXJ: ['Aeroporto de Caxias do Sul (CXJ)', -29.1971, -51.1875], XAP: ['Aeroporto de Chapecó (XAP)', -27.1342, -52.6566], CPV: ['Aeroporto de Campina Grande (CPV)', -7.2699, -35.8964]
     };
-    const LS = 'alpha_rotas_v1';
+    const LS = 'alpha_rotas_v2';
     let CACHE = {}; try { CACHE = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { CACHE = {}; }
     const salvar = () => { try { const ks = Object.keys(CACHE); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete CACHE[k]); localStorage.setItem(LS, JSON.stringify(CACHE)); } catch (e) {} };
     const EM_CURSO = {};
@@ -21594,7 +21594,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const chave = (t) => t.de.q.toLowerCase() + '|' + t.para.q.toLowerCase();
 
     async function calcular(t) {
-        const k = chave(t); if (CACHE[k] || EM_CURSO[k]) return EM_CURSO[k] || CACHE[k];
+        const k = chave(t); if (CACHE[k] && CACHE[k].erro && Date.now() - (CACHE[k].at || 0) > 6 * 3600e3) delete CACHE[k]; if (CACHE[k] || EM_CURSO[k]) return EM_CURSO[k] || CACHE[k];
         EM_CURSO[k] = (async () => {
             try {
                 const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) return null;
