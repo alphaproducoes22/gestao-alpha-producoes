@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261227-ministra348-->
-    <script>window.ALPHA_BUILD = '20261227-ministra348';</script>
+    <!--ALPHA_BUILD:20261228-lumia350-->
+    <script>window.ALPHA_BUILD = '20261228-lumia350';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21499,6 +21499,309 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     (function hookViewAs() { let n = 0; const t = setInterval(() => { n++; const V = window.AlphaViewAs; if (V && V.start && !V.start.__a99) { const o = V.start; const f = function () { const r = o.apply(this, arguments); try { if (isArt()) paint(true); } catch (e) {} return r; }; f.__a99 = true; V.start = f; } if ((V && V.start && V.start.__a99) || n > 60) clearInterval(t); }, 500); })();
     window.addEventListener('popstate', () => { if (isArt() && !ST.home && !document.getElementById('ag-sheet') && !document.getElementById('a89-view')) {} });
 })();
+</script>
+
+<script id="alpha-lumia">
+/* ===== alpha-lumia: ✨ LUMIA — assistente de IA do sistema
+   Botão no canto da tela (para administradores, colaboradores e artistas). A pessoa pergunta em português
+   ("Quanto tenho de receita prevista para março de 2027?", "Qual o WhatsApp do motorista do DJ Mothé hoje?")
+   e a LUMIA responde com base no que está no sistema.
+   Segurança: o resumo enviado à IA é montado AQUI, só com os eventos que esta pessoa já recebe do Firebase
+   (as regras do Firebase filtram por pessoa). Artista: só os eventos dele. Colaborador: sem valores.
+   Valores da Alpha (comissão, "Meu ganho") só entram para administradores — e o servidor confere de novo.
+   As contas (receita do mês etc.) são feitas aqui no sistema; a IA só explica o resultado. ===== */
+(function () {
+    'use strict';
+    if (window.AlphaLumia) return;
+    const A = () => window.app;
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const T = (v) => String(v == null ? '' : v).trim();
+    const pad = (n) => String(n).padStart(2, '0');
+    const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const brd = (s) => { const d = parse(s); return d ? pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() : ''; };
+    const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const MESN = MES.map(norm);
+    const WD = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    const SOC = ['Casamento', 'XV Anos', 'Aniversário', 'Outros'];
+
+    /* ---------------- quem está usando ---------------- */
+    function perm() { const a = A(); return (a && a.perm) || null; }
+    function artistId() { const p = perm(); const t = p && p.__team; return (t && t.kind === 'artist' && t.artistId) ? String(t.artistId) : ''; }
+    function papel() { const p = perm(); if (!p) return ''; if (p.admin && !(A() && A().__viewAs)) return 'admin'; if (artistId()) return 'artist'; return 'colab'; }
+    function logado() { return !!(perm() && window.firebaseAuth && window.firebaseAuth.currentUser); }
+    function nomePessoa() {
+        const p = perm() || {}; const t = p.__team || {}; const u = (window.firebaseAuth && window.firebaseAuth.currentUser) || {};
+        const n = T(t.personName) || T(t.nome) || T(t.name) || T(u.displayName) || T(String(u.email || '').split('@')[0]).replace(/[._\-+]\w*$/, '');
+        return n;
+    }
+    const primeiroNome = () => { const n = nomePessoa().split(/\s+/)[0] || ''; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; };
+    function rosterName(id) { const a = A(); const r = ((a && a.artistsRoster) || []).find(x => String(x.id) === String(id)); return T(r && r.name); }
+
+    /* ---------------- eventos que esta pessoa vê ---------------- */
+    function timeOf(s) { const sp = s.specs || {}, dj = s.djMotheSpecs || {}, cd = s.contractData || {}; const t = T(cd.hora) || T(dj.showTime) || T(sp.horarioShow) || T(sp.horarioAbertura) || ''; const m = /(\d{1,2})\s*(?::|h|H)\s*(\d{2})?/.exec(t); return m ? pad(+m[1]) + ':' + (m[2] || '00') : ''; }
+    function reservado(it, s) { const st = String(s.status || it.status || ''); if (/confirmad|fechad|realizad|conclu/i.test(st)) return false; return !!(it.reservado || s.reservado) || /a confirmar|reservad|pendente|negocia|aguard/i.test(st); }
+    function social(it, s) { return SOC.indexOf(it.eventType || (s.socialDetails && s.socialDetails.eventType) || '') >= 0; }
+    function cidade(s) { const c = T(s.cityName) || T(s.city); const uf = T(s.stateUf) || T(s.uf); return c && uf && c.indexOf(uf) < 0 ? c + ' - ' + uf : c; }
+    function eventos() {
+        const a = A(); const aid = artistId(); const out = [];
+        ((a && a.data) || []).forEach(it => {
+            if (!it || /cancelad/i.test(String(it.status || ''))) return;
+            if (aid && String(it.artistId || '') !== aid) return;
+            const list = it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : []);
+            list.forEach(s => {
+                if (!s || !parse(s.date) || /cancelad/i.test(String(s.status || ''))) return;
+                const art = it.artistId ? (rosterName(it.artistId) || T(it.artist) || 'Artista') : T(it.artist);
+                out.push({ it, s, date: s.date, hm: timeOf(s), art, tipo: it.kind === 'tour' ? 'Turnê' : (it.artistId ? (social(it, s) ? 'Social' : 'Religioso') : 'Evento único'), res: reservado(it, s) });
+            });
+        });
+        return out.sort((x, y) => (x.date + x.hm).localeCompare(y.date + y.hm));
+    }
+
+    /* ---------------- dinheiro (mesma regra do Financeiro do sistema) ---------------- */
+    function dono(it, s) { const o = s.ownerEarning && s.ownerEarning.owner; if (o === 'Higor' || o === 'Vivi') return o; return (it.artistId === 'art_dj_mothe' && social(it, s)) ? 'Vivi' : 'Higor'; }
+    function finEv(it, s) {
+        const a = A(); let contr = 0, rec = 0, comm = 0;
+        if (s.artistFinancials && a && a.getArtistFinMetrics) { try { const m = a.getArtistFinMetrics(s) || {}; contr = Number(m.contracted || 0); rec = Number(m.received || 0); comm = Number(m.commVal || 0); } catch (e) {} }
+        const oe = s.ownerEarning || {}; const man = Number(oe.value || 0);
+        const earn = it.parceriaId ? 0 : (man > 0 ? man : comm);
+        const earnPaid = man > 0 ? (oe.received ? man : 0) : (oe.received ? comm : (contr > 0 ? comm * Math.min(1, rec / contr) : 0));
+        return { contr, rec, comm, earn, earnPaid, dono: dono(it, s) };
+    }
+    function linhasAlpha() {   /* uma linha por data com ganho da Alpha (admin) */
+        const L = [];
+        eventos().forEach(e => { if (e.it.parceriaId) return; const f = finEv(e.it, e.s); if (f.earn > 0) L.push({ date: e.date, art: e.art, earn: f.earn, paid: f.earnPaid, dono: f.dono, res: e.res }); });
+        try { (window.__alphaParcRows ? window.__alphaParcRows() : []).forEach(r => { if (r && r.date && Number(r.earn) > 0 && !/cancel/i.test(String(r.status || ''))) L.push({ date: r.date, art: (T(r.artistName) || T(r.artist) || 'Parceria') + ' (parceria)', earn: Number(r.earn), paid: r.earnPaid ? Number(r.earn) : 0, dono: 'Higor', res: r.status === 'reservado' }); }); } catch (e) {}
+        return L;
+    }
+
+    /* ---------------- o que a pergunta quer (datas e artista) ---------------- */
+    function entender(q) {
+        const n = norm(q); const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        let ini = null, fim = null, rot = '';
+        const set = (a, b, r) => { ini = a; fim = b; rot = r; };
+        let m;
+        if (/depois de amanha/.test(n)) set(addD(hoje, 2), addD(hoje, 2), 'depois de amanhã');
+        else if (/\bamanha\b/.test(n)) set(addD(hoje, 1), addD(hoje, 1), 'amanhã');
+        else if (/\bontem\b/.test(n)) set(addD(hoje, -1), addD(hoje, -1), 'ontem');
+        else if (/\bhoje\b|\bagora\b|esta noite|hoje a noite/.test(n)) set(hoje, hoje, 'hoje');
+        else if ((m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/.exec(n))) { let y = m[3] ? +m[3] : hoje.getFullYear(); if (y < 100) y += 2000; const d = new Date(y, +m[2] - 1, +m[1]); if (!m[3] && d < addD(hoje, -60)) d.setFullYear(y + 1); set(d, d, brd(ymd(d))); }
+        else if (/(fim|final) de semana/.test(n)) { const off = (5 - hoje.getDay() + 7) % 7; const sx = addD(hoje, hoje.getDay() === 6 ? -1 : hoje.getDay() === 0 ? -2 : off); set(sx, addD(sx, 2), 'fim de semana'); }
+        else if (/(semana que vem|proxima semana)/.test(n)) { const seg = addD(hoje, ((8 - hoje.getDay()) % 7) || 7); set(seg, addD(seg, 6), 'próxima semana'); }
+        else if (/(esta|essa|nesta|nessa) semana/.test(n)) set(hoje, addD(hoje, (7 - hoje.getDay()) % 7), 'esta semana');
+        else if (/(mes que vem|proximo mes)/.test(n)) set(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1), new Date(hoje.getFullYear(), hoje.getMonth() + 2, 0), MES[(hoje.getMonth() + 1) % 12]);
+        else if (/(mes passado|ultimo mes)/.test(n)) set(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1), new Date(hoje.getFullYear(), hoje.getMonth(), 0), MES[(hoje.getMonth() + 11) % 12]);
+        else if (/(este|esse|neste|nesse) mes/.test(n)) set(new Date(hoje.getFullYear(), hoje.getMonth(), 1), new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0), MES[hoje.getMonth()]);
+        else {
+            const re = new RegExp('\\b(' + MESN.join('|') + ')\\b(?:\\s+de)?(?:\\s+(\\d{4}))?', 'g'); const achados = []; let mm;
+            while ((mm = re.exec(n))) achados.push(mm);
+            if (achados.length) {
+                const mesY = (x) => { const mi = MESN.indexOf(x[1]); let y = x[2] ? +x[2] : hoje.getFullYear(); if (!x[2] && mi < hoje.getMonth()) y++; return [mi, y]; };
+                const [m1, y1] = mesY(achados[0]); const [m2, y2] = mesY(achados[achados.length - 1]);
+                const a = new Date(y1, m1, 1), b = new Date(y2, m2 + 1, 0);
+                set(a <= b ? a : new Date(y2, m2, 1), a <= b ? b : new Date(y1, m1 + 1, 0), MES[m1] + ' de ' + y1 + (achados.length > 1 ? ' a ' + MES[m2] + ' de ' + y2 : ''));
+            } else if ((m = /\b(este|esse|neste|nesse) ano\b|\b(20\d{2})\b/.exec(n))) { const y = m[2] ? +m[2] : hoje.getFullYear(); set(new Date(y, 0, 1), new Date(y, 11, 31), 'ano de ' + y); }
+        }
+        /* artista citado */
+        const a = A(); let art = '';
+        ((a && a.artistsRoster) || []).forEach(r => {
+            const nm = norm(r.name); if (!nm) return;
+            const chaves = nm.split(/\s+/).filter(w => w.length >= 4 && ['music', 'banda', 'nogueira'].indexOf(w) < 0);
+            if (/\bnc\b/.test(nm) && /\bnc\b/.test(n)) art = String(r.id);
+            else if (n.indexOf(nm) >= 0 || chaves.some(w => new RegExp('\\b' + w + '\\b').test(n))) art = String(r.id);
+        });
+        const passado = /passad|realizad|ja fiz|ja toquei|historico|ultimo|ultima|fizemos|aconteceu/.test(n);
+        const proximo = /proxim|proxima|seguinte/.test(n) && !ini;
+        return { ini, fim, rot, art, passado, proximo };
+    }
+
+    /* ---------------- texto com os dados (o que vai para a IA) ---------------- */
+    function waNum(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d : ''; }
+    function detalhe(e, quem) {
+        const it = e.it, s = e.s, sp = s.specs || {}; const L = []; const d = parse(e.date);
+        const titulo = it.kind === 'tour' ? (T(it.title) || 'Turnê') + (cidade(s) ? ' — ' + cidade(s) : '') : (T(it.title) || T(s.venue) || 'Evento');
+        L.push('• ' + brd(e.date) + ' (' + WD[d.getDay()] + ')' + (e.hm ? ' às ' + e.hm : '') + ' — ' + titulo + (e.art ? ' — Artista: ' + e.art : '') + ' (' + e.tipo + ') — ' + (e.res ? 'RESERVADO (ainda não confirmado)' : 'Status: ' + (T(s.status) || T(it.status) || 'Confirmado')));
+        const loc = [T(s.venue), T(s.address), cidade(s)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '); if (loc) L.push('  Local: ' + loc);
+        if (T(sp.produtorLocal) || T(sp.telefoneLocal)) L.push('  Contato do local/contratante: ' + [T(sp.produtorLocal), T(sp.contatoFuncao) || (sp.localRole === 'cerimonialista' ? 'cerimonialista' : sp.localRole === 'cliente' ? 'cliente' : 'produtor local'), T(sp.telefoneLocal)].filter(Boolean).join(' — '));
+        if (T(sp.tecnicoSom) || T(sp.tecnicoSomTel)) L.push('  Técnico de som do local: ' + [T(sp.tecnicoSom), T(sp.tecnicoSomTel)].filter(Boolean).join(' — '));
+        (s.flights || []).forEach(f => {
+            if (!f) return; const pas = T(f.passenger) ? ' (passageiro: ' + T(f.passenger) + ')' : '';
+            if (T(f.route) || T(f.flightNo)) L.push('  Voo de ida: ' + [T(f.route), T(f.flightNo) && 'voo ' + T(f.flightNo), T(f.date) && brd(f.date), T(f.time), T(f.loc) && 'localizador ' + T(f.loc)].filter(Boolean).join(' • ') + pas);
+            if (T(f.returnRoute) || T(f.returnFlightNo)) L.push('  Voo de volta: ' + [T(f.returnRoute), T(f.returnFlightNo) && 'voo ' + T(f.returnFlightNo), T(f.returnDate) && brd(f.returnDate), T(f.returnTime), T(f.returnLoc) && 'localizador ' + T(f.returnLoc)].filter(Boolean).join(' • ') + pas);
+        });
+        (s.groundTransfers || []).forEach(g => { if (!g || !(T(g.driverName) || T(g.phone) || T(g.companyName))) return; L.push('  Transporte (' + (T(g.type) || 'veículo') + '): motorista ' + (T(g.driverName) || 'não informado') + (T(g.phone) ? ' — WhatsApp ' + T(g.phone) : '') + (T(g.companyName) ? ' — empresa ' + T(g.companyName) : '') + (T(g.vanPlate) ? ' — placa ' + T(g.vanPlate) : '') + (T(g.routeText) ? ' — trajeto: ' + T(g.routeText) : '')); });
+        (s.hotelsList && s.hotelsList.length ? s.hotelsList : (s.hotelInfo ? [s.hotelInfo] : [])).forEach(h => { if (h && (T(h.name) || T(h.phone))) L.push('  Hotel: ' + [T(h.name), T(h.address), T(h.phone)].filter(Boolean).join(' — ')); });
+        if (quem !== 'colab') {
+            const a = A(); const crew = ((a && a.globalCrew) || []).concat(it.tourCrewRoster || []); const eq = [];
+            (s.assignedCrewIds || []).forEach(id => { const c = crew.find(x => String(x.id) === String(id)); if (c) eq.push([T(c.name), T(c.role), T(c.whatsapp || c.phone)].filter(Boolean).join(' ')); });
+            if (eq.length) L.push('  Equipe escalada: ' + eq.join('; '));
+            if (s.artistFinancials) {
+                const f = finEv(it, s);
+                if (f.contr > 0) L.push('  Cachê do artista: ' + brl(f.contr) + ' (já recebido ' + brl(f.rec) + ', falta ' + brl(Math.max(0, f.contr - f.rec)) + ')' + (quem === 'artist' && f.comm > 0 ? ' — comissão do escritório ' + brl(f.comm) + ' — líquido do artista antes da banda ' + brl(Math.max(0, f.contr - f.comm)) : ''));
+            }
+            if (quem === 'admin') { const f = finEv(it, s); if (f.earn > 0) L.push('  [ALPHA] Ganho da Alpha neste evento: ' + brl(f.earn) + ' (já recebido ' + brl(f.earnPaid) + ') — fica com ' + f.dono); }
+        }
+        return L.join('\n');
+    }
+    function curta(e) { return '- ' + brd(e.date) + (e.hm ? ' ' + e.hm : '') + ' — ' + (e.it.kind === 'tour' ? (T(e.it.title) || 'Turnê') : (T(e.it.title) || T(e.s.venue) || 'Evento')) + (e.art ? ' — ' + e.art : '') + (cidade(e.s) ? ' — ' + cidade(e.s) : '') + (e.res ? ' — RESERVADO' : ''); }
+
+    function resumos(quem, Q) {
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        const a0 = Q.ini ? new Date(Q.ini.getFullYear(), Q.ini.getMonth(), 1) : new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+        const a1 = Q.fim ? new Date(Q.fim.getFullYear(), Q.fim.getMonth() + 1, 0) : new Date(hoje.getFullYear(), hoje.getMonth() + 13, 0);
+        const di = ymd(a0), df = ymd(a1); const out = [];
+        const mk = (k) => MES[+k.slice(5, 7) - 1] + '/' + k.slice(0, 4);
+        if (quem === 'admin') {
+            const an = Q.art ? norm(rosterName(Q.art)) : ''; const L = linhasAlpha().filter(r => r.date >= di && r.date <= df && (!an || norm(r.art).indexOf(an) === 0));
+            const g = {}; L.forEach(r => { const k = r.date.slice(0, 7); const o = g[k] = g[k] || { p: 0, r: 0, n: 0, res: 0, art: {}, dono: {} }; o.p += r.earn; o.r += r.paid; o.n++; if (r.res) o.res += r.earn; o.art[r.art] = (o.art[r.art] || 0) + r.earn; o.dono[r.dono] = (o.dono[r.dono] || 0) + r.earn; });
+            Object.keys(g).sort().forEach(k => { const o = g[k]; out.push('[ALPHA] ' + mk(k) + ': receita prevista da Alpha ' + brl(o.p) + ' (já recebida ' + brl(o.r) + ', a receber ' + brl(Math.max(0, o.p - o.r)) + ') em ' + o.n + (o.n === 1 ? ' evento' : ' eventos') + (o.res > 0 ? '; desse total, ' + brl(o.res) + ' vem de datas só reservadas' : '') + '. Por artista: ' + Object.entries(o.art).map(([x, v]) => x + ' ' + brl(v)).join(', ') + '. Por sócio: ' + Object.entries(o.dono).map(([x, v]) => x + ' ' + brl(v)).join(', ') + '.'); });
+            if (Q.ini && Q.fim && Object.keys(g).length > 1) { const tp = L.reduce((t, r) => t + r.earn, 0), tr = L.reduce((t, r) => t + r.paid, 0); out.push('[ALPHA] TOTAL do período pedido (' + Q.rot + '): receita prevista ' + brl(tp) + ', já recebida ' + brl(tr) + ', a receber ' + brl(Math.max(0, tp - tr)) + '.'); }
+            if (!out.length) out.push('[ALPHA] Nenhuma receita da Alpha cadastrada entre ' + brd(di) + ' e ' + brd(df) + '.');
+        } else if (quem === 'artist') {
+            const g = {};
+            eventos().filter(e => e.date >= di && e.date <= df && e.s.artistFinancials).forEach(e => { const f = finEv(e.it, e.s); const k = e.date.slice(0, 7); const o = g[k] = g[k] || { c: 0, r: 0, m: 0, n: 0 }; o.c += f.contr; o.r += f.rec; o.m += f.comm; o.n++; });
+            Object.keys(g).sort().forEach(k => { const o = g[k]; out.push(mk(k) + ': cachês previstos ' + brl(o.c) + ' (já recebidos ' + brl(o.r) + ', falta receber ' + brl(Math.max(0, o.c - o.r)) + ') em ' + o.n + (o.n === 1 ? ' evento' : ' eventos') + '; comissão do escritório ' + brl(o.m) + '; líquido antes da banda ' + brl(Math.max(0, o.c - o.m)) + '.'); });
+            if (!out.length) out.push('Nenhum cachê cadastrado entre ' + brd(di) + ' e ' + brd(df) + '.');
+        }
+        return out.join('\n');
+    }
+
+    function contexto(pergunta) {
+        const quem = papel(); const Q = entender(pergunta); const hoje = new Date(); hoje.setHours(0, 0, 0, 0); const ht = ymd(hoje);
+        let E = eventos(); if (Q.art && quem !== 'artist') E = E.filter(e => String(e.it.artistId || '') === Q.art);
+        const P = [];
+        P.push('Perfil de quem pergunta: ' + (quem === 'admin' ? 'administrador geral da Alpha Produções' : quem === 'artist' ? 'artista ' + (rosterName(artistId()) || '') + ' (só vê os próprios eventos)' : 'colaborador (só eventos liberados, sem valores)') + '. Nome: ' + (nomePessoa() || '—') + '.');
+        P.push('Hoje: ' + brd(ht) + ' (' + WD[hoje.getDay()] + ').');
+        if (Q.rot) P.push('A pergunta se refere a: ' + Q.rot + ' (' + brd(ymd(Q.ini)) + (ymd(Q.fim) !== ymd(Q.ini) ? ' a ' + brd(ymd(Q.fim)) : '') + ').');
+        if (Q.art) P.push('Artista citado na pergunta: ' + rosterName(Q.art) + '.');
+        if (quem !== 'colab') P.push('\nRESUMOS FINANCEIROS (já calculados pelo sistema):\n' + resumos(quem, Q));
+        let det = [], lista = [];
+        if (Q.ini) { const a = ymd(Q.ini), b = ymd(Q.fim); det = E.filter(e => e.date >= a && e.date <= b); }
+        else if (Q.passado) { lista = E.filter(e => e.date < ht).slice(-40); det = lista.slice(-3); lista = lista.slice(0, -3); }
+        else if (Q.proximo) { det = E.filter(e => e.date >= ht).slice(0, 3); lista = E.filter(e => e.date >= ht).slice(3, 40); }
+        else { det = E.filter(e => e.date >= ht && e.date <= ymd(addD(hoje, 14))); lista = E.filter(e => e.date > ymd(addD(hoje, 14)) && e.date <= ymd(addD(hoje, 200))).slice(0, 90); }
+        const extra = det.length > 25 ? det.slice(25) : []; det = det.slice(0, 25);
+        P.push('\nEVENTOS COM DETALHES' + (Q.rot ? ' (' + Q.rot + ')' : '') + ':\n' + (det.length ? det.map(e => detalhe(e, quem)).join('\n') : '(nenhum evento ' + (Q.rot ? 'em ' + Q.rot : 'nos próximos 14 dias') + ')'));
+        lista = extra.concat(lista);
+        if (lista.length) P.push('\nOUTROS EVENTOS (lista curta):\n' + lista.map(curta).join('\n'));
+        const fut = E.filter(e => e.date >= ht); if (fut.length) P.push('\nTotal de eventos futuros no sistema' + (Q.art ? ' deste artista' : '') + ': ' + fut.length + '. Próximo: ' + curta(fut[0]).slice(2) + '.');
+        return P.join('\n');
+    }
+
+    /* ---------------- tela ---------------- */
+    const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
+    const IC_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const IC_NEW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+    const IC_SEND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    const IC_WA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 1.8 1.8 3.8 4.2 4.7l1.2-1.2 2 .9c-.2 1.1-1.1 1.8-2.2 1.7C10.6 15.3 8.3 13 8 9.6c-.1-1.1.6-2 1.7-2.2l.9 2z"/></svg>';
+    const CSS = '<style id="lumia-css">' +
+        '#lumia-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:9988;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);font:700 13px Inter,system-ui,sans-serif;letter-spacing:.18em;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;transition:transform .15s}' +
+        '#lumia-fab:hover{transform:translateY(-1px)}#lumia-fab svg{color:var(--amarelo,#F5B301)}' +
+        '@media(max-width:640px){#lumia-fab{padding:0;width:52px;justify-content:center}#lumia-fab span{display:none}}' +
+        '#lumia-box{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:9992;width:400px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card,#fff);color:var(--texto,#4B4B50);border:1px solid var(--borda,#E6E3DD);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif}' +
+        '@media(max-width:640px){#lumia-box{inset:0;width:auto;max-width:none;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}' +
+        '#lumia-box .lh{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--borda,#E6E3DD)}' +
+        '#lumia-box .lt{font-weight:800;letter-spacing:.24em;color:var(--titulo,#18181B);font-size:14px}#lumia-box .ls{font-size:12px;color:var(--texto-discreto,#7A7A80);margin-top:1px}' +
+        '#lumia-box .lb{width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--titulo,#18181B);display:flex;align-items:center;justify-content:center;cursor:pointer}#lumia-box .lb:hover{background:var(--card-hover,#F2F1EE)}' +
+        '#lumia-box .lm{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--fundo,#F6F5F2)}' +
+        '#lumia-box .b{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}' +
+        '#lumia-box .b.eu{align-self:flex-end;background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);border-bottom-right-radius:6px}' +
+        '#lumia-box .b.ia{align-self:flex-start;background:var(--card,#fff);color:var(--titulo,#18181B);border:1px solid var(--borda,#E6E3DD);border-bottom-left-radius:6px}' +
+        '#lumia-box .b.err{border-color:#e7b4b4;background:#fff6f6;color:#7a2121}' +
+        '#lumia-box .wa{display:inline-flex;align-items:center;gap:4px;margin:2px 0 2px 4px;padding:2px 8px;border-radius:999px;border:1px solid var(--borda,#E6E3DD);color:var(--titulo,#18181B);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;background:var(--fundo,#F6F5F2)}' +
+        '#lumia-box .sug{display:flex;flex-wrap:wrap;gap:8px}#lumia-box .sug button{border:1px solid var(--borda,#E6E3DD);background:var(--card,#fff);color:var(--titulo,#18181B);border-radius:999px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}#lumia-box .sug button:hover{border-color:var(--amarelo,#F5B301)}' +
+        '#lumia-box .dots{display:inline-flex;gap:4px}#lumia-box .dots i{width:6px;height:6px;border-radius:50%;background:var(--texto-discreto,#7A7A80);animation:lumiaD 1s infinite}#lumia-box .dots i:nth-child(2){animation-delay:.15s}#lumia-box .dots i:nth-child(3){animation-delay:.3s}@keyframes lumiaD{0%,80%,100%{opacity:.25}40%{opacity:1}}' +
+        '#lumia-box .lf{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--borda,#E6E3DD);background:var(--card,#fff)}' +
+        '#lumia-box textarea{flex:1;resize:none;max-height:120px;min-height:44px;height:44px;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid var(--borda,#E6E3DD);background:var(--fundo,#F6F5F2);color:var(--titulo,#18181B);font:15px Inter,system-ui,sans-serif;outline:none}#lumia-box textarea:focus{border-color:var(--titulo,#18181B)}' +
+        '#lumia-box .send{width:44px;height:44px;border-radius:14px;border:0;background:var(--btn-primary-bg,#18181B);color:var(--btn-primary-txt,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}#lumia-box .send:disabled{opacity:.4}' +
+        '#lumia-box .nota{font-size:11px;color:var(--texto-discreto,#7A7A80);text-align:center;padding:0 12px 8px;background:var(--card,#fff)}' +
+        '</style>';
+
+    const S = { open: false, busy: false, msgs: [], key: '' };
+    function storeKey() { const u = window.firebaseAuth && window.firebaseAuth.currentUser; return 'lumia_chat_' + ((u && u.email) || '') + '_' + (artistId() || papel()); }
+    function load() { const k = storeKey(); if (S.key === k) return; S.key = k; try { S.msgs = JSON.parse(sessionStorage.getItem(k) || '[]') || []; } catch (e) { S.msgs = []; } }
+    function save() { try { sessionStorage.setItem(S.key, JSON.stringify(S.msgs.slice(-30))); } catch (e) {} }
+
+    function sugestoes() {
+        const q = papel(); const prox = new Date(); prox.setMonth(prox.getMonth() + 1); const mp = MES[prox.getMonth()] + ' de ' + prox.getFullYear();
+        if (q === 'admin') return ['Quanto tenho de receita prevista para ' + mp + '?', 'Quais eventos temos esta semana?', 'Qual o WhatsApp do motorista de hoje?', 'Quais datas ainda estão só reservadas?'];
+        if (q === 'artist') { const banda = /nc music|juliane/i.test(rosterName(artistId())); return ['Qual é ' + (banda ? 'minha próxima ministração' : 'meu próximo show') + '?', 'Quanto tenho a receber em ' + mp + '?', 'Qual o WhatsApp do motorista de hoje?', 'Qual o hotel e o voo do próximo evento?']; }
+        return ['Quais eventos temos esta semana?', 'Qual o WhatsApp do motorista de hoje?', 'Qual o endereço do próximo evento?'];
+    }
+    function fmtResp(t) {
+        let h = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">$1</a>');
+        h = h.replace(/(\+?55\s?)?(\(?\d{2}\)?[\s.-]?9?\s?\d{4}[\s.-]?\d{4})/g, (m) => { const d = waNum(m); if (d.length < 10 || d.length > 13) return m; const full = d.length <= 11 ? '55' + d : d; return m + '<a class="wa" href="https://wa.me/' + full + '" target="_blank" rel="noopener">' + IC_WA + 'WhatsApp</a>'; });
+        return h;
+    }
+    function bolhas() {
+        const nome = primeiroNome();
+        const ola = '<div class="b ia">Olá' + (nome ? ', ' + esc(nome) : '') + '! Eu sou a <strong>LUMIA</strong>, a assistente da Alpha. Pode me perguntar sobre agenda, logística, contatos e valores' + (papel() === 'colab' ? ' dos eventos que você acompanha' : '') + '.</div>';
+        const sug = S.msgs.length ? '' : '<div class="sug">' + sugestoes().map(x => '<button type="button" onclick="AlphaLumia.ask(this.textContent)">' + esc(x) + '</button>').join('') + '</div>';
+        return ola + sug + S.msgs.map(m => '<div class="b ' + (m.de === 'eu' ? 'eu' : m.err ? 'ia err' : 'ia') + '">' + (m.de === 'eu' ? esc(m.txt) : fmtResp(m.txt)) + '</div>').join('') + (S.busy ? '<div class="b ia"><span class="dots"><i></i><i></i><i></i></span></div>' : '');
+    }
+    function paintBox() {
+        let el = document.getElementById('lumia-box');
+        if (!S.open) { if (el) el.remove(); return; }
+        if (!el) {
+            el = document.createElement('div'); el.id = 'lumia-box'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'LUMIA, assistente da Alpha');
+            el.innerHTML = '<div class="lh"><div style="width:34px;height:34px;border-radius:12px;background:var(--btn-primary-bg,#18181B);color:var(--amarelo,#F5B301);display:flex;align-items:center;justify-content:center">' + ICON + '</div><div style="flex:1;min-width:0"><div class="lt">LUMIA</div><div class="ls">Assistente da Alpha Produções</div></div>' +
+                '<button type="button" class="lb" title="Nova conversa" onclick="AlphaLumia.limpar()">' + IC_NEW + '</button><button type="button" class="lb" title="Fechar" onclick="AlphaLumia.close()">' + IC_X + '</button></div>' +
+                '<div class="lm" id="lumia-msgs"></div>' +
+                '<div class="lf"><textarea id="lumia-in" rows="1" placeholder="Pergunte para a LUMIA..." aria-label="Sua pergunta"></textarea><button type="button" class="send" id="lumia-send" aria-label="Enviar" onclick="AlphaLumia.enviar()">' + IC_SEND + '</button></div>' +
+                '<div class="nota">A LUMIA responde com o que está cadastrado no sistema e pode errar. Confira antes de decidir.</div>';
+            document.body.appendChild(el);
+            const ta = el.querySelector('#lumia-in');
+            ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+            ta.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && window.innerWidth > 640) { ev.preventDefault(); AlphaLumia.enviar(); } });
+            setTimeout(() => { try { if (window.innerWidth > 640) ta.focus(); } catch (e) {} }, 50);
+        }
+        const box = el.querySelector('#lumia-msgs'); box.innerHTML = bolhas(); box.scrollTop = box.scrollHeight;
+        const sb = el.querySelector('#lumia-send'); if (sb) sb.disabled = S.busy;
+    }
+    function paintFab() {
+        let fab = document.getElementById('lumia-fab');
+        if (!logado()) { if (fab) fab.remove(); if (S.open) { S.open = false; paintBox(); } return; }
+        if (!document.getElementById('lumia-css')) document.head.insertAdjacentHTML('beforeend', CSS);
+        if (!fab) { fab = document.createElement('button'); fab.id = 'lumia-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Abrir a LUMIA, assistente da Alpha'); fab.innerHTML = ICON + '<span>LUMIA</span>'; fab.onclick = () => (S.open ? AlphaLumia.close() : AlphaLumia.open()); document.body.appendChild(fab); }
+        const tapado = document.getElementById('ag-sheet') || document.getElementById('a89-view');
+        fab.style.display = (tapado || (S.open && window.innerWidth <= 640)) ? 'none' : '';
+    }
+
+    async function perguntar(q) {
+        const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) throw new Error('Entre no sistema para falar com a LUMIA.');
+        const tok = await u.getIdToken();
+        const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: m.txt }));
+        const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: contexto(q), nome: nomePessoa() }) });
+        let j = {}; try { j = await r.json(); } catch (e) {}
+        if (r.ok && j.resposta) return j.resposta;
+        if (j.error === 'sem_ia') throw new Error(papel() === 'admin' ? 'A LUMIA ainda não foi ativada no Cloudflare. Falta ligar a IA (Workers AI) no painel do Cloudflare com o nome "AI".' : 'A LUMIA ainda está sendo preparada. Tente de novo mais tarde.');
+        throw new Error(j.msg || j.error || 'A LUMIA não conseguiu responder agora. Tente de novo em instantes.');
+    }
+
+    window.AlphaLumia = {
+        open() { load(); S.open = true; paintBox(); paintFab(); },
+        close() { S.open = false; paintBox(); paintFab(); },
+        limpar() { S.msgs = []; save(); paintBox(); },
+        ask(t) { const ta = document.getElementById('lumia-in'); if (ta) ta.value = t; this.enviar(); },
+        async enviar() {
+            const ta = document.getElementById('lumia-in'); const q = T(ta && ta.value); if (!q || S.busy) return;
+            ta.value = ''; ta.style.height = 'auto';
+            S.msgs.push({ de: 'eu', txt: q }); S.busy = true; save(); paintBox();
+            try { const resp = await perguntar(q); S.msgs.push({ de: 'lumia', txt: resp }); }
+            catch (e) { S.msgs.push({ de: 'lumia', txt: String((e && e.message) || e), err: true }); }
+            S.busy = false; save(); paintBox();
+        },
+        contexto, entender   /* para conferência/testes */
+    };
+
+    setInterval(paintFab, 1500);
+    window.addEventListener('resize', () => { paintFab(); });
+})();
+
 </script>
 
 </body>
