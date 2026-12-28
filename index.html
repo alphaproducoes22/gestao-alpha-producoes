@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-bloq366-->
-    <script>window.ALPHA_BUILD = '20261228-bloq366';</script>
+    <!--ALPHA_BUILD:20261228-avisofecha367-->
+    <script>window.ALPHA_BUILD = '20261228-avisofecha367';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -14876,11 +14876,12 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         return '<div id="a5800-home" class="bg-alpha-card border border-alpha-border rounded-2xl p-5 mb-6"><div class="flex flex-wrap items-center justify-between gap-3' + (open ? ' mb-4' : '') + '"><div><h3 class="text-base font-extrabold text-alpha-title">🔔 Avisos da produção</h3><p class="text-xs text-alpha-muted">' + resumo + '</p></div><button onclick="AlphaPend.toggle()" class="btn-secondary-alpha px-3 py-1.5 rounded-lg text-xs">' + (open ? 'Fechar' : 'Ver tudo') + '</button></div>' + (open ? listHtml(true) : '') + '</div>';
     }
     function closeAviso() { const m = document.getElementById('a5800-aviso'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+    window.__a5800close = closeAviso;
     function openAviso(force) {
         const h = listHtml(true); if (!h) { if (force) alert('Nenhuma pendência nos próximos 15 dias. 👍'); return; }
         let m = document.getElementById('a5800-aviso');
         if (!m) { m = document.createElement('div'); m.id = 'a5800-aviso'; m.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-[58] hidden items-center justify-center p-4 no-print'; document.body.appendChild(m); }
-        m.innerHTML = '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-y-auto"><div class="flex items-center justify-between pb-3 border-b border-alpha-border mb-4"><h3 class="text-lg font-extrabold text-alpha-title">🔔 Avisos da produção</h3><button type="button" onclick="AlphaPend.close()" class="text-alpha-muted hover:text-alpha-title text-2xl leading-none">&times;</button></div>' + h + '<div class="text-right mt-4"><button onclick="AlphaPend.close()" class="btn-primary-alpha px-5 py-2 rounded-lg text-sm">Entendi</button></div></div>';
+        m.innerHTML = '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-y-auto"><div class="flex items-center justify-between pb-3 border-b border-alpha-border mb-4"><h3 class="text-lg font-extrabold text-alpha-title">🔔 Avisos da produção</h3><button type="button" onclick="(window.__a5800close || AlphaPend.close)()" class="text-alpha-muted hover:text-alpha-title text-2xl leading-none">&times;</button></div>' + h + '<div class="text-right mt-4"><button onclick="(window.__a5800close || AlphaPend.close)()" class="btn-primary-alpha px-5 py-2 rounded-lg text-sm">Entendi</button></div></div>';
         m.classList.remove('hidden'); m.classList.add('flex');
     }
     function refresh() { rerender(); const m = document.getElementById('a5800-aviso'); if (m && !m.classList.contains('hidden')) { if (listHtml(true)) openAviso(false); else closeAviso(); } }
@@ -21751,7 +21752,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             if (window.__alphaCkSyncAll()) app.save();
         } catch (e) {}
     }, 30000);
-    window.AlphaPend = {
+    window.AlphaPend = Object.assign(window.AlphaPend || {}, {   /* v10004: junta com o aviso diário (go/open/close/toggle) em vez de apagar */
         abrir: function (k) { P.open = P.open === k ? null : k; try { app.render(); } catch (e) {} },
         filtro: function (k, v) { P[k] = v; try { app.render(); } catch (e) {} },
         feito: function (pid, sid, id, modo) {
@@ -21766,7 +21767,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             try { app.saveWithFeedback ? app.saveWithFeedback() : app.save(); } catch (e) {}
             try { app.render(); } catch (e) {}
         }
-    };
+    });
 })();
 </script>
 <script id="alpha-rotas">
