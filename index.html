@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-trechos365-->
-    <script>window.ALPHA_BUILD = '20261228-trechos365';</script>
+    <!--ALPHA_BUILD:20261228-bloq366-->
+    <script>window.ALPHA_BUILD = '20261228-bloq366';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -18007,7 +18007,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         visibleLists().forEach(b => {
             if (artFilter && b.aid !== artFilter) return;
             daysOf(b).forEach(day => out.push({ bk: b.id, aid: b.aid, pid: '', sid: '', date: day, time: '', hm: '', color: '#111111',
-                title: mine ? 'Compromisso pessoal' : 'Compromisso pessoal — ' + artName(b.aid), sub: [b.motivo, b.ini !== b.fim ? 'de ' + brs(b.ini) + ' a ' + brs(b.fim) : ''].filter(Boolean).join(' • '),
+                title: mine ? 'Compromisso pessoal' : 'Compromisso pessoal — ' + artName(b.aid), sub: [[b.cidade, b.uf].filter(Boolean).join(' - '), b.motivo, b.ini !== b.fim ? 'de ' + brs(b.ini) + ' a ' + brs(b.fim) : ''].filter(Boolean).join(' • '),
                 leg: mine ? 'Compromisso pessoal (dias que bloqueei)' : 'Compromisso pessoal dos artistas', who: mine ? '' : artName(b.aid) }));
         });
         return out;
@@ -18026,7 +18026,9 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         return '<div id="bk-msg" class="hidden mb-3 p-3 rounded-xl border text-xs font-bold"></div><div class="space-y-3">' + artSel +
             '<div class="grid grid-cols-2 gap-2"><div>' + lbl('De') + '<input id="bk-ini" type="date" value="' + esc(ini) + '" class="' + inp + '" ' + (locked ? 'disabled' : '') + ' onchange="var f=document.getElementById(\'bk-fim\');if(f&&(!f.value||f.value<this.value))f.value=this.value;AlphaBloq.check()"></div>' +
             '<div>' + lbl('Até') + '<input id="bk-fim" type="date" value="' + esc(fim) + '" class="' + inp + '" ' + (locked ? 'disabled' : '') + ' onchange="AlphaBloq.check()"></div></div>' +
-            '<div>' + lbl('Motivo (opcional — só o escritório vê)') + '<input id="bk-mot" maxlength="200" value="' + esc(b ? b.motivo : '') + '" placeholder="Ex.: viagem, compromisso pessoal" class="' + inp + '" ' + (locked ? 'disabled' : '') + '></div>' +
+            '<div class="grid grid-cols-3 gap-2"><div>' + lbl('Estado') + '<select id="bk-uf" class="' + inp + '" ' + (locked ? 'disabled' : '') + '><option value="">—</option>' + ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].map(u => '<option' + (b && b.uf === u ? ' selected' : '') + '>' + u + '</option>').join('') + '</select></div>' +
+            '<div class="col-span-2">' + lbl('Cidade') + '<input id="bk-cid" maxlength="80" value="' + esc(b ? (b.cidade || '') : '') + '" placeholder="Ex.: Campos dos Goytacazes" class="' + inp + '" ' + (locked ? 'disabled' : '') + '></div></div>' +
+            '<div>' + lbl('Motivo do bloqueio') + '<input id="bk-mot" maxlength="200" value="' + esc(b ? b.motivo : '') + '" placeholder="Ex.: viagem, compromisso pessoal, show fechado por fora" class="' + inp + '" ' + (locked ? 'disabled' : '') + '></div>' +
             '<div id="bk-warn"></div>' +
             (b ? '<p class="text-[11px] text-alpha-muted">' + (b.byAdmin ? 'Bloqueado pelo escritório' : 'Bloqueado por ' + esc(b.by || '')) + (b.at ? ' em ' + esc(br(b.at.slice(0, 10))) : '') + '.</p>' : '') +
             '</div><div class="flex flex-wrap justify-end gap-2 mt-5">' +
@@ -18045,6 +18047,15 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             shell('bk-modal', '🚫 Bloquear datas', '<p class="text-xs text-alpha-muted mb-3">' + (myArtist() ? 'Marque os dias em que você <b>não pode</b> fazer evento. O escritório vê na hora e não fecha nada nesses dias.' : 'Marque os dias em que o artista não pode fazer evento.') + '</p>' + form(null, aid, day));
             this.check();
         },
+        lista() {
+            if (!realAdmin()) return;
+            const hoje = ymd(new Date()); const L = [];
+            Object.keys(B.items || {}).forEach(aid => (B.items[aid] || []).forEach(b => { if ((b.fim || b.ini) >= hoje) L.push(Object.assign({ aid: aid }, b)); }));
+            L.sort((x, z) => x.ini.localeCompare(z.ini));
+            const linhas = L.length ? L.map(b => '<button type="button" onclick="AlphaBloq.edit(\'' + esc(b.aid) + '\',\'' + esc(b.id) + '\')" class="w-full text-left bg-alpha-dark border border-alpha-border rounded-xl px-3 py-2 mb-2"><div class="flex justify-between gap-2"><b class="text-alpha-title text-sm">' + esc(artName(b.aid)) + '</b><span class="text-xs font-bold text-alpha-title whitespace-nowrap">' + esc(b.ini === b.fim ? br(b.ini) : brs(b.ini) + ' a ' + br(b.fim)) + '</span></div><div class="text-xs text-alpha-muted">' + esc([[b.cidade, b.uf].filter(Boolean).join(' - '), b.motivo].filter(Boolean).join(' • ') || 'Sem detalhes') + (b.byAdmin ? ' • pelo escritório' : ' • pelo artista') + '</div></button>').join('') : '<p class="text-sm text-alpha-muted">Nenhuma data bloqueada daqui para frente.</p>';
+            shell('bk-modal', '🚫 Datas bloqueadas dos artistas', '<button onclick="AlphaBloq.add()" class="btn-primary-alpha w-full py-2.5 rounded-xl text-sm mb-3">+ Bloquear uma data</button>' + linhas);
+            try { load(true); } catch (e) {}
+        },
         edit(aid, id) {
             const b = (B.items[aid] || []).find(x => x.id === id); if (!b) return;
             shell('bk-modal', '🚫 Data bloqueada', form(b, aid, '')); this.check();
@@ -18058,13 +18069,13 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         },
         async save(aid0, id) {
             const g = (x) => document.getElementById(x);
-            const aid = (g('bk-art') && g('bk-art').value) || aid0 || myArtist(); const ini = g('bk-ini').value; const fim = g('bk-fim').value || ini; const motivo = g('bk-mot').value.trim();
+            const aid = (g('bk-art') && g('bk-art').value) || aid0 || myArtist(); const ini = g('bk-ini').value; const fim = g('bk-fim').value || ini; const motivo = g('bk-mot').value.trim(); const uf = g('bk-uf') ? g('bk-uf').value : ''; const cidade = g('bk-cid') ? g('bk-cid').value.trim() : '';
             if (!aid) return say('Escolha o artista.', true);
             if (!ini) return say('Escolha a data.', true);
             if (fim < ini) return say('A data final é antes da inicial.', true);
             const btn = g('bk-save'); if (btn) btn.disabled = true; say('Salvando...', false);
             try {
-                const r = await fetch('/api/bloqueios', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await idToken() }, body: JSON.stringify({ artistId: aid, id: id || '', ini: ini, fim: fim, motivo: motivo }) });
+                const r = await fetch('/api/bloqueios', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await idToken() }, body: JSON.stringify({ artistId: aid, id: id || '', ini: ini, fim: fim, uf: uf, cidade: cidade, motivo: motivo }) });
                 const j = await r.json().catch(() => ({}));
                 if (!r.ok || !j.ok) { if (btn) btn.disabled = false; return say((j && j.error) || 'Não consegui salvar agora. Tente de novo.', true); }
                 const L = (B.items[aid] = (B.items[aid] || []).filter(x => x.id !== j.item.id)); L.push(j.item); L.sort((a, z) => a.ini.localeCompare(z.ini)); saveCache(); B.at = Date.now();
@@ -18272,11 +18283,14 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     /* menu lateral (só administrador) */
     function place() {
         const ex = document.getElementById('side-nuvem');
-        if (!realAdmin()) { if (ex) ex.style.display = 'none'; return; }
+        if (!realAdmin()) { if (ex) ex.style.display = 'none'; const k0 = document.getElementById('side-bloq'); if (k0) k0.style.display = 'none'; return; }
         const ref = document.getElementById('side-msgs') || document.getElementById('side-leads'); if (!ref || !ref.parentNode) return;
         let b = ex; if (!b) { b = document.createElement('button'); b.id = 'side-nuvem'; b.onclick = () => window.AlphaNuvem.open(); b.innerHTML = '<span class="mono-emoji">☁️</span> <span>Backups</span>'; ref.parentNode.insertBefore(b, ref.nextSibling); }
         b.style.display = '';
         const cls = ref.className.replace(/btn-primary-alpha shadow-md/, '').replace(/font-extrabold/, 'font-bold'); if (b.className !== cls.replace(/\s+/g, ' ').trim()) b.className = cls.replace(/\s+/g, ' ').trim();
+        let k = document.getElementById('side-bloq');
+        if (!k) { k = document.createElement('button'); k.id = 'side-bloq'; k.onclick = () => window.AlphaBloq.lista(); k.innerHTML = '<span class="mono-emoji">🚫</span> <span>Bloquear datas</span>'; ref.parentNode.insertBefore(k, ref.nextSibling); }
+        k.style.display = viewAs() ? 'none' : ''; if (k.className !== b.className) k.className = b.className;
     }
 
     function install(app) {
@@ -21940,6 +21954,13 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-28-bloquear-datas-admin', data: '2026-12-28', titulo: 'Bloqueio de datas com cidade e estado', para: ['admin', 'artist'],
+            texto: {
+                admin: 'Agora o escritório bloqueia data de artista sem criar evento: no menu lateral, toque em "🚫 Bloquear datas". Ali aparecem todas as datas bloqueadas dos artistas e o botão para bloquear uma nova, com data, estado, cidade e motivo.',
+                artist: 'Ao bloquear uma data, agora você pode informar também o estado, a cidade e o motivo.'
+            }
+        },
         {
             id: '2026-12-28-carro-proprio-apoio', data: '2026-12-28', titulo: 'Carro próprio e apoio logístico', para: ['admin', 'artist', 'colab'],
             texto: {

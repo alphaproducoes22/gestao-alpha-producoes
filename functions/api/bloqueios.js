@@ -79,7 +79,8 @@ export async function onRequestPost({ request, env }) {
   const list = await readOne(K, artistId);
   const old = list.find(x => x.id === id);
   if (old && !w.admin && old.byAdmin) return J({ error: 'Este bloqueio foi feito pelo escritório' }, 403);
-  const item = { id, ini, fim, motivo: String(b.motivo || '').slice(0, 200), by: w.email, byAdmin: !!w.admin, at: new Date().toISOString() };
+  const uf = String(b.uf || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+  const item = { id, ini, fim, uf, cidade: String(b.cidade || '').slice(0, 80), motivo: String(b.motivo || '').slice(0, 200), by: w.email, byAdmin: !!w.admin, at: new Date().toISOString() };
   const next = list.filter(x => x.id !== id).concat([item]).sort((a, z) => a.ini.localeCompare(z.ini)).slice(-400);
   await K.put('blk:' + artistId, JSON.stringify(next));
   return J({ ok: true, item });
