@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-pdflimpo372-->
-    <script>window.ALPHA_BUILD = '20261228-pdflimpo372';</script>
+    <!--ALPHA_BUILD:20261228-docwpp373-->
+    <script>window.ALPHA_BUILD = '20261228-docwpp373';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -14866,7 +14866,46 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             + (nq ? '<div style="margin-top:6px"><b>Total:</b> ' + (people.length - sem.length) + ' pessoa' + (people.length - sem.length === 1 ? '' : 's') + ' em ' + nq + ' quarto' + (nq === 1 ? '' : 's') + '.</div>' : '')
             + '</td></tr></tbody></table></body></html>';
     }
+    /* gera o arquivo PDF de verdade (para mandar no WhatsApp) */
+    const H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    function pdfBlob(html, nome) {
+        return new Promise((ok, no) => {
+            const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:1200px;border:0;opacity:0'; document.body.appendChild(f);
+            const d = f.contentDocument; d.open(); d.write(html); d.close();
+            const fim = (e, r) => { try { f.remove(); } catch (x) {} e ? no(e) : ok(r); };
+            setTimeout(async () => {
+                try {
+                    const w = f.contentWindow;
+                    if (!w.html2pdf) await new Promise((y, n) => { const sc = d.createElement('script'); sc.src = H2P; sc.onload = y; sc.onerror = () => n(new Error('Sem internet para gerar o PDF')); d.head.appendChild(sc); });
+                    try { await Promise.race([Promise.all(Array.from(d.images).map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+                    const blob = await w.html2pdf().set({ margin: 10, filename: nome, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 800 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: w.JSON.parse('["css","legacy"]'), avoid: w.JSON.parse('["tr",".q",".box","h2"]') } }).from(d.body).outputPdf('blob');
+                    fim(null, blob);
+                } catch (e) { fim(e); }
+            }, 400);
+        });
+    }
+    function foneIgreja(s) { const sp = s.specs || {}, cd = s.contractData || {}; return String(sp.telefoneLocal || s.telefoneLocal || cd.telefone || '').replace(/\D/g, ''); }
     window.AlphaDocIgreja = {
+        async wa(btn) {
+            const { it, s } = ctx(); if (!it || !s) return;
+            if (!assigned(it, s).length) return alert('Primeiro escale a equipe deste evento (aba Logística & Equipe).');
+            const nome = ('Equipe e rooming list - ' + T(it.title)).replace(/[\\\/:*?"<>|]+/g, '-').slice(0, 110) + '.pdf';
+            const old = btn ? btn.innerHTML : ''; if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Gerando PDF...'; }
+            const sp = s.specs || {}; const pn = T(sp.produtorLocal || s.produtorLocal || (s.contractData || {}).contatoNome).split(/\s+/)[0];
+            const txt = 'Olá' + (pn ? ', ' + pn : '') + '! Aqui é da Alpha Produções. 😊\n\nSegue o documento com os dados da equipe para a compra das passagens aéreas e a rooming list do evento *' + T(it.title) + '* (' + br(s.date) + ').' + (T(s.aereoObs) ? '\n\n*Observações sobre os aéreos:* ' + T(s.aereoObs) : '') + '\n\nQualquer dúvida, estamos à disposição. Deus abençoe!';
+            try {
+                const blob = await pdfBlob(docIgreja(it, s), nome); const file = new File([blob], nome, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try { await navigator.share({ files: [file], text: txt, title: nome }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+                }
+                /* computador sem compartilhamento: baixa o PDF e abre a conversa no WhatsApp com a mensagem; é só anexar o arquivo baixado */
+                const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+                let fone = foneIgreja(s); if (fone && fone.length <= 11) fone = '55' + fone;
+                window.open('https://wa.me/' + fone + '?text=' + encodeURIComponent(txt), '_blank');
+                setTimeout(() => alert('O PDF foi baixado no seu computador ("' + nome + '").\n\nNa conversa do WhatsApp que abriu, toque no clipe 📎 e anexe esse arquivo.'), 600);
+            } catch (e) { alert('Não consegui gerar o PDF: ' + (e && e.message || e)); }
+            finally { if (btn) { btn.disabled = false; btn.innerHTML = old; } }
+        },
         set(k, v) { const { it, s } = ctx(); if (!s) return; s[k] = v; save(); },
         pdf() {
             const { it, s } = ctx(); if (!it || !s) return;
@@ -14881,7 +14920,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         if (!it || !it.artistId) return '';
         const people = assigned(it, s); const inp = 'h-9 bg-alpha-card border border-alpha-border rounded-lg px-2 text-xs text-alpha-title';
         return '<div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mt-6"><div class="flex flex-wrap items-start justify-between gap-3 mb-3"><div><h4 class="text-sm font-extrabold text-alpha-title uppercase">✈️ Documento para a igreja: equipe + rooming list</h4><p class="text-xs text-alpha-muted">Um PDF só com os dados da equipe escalada (nome, CPF, nascimento, WhatsApp) para a compra dos aéreos e a rooming list dos quartos.</p></div>'
-            + '<button onclick="AlphaDocIgreja.pdf()" class="' + (people.length ? 'btn-primary-alpha' : 'btn-secondary-alpha') + ' px-4 py-2 rounded-lg text-xs">📄 Gerar PDF</button></div>'
+            + '<div class="flex flex-wrap gap-2"><button onclick="AlphaDocIgreja.pdf()" class="' + (people.length ? 'btn-primary-alpha' : 'btn-secondary-alpha') + ' px-4 py-2 rounded-lg text-xs">📄 Gerar PDF</button><button onclick="AlphaDocIgreja.wa(this)" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#16a34a">💬 Enviar pelo WhatsApp</button></div></div>'
             + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Bagagens extras (opcional)</label><input type="number" min="0" step="1" value="' + esc(T(s.extraBags)) + '" placeholder="Ex.: 3" onchange="AlphaDocIgreja.set(\'extraBags\', this.value)" class="w-full ' + inp + '"></div>'
             + '<div class="sm:col-span-2"><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Observação das bagagens (opcional)</label><input type="text" maxlength="200" value="' + esc(T(s.extraBagsObs)) + '" placeholder="Ex.: 2 cases de instrumento de 23 kg + 1 bag de 32 kg" onchange="AlphaDocIgreja.set(\'extraBagsObs\', this.value)" class="w-full ' + inp + '"></div></div>'
             + '<div class="mt-3"><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Observações sobre os aéreos (opcional)</label><textarea rows="2" maxlength="600" placeholder="Ex.: a banda precisa chegar até 10h da manhã; voltar no voo do fim da tarde" onchange="AlphaDocIgreja.set(\'aereoObs\', this.value)" class="w-full bg-alpha-card border border-alpha-border rounded-lg px-2 py-2 text-xs text-alpha-title">' + esc(T(s.aereoObs)) + '</textarea></div>'
@@ -22065,7 +22104,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const NOVIDADES = [
         {
             id: '2026-12-28-doc-igreja-equipe-rooming', data: '2026-12-28', titulo: 'PDF da equipe + rooming list para a igreja', para: ['admin', 'colab'],
-            texto: 'Na aba Logística & Equipe de cada evento, depois de escalar a equipe, tem o quadro "✈️ Documento para a igreja". Ele gera um PDF só com os dados da equipe (nome, função, CPF, nascimento e WhatsApp) para a igreja comprar os aéreos e, no mesmo documento, a rooming list dos quartos. Dá para informar também quantas bagagens extras a banda vai precisar e observações sobre os aéreos, como "a banda precisa chegar até 10h" (opcionais).'
+            texto: 'Na aba Logística & Equipe de cada evento, depois de escalar a equipe, tem o quadro "✈️ Documento para a igreja". Ele gera um PDF só com os dados da equipe (nome, função, CPF, nascimento e WhatsApp) para a igreja comprar os aéreos e, no mesmo documento, a rooming list dos quartos. Tem também o botão "💬 Enviar pelo WhatsApp", que manda o PDF para a igreja. Dá para informar também quantas bagagens extras a banda vai precisar e observações sobre os aéreos, como "a banda precisa chegar até 10h" (opcionais).'
         },
         {
             id: '2026-12-28-contrato-juliane', data: '2026-12-28', titulo: 'Contrato da Juliane Nogueira revisado', para: ['admin'],
