@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-rotas361-->
-    <script>window.ALPHA_BUILD = '20261228-rotas361';</script>
+    <!--ALPHA_BUILD:20261228-pend362-->
+    <script>window.ALPHA_BUILD = '20261228-pend362';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -9425,7 +9425,7 @@ window.addEventListener('load', () => {
         };
 
         // menu lateral
-        const place = () => { if (document.getElementById('side-central')) return; const ev = document.getElementById('side-events') || document.getElementById('side-home'); if (!ev) return; const b = document.createElement('button'); b.id = 'side-central'; b.onclick = () => app.openCentral('alertas'); b.className = ev.className; b.innerHTML = '<span>🎛️</span> <span>Alertas e Pendências</span>'; ev.parentNode.insertBefore(b, ev.nextSibling); };
+        const place = () => { if (document.getElementById('side-central')) return; const ev = document.getElementById('side-events') || document.getElementById('side-home'); if (!ev) return; const b = document.createElement('button'); b.id = 'side-central'; b.onclick = () => app.openCentral('eventos'); b.className = ev.className; b.innerHTML = '<span>🎛️</span> <span>Alertas e Pendências</span>'; ev.parentNode.insertBefore(b, ev.nextSibling); };
         /* v8400: Calendário no menu (saiu de dentro da Central) */
         const placeCal = () => {
             const cen = document.getElementById('side-central'); if (!cen) return; let c = document.getElementById('side-calendar');
@@ -9436,7 +9436,7 @@ window.addEventListener('load', () => {
         };
         placeCal(); setInterval(placeCal, 700);
         place(); setInterval(place, 2000);
-        app.openCentral = function (tab) { CEN.tab = tab || (CEN.tab === 'calendario' || CEN.tab === 'painel' ? 'alertas' : CEN.tab); this.view = 'central'; this.sidebarActive = CEN.tab === 'calendario' ? 'calendar' : 'central'; this.activeItemId = null; this.activeShowId = null; this.render(); };
+        app.openCentral = function (tab) { CEN.tab = tab || (CEN.tab === 'calendario' || CEN.tab === 'painel' ? 'eventos' : CEN.tab); this.view = 'central'; this.sidebarActive = CEN.tab === 'calendario' ? 'calendar' : 'central'; this.activeItemId = null; this.activeShowId = null; this.render(); };
         app.cenSet = function (k, v) { CEN[k] = v; app.render(); };
         app.cenGo = function (pid, sid, target, artistId) {
             if (target === 'checklist') { app.openChecklist(pid, sid); return; }
@@ -9451,12 +9451,12 @@ window.addEventListener('load', () => {
     }
 
     /* ---------- Central: alertas | painel | calendário ---------- */
-    const CEN = { tab: 'alertas', mode: (function () { try { return localStorage.getItem('alpha_calMode') === 'completo' ? 'completo' : 'eventos'; } catch (e) { return 'eventos'; } })(), cal: 'mes', cur: new Date(), f: { tour: '', resp: '', cat: '', prio: '', prazo: '' }, c: { cat: '', tour: '' } };
+    const CEN = { tab: 'eventos', mode: (function () { try { return localStorage.getItem('alpha_calMode') === 'completo' ? 'completo' : 'eventos'; } catch (e) { return 'eventos'; } })(), cal: 'mes', cur: new Date(), f: { tour: '', resp: '', cat: '', prio: '', prazo: '' }, c: { cat: '', tour: '' } };
     const sel = (id, opts, val, onch) => '<select onchange="' + onch + '" style="background:var(--card-hover);color:var(--titulo)" class="border border-alpha-border rounded px-2 py-1.5 text-xs max-w-[190px]">' + opts.map(o => '<option value="' + esc(o[0]) + '" ' + (String(o[0]) === String(val) ? 'selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
     function renderCentral() {
         if (CEN.tab === 'painel') CEN.tab = 'alertas';   /* v8400: a lista de eventos fica só no Painel Geral */
-        const tabs = [['alertas', '🚨 Alertas'], ['historico', '⏰ Pendências adiadas']];
-        const body = CEN.tab === 'historico' ? (window.__alphaPendHistory ? window.__alphaPendHistory() : '') : CEN.tab === 'painel' ? tabPainel() : CEN.tab === 'calendario' ? tabCal() : tabAlertas();
+        const tabs = [['eventos', '📋 Pendências por evento'], ['alertas', '🚨 Alertas'], ['historico', '⏰ Pendências adiadas']];
+        const body = CEN.tab === 'eventos' ? (window.__alphaPendEventos ? window.__alphaPendEventos() : '') : CEN.tab === 'historico' ? (window.__alphaPendHistory ? window.__alphaPendHistory() : '') : CEN.tab === 'painel' ? tabPainel() : CEN.tab === 'calendario' ? tabCal() : tabAlertas();
         if (CEN.tab === 'calendario') return '<div class="mb-4 bg-alpha-card border border-alpha-border rounded-2xl p-4"><span class="text-xs font-extrabold uppercase text-alpha-gray">Alpha Produções</span><h2 class="text-2xl font-extrabold text-alpha-title">📅 Calendário</h2></div>' + body;
         return '<div class="mb-4 bg-alpha-card border border-alpha-border rounded-2xl p-4"><span class="text-xs font-extrabold uppercase text-alpha-gray">Alpha Produções</span><h2 class="text-2xl font-extrabold text-alpha-title">🔔 Alertas e Pendências</h2>' +
             '<div class="flex flex-wrap gap-2 mt-3">' + tabs.map(t => '<button onclick="app.cenSet(\'tab\',\'' + t[0] + '\')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm ' + (CEN.tab === t[0] ? 'btn-primary-alpha' : 'btn-secondary-alpha') + '">' + t[1] + '</button>').join('') + '</div></div>' + body;
@@ -12178,6 +12178,37 @@ window.__alphaCrmOn = false;
         const art = !!it.artistId;
         // ---- status do evento
         if (s.status === 'A Confirmar' || s.status === 'Confirmado') add('Cachê e contrato', 'status', 'Evento confirmado no sistema', { done: s.status === 'Confirmado', prio: 1, info: 'Status atual: ' + s.status });
+        // ---- v-pend: tudo que um evento de artista precisa ter (feito = já está no cadastro; o resto fica em pendências)
+        if (art) {
+            const sp0 = s.specs || {}, cd0 = s.contractData || {}, dj0 = s.djMotheSpecs || {};
+            const hora = T(sp0.horarioShow) || T(dj0.showTime) || T(cd0.hora);
+            const resp = T(sp0.produtorLocal) || T(s.produtorLocal) || T(cd0.contatoNome);
+            const fone = T(sp0.telefoneLocal) || T(s.telefoneLocal) || T(cd0.telefone);
+            const D = 'Dados do evento';
+            add(D, 'p|data', 'Data do evento', { done: /^\d{4}-\d{2}-\d{2}/.test(s.date || ''), prio: 1, info: fmtD(s.date) || 'Sem data' });
+            add(D, 'p|hora', 'Horário de início do evento', { done: !!hora, prio: 1, info: hora ? 'Início às ' + hora : 'Pedir o horário de início à igreja' });
+            add(D, 'p|local', 'Nome do local / igreja', { done: !isPlaceholder(s.venue), info: T(s.venue) || 'Pedir o nome do local' });
+            add(D, 'p|endereco', 'Endereço do evento', { done: !!T(s.address), prio: 1, info: T(s.address) || 'Pedir o endereço completo' });
+            add(D, 'p|cidade', 'Cidade do evento', { done: !!T(s.city), info: T(s.city) || 'Pedir a cidade' });
+            add(D, 'p|contato', 'Contato responsável no local (nome e WhatsApp)', { done: !!(resp && fone), prio: 1, info: [resp, fone].filter(Boolean).join(' • ') || 'Pedir nome e WhatsApp do responsável' });
+            const C = 'Cronograma do dia';
+            const ds0 = (s.daysheet || []).filter(d => T(d.activity) && !I.is('ds', I.ds, I.kDs(d)));
+            add(C, 'p|crono', 'Cronograma do evento recebido', { done: ds0.length > 0, prio: 1, info: ds0.length ? ds0.length + ' atividade' + (ds0.length > 1 ? 's' : '') + ' no cronograma' : 'Pedir à igreja o cronograma do evento' });
+            const psd = ds0.find(d => /passagem|soundcheck/i.test(d.activity));
+            const ps = T(sp0.passagemSom) || (psd ? (T(psd.time) || 'no cronograma') : '');
+            add(C, 'p|passagem', 'Horário da passagem de som', { done: !!ps, prio: 1, info: ps ? 'Passagem de som: ' + ps : 'Combinar o horário da passagem de som' });
+            const ro = ((window.app && app.artistsRoster) || []).find(r => r && r.id === it.artistId) || {};
+            const ufBanda = T(ro.homeUf).toUpperCase(), ufEv = (T(s.stateUf || s.state || s.uf) || (/-\s*([A-Z]{2})\s*$/.exec(T(s.city)) || [])[1] || '').toUpperCase();
+            const hotelOk = (s.hotelsList || []).some(h => h && !isPlaceholder(h.name)) || !isPlaceholder((s.hotelInfo || {}).name);
+            const voos = (s.flights || []).filter(f => f && (T(f.route) || T(f.flightNo) || T(f.passenger)));
+            if (voos.length || hotelOk || (ufBanda && ufEv && ufBanda !== ufEv)) {
+                const V = 'Logística';
+                if (!hotelOk) add(V, 'p|hotel', 'Hospedagem da banda reservada', { prio: 1, info: 'Agenda fora da cidade da banda. Se não precisar de hotel, marque "não se aplica".' });
+                if (!voos.length) add(V, 'p|aereo', 'Passagens aéreas compradas', { prio: 1, info: 'Se a ida for de carro ou van, marque "não se aplica".' });
+                if (voos.length && !(s.groundTransfers || []).some(g => g && (T(g.driverName) || T(g.companyName) || T(g.routeText)))) add(V, 'p|transfer', 'Transporte local (aeroporto, hotel e igreja)', { prio: 2, info: 'Cadastrar motorista ou van que busca a banda' });
+                const ml = s.meals || {}; add(V, 'p|alim', 'Alimentação da banda combinada', { done: Object.keys(ml).some(k => ml[k] && ml[k].on), info: 'Café, almoço, lanche e jantar' });
+            }
+        }
         // ---- cachê / contrato (artistas)
         const af = s.artistFinancials;
         if (art && af) {
@@ -12191,8 +12222,11 @@ window.__alphaCrmOn = false;
                 const tx = isAll(p.v) ? 'Receber o cachê de ' + brl(p.v) : p.kind === 'sinal' ? 'Receber o sinal de ' + brl(p.v) : p.kind === 'saldo' ? 'Receber o saldo de ' + brl(p.v) : 'Receber parcela ' + p.n + ' de ' + brl(p.v);
                 add('Cachê e contrato', p.src, tx, { done: p.paid, due: p.due, prio: p.kind === 'sinal' || isAll(p.v) ? 1 : 2, info: p.due ? 'Vencimento ' + fmtD(p.due) : '' });
             });
+            const rc = af.receipts || {};
+            pays.forEach(p => { if (!p.paid) return; const k = p.kind === 'parcela' ? 'p' + (p.n - 1) : p.kind; const nm = isAll(p.v) ? 'do pagamento' : p.kind === 'sinal' ? 'do sinal' : p.kind === 'saldo' ? 'do saldo' : 'da parcela ' + p.n;
+                add('Cachê e contrato', 'comp|' + k, 'Comprovante ' + nm + ' anexado', { done: (rc[k] || []).length > 0, info: 'Anexar em Cachê → Comprovantes' }); });
             const cd = s.contractData || {};
-            if (Object.keys(cd).some(k => T(cd[k]))) add('Cachê e contrato', 'contrato', 'Contrato assinado pelas duas partes', { prio: 1, info: T(cd.contratante || cd.contractorName || cd.nome || '') ? 'Contratante: ' + T(cd.contratante || cd.contractorName || cd.nome) : '' });
+            if (!/^n/i.test(T(cd.precisaContrato))) add('Cachê e contrato', 'contrato', 'Contrato assinado pelas duas partes (anexado)', { prio: 1, done: !!(s.serviceContract && s.serviceContract.data), info: T(cd.contratante || cd.contractorName || cd.nome || '') ? 'Contratante: ' + T(cd.contratante || cd.contractorName || cd.nome) : 'Anexar o contrato assinado no evento' });
         }
         // ---- show do DJ (som, LED, pista etc.)
         const dj = it.artistId === 'art_dj_mothe' ? s.djMotheSpecs : null;
@@ -12213,7 +12247,7 @@ window.__alphaCrmOn = false;
         }
         // ---- alimentação
         const meals = s.meals || {};
-        Object.keys(MEALS).forEach(k => { const m = meals[k]; if (m && m.on) add('Alimentação', 'meal|' + k, MEALS[k] + ' combinado', { info: [T(m.place), T(m.time) ? 'às ' + m.time : '', T(m.notes)].filter(Boolean).join(' • ') }); });
+        Object.keys(MEALS).forEach(k => { const m = meals[k]; if (m && m.on) add('Alimentação', 'meal|' + k, MEALS[k] + ' combinado', { done: art, info: [T(m.place), T(m.time) ? 'às ' + m.time : '', T(m.notes)].filter(Boolean).join(' • ') }); });
         if (!art) (s.hospitalityRooms || []).forEach((rm, ri) => (rm.items || []).forEach((x, i) => { if (T(x.item) && !I.is('room', I.room, I.kRoom(x))) add('Alimentação', 'hosp|' + (rm.id || ri) + '|' + i, (T(x.item)) + (T(rm.name) ? ' — ' + T(rm.name) : ''), { done: !!x.ready, info: [T(x.type), T(x.notes)].filter(Boolean).join(' • ') }); }));
         // ---- fornecedores
         if (!art) try {
@@ -12244,17 +12278,17 @@ window.__alphaCrmOn = false;
         }));
         // ---- logística
         (s.flights || []).forEach((f, i) => { if ((T(f.passenger) || T(f.route) || T(f.flightNo)) && !I.is('fl', I.fl, I.kFl(f))) add('Logística', 'voo|' + i, 'Passagem de ' + (T(f.passenger) || 'passageiro') + (T(f.route) ? ' — ' + T(f.route) : ''), { done: !!(f.ticketData && Object.keys(f.ticketData).length), info: [fmtD(f.date), T(f.time), T(f.flightNo)].filter(Boolean).join(' • ') }); });
-        (s.hotelsList || []).forEach((h, i) => { if (!isPlaceholder(h.name) && !I.is('ht', I.ht, I.kHt(h))) add('Logística', 'hotel|' + i, 'Hospedagem: ' + T(h.name), { info: [T(h.address), T(h.phone)].filter(Boolean).join(' • ') }); });
-        (s.groundTransfers || []).forEach((g, i) => { const nm = T(g.driverName) || T(g.companyName); if ((nm || T(g.routeText)) && !(T(g.vanPlate) && I.is('gt', I.gt, I.kGt(g)))) add('Logística', 'transp|' + i, 'Transporte' + (T(g.type) ? ' (' + T(g.type) + ')' : '') + (nm ? ' — ' + nm : ''), { info: [T(g.vanPlate), T(g.phone), T(g.routeText)].filter(Boolean).join(' • ') }); });
-        const crew = (s.assignedCrewIds || []).filter(x => !I.crew.has(x)).length; if (crew) add('Logística', 'equipe', 'Equipe escalada confirmada (' + crew + ' pessoa' + (crew > 1 ? 's' : '') + ')', {});
+        (s.hotelsList || []).forEach((h, i) => { if (!isPlaceholder(h.name) && !I.is('ht', I.ht, I.kHt(h))) add('Logística', 'hotel|' + i, 'Hospedagem: ' + T(h.name), { done: art, info: [T(h.address), T(h.phone)].filter(Boolean).join(' • ') }); });
+        (s.groundTransfers || []).forEach((g, i) => { const nm = T(g.driverName) || T(g.companyName); if ((nm || T(g.routeText)) && !(T(g.vanPlate) && I.is('gt', I.gt, I.kGt(g)))) add('Logística', 'transp|' + i, 'Transporte' + (T(g.type) ? ' (' + T(g.type) + ')' : '') + (nm ? ' — ' + nm : ''), { done: art, info: [T(g.vanPlate), T(g.phone), T(g.routeText)].filter(Boolean).join(' • ') }); });
+        const crew = (s.assignedCrewIds || []).filter(x => !I.crew.has(x)).length; if (crew) add('Logística', 'equipe', 'Equipe escalada confirmada (' + crew + ' pessoa' + (crew > 1 ? 's' : '') + ')', { done: art });
         // ---- cronograma
-        { const ds = (s.daysheet || []).filter(d => T(d.activity) && !I.is('ds', I.ds, I.kDs(d))); if (ds.length) { const ok = ds.filter(d => d.status === 'Concluído').length; add('Cronograma do dia', 'cronograma', 'Cronograma do dia pronto e conferido', { done: ok === ds.length, info: ds.length + ' atividade' + (ds.length > 1 ? 's' : '') + ' • ' + ok + ' concluída' + (ok === 1 ? '' : 's') }); } }
+        if (!art) { const ds = (s.daysheet || []).filter(d => T(d.activity) && !I.is('ds', I.ds, I.kDs(d))); if (ds.length) { const ok = ds.filter(d => d.status === 'Concluído').length; add('Cronograma do dia', 'cronograma', 'Cronograma do dia pronto e conferido', { done: ok === ds.length, info: ds.length + ' atividade' + (ds.length > 1 ? 's' : '') + ' • ' + ok + ' concluída' + (ok === 1 ? '' : 's') }); } }
         // ---- ficha técnica
         const sp = s.specs || {};
         if (T(sp.alvaraStatus) && !(I.spec.alvaraStatus && I.spec.alvaraStatus.has(T(sp.alvaraStatus)))) add('Ficha técnica', 'alvara', 'Alvará / licenças: ' + T(sp.alvaraStatus), { done: /aprov|liber|ok|emitid|regular/i.test(sp.alvaraStatus), prio: 1 });
         if (T(sp.energiaPalco) && !(I.spec.energiaPalco && I.spec.energiaPalco.has(T(sp.energiaPalco)))) add('Ficha técnica', 'energia', 'Energia do palco: ' + T(sp.energiaPalco), {});
-        if ((T(sp.horarioAbertura) || T(sp.horarioShow)) && !(I.spec.horarioShow && I.spec.horarioShow.has(T(sp.horarioShow)) && I.spec.horarioAbertura && I.spec.horarioAbertura.has(T(sp.horarioAbertura)))) add('Ficha técnica', 'horarios', 'Horários confirmados com o local', { info: [T(sp.horarioAbertura) ? 'Abertura ' + sp.horarioAbertura : '', T(sp.horarioShow) ? 'Show ' + sp.horarioShow : ''].filter(Boolean).join(' • ') });
-        if ((T(sp.produtorLocal) || T(sp.telefoneLocal)) && !(I.spec.produtorLocal && I.spec.produtorLocal.has(T(sp.produtorLocal)))) add('Ficha técnica', 'contato', 'Contato local confirmado', { info: [T(sp.produtorLocal), T(sp.telefoneLocal)].filter(Boolean).join(' • ') });
+        if (!art && (T(sp.horarioAbertura) || T(sp.horarioShow)) && !(I.spec.horarioShow && I.spec.horarioShow.has(T(sp.horarioShow)) && I.spec.horarioAbertura && I.spec.horarioAbertura.has(T(sp.horarioAbertura)))) add('Ficha técnica', 'horarios', 'Horários confirmados com o local', { info: [T(sp.horarioAbertura) ? 'Abertura ' + sp.horarioAbertura : '', T(sp.horarioShow) ? 'Show ' + sp.horarioShow : ''].filter(Boolean).join(' • ') });
+        if (!art && (T(sp.produtorLocal) || T(sp.telefoneLocal)) && !(I.spec.produtorLocal && I.spec.produtorLocal.has(T(sp.produtorLocal)))) add('Ficha técnica', 'contato', 'Contato local confirmado', { info: [T(sp.produtorLocal), T(sp.telefoneLocal)].filter(Boolean).join(' • ') });
         if (T(sp.observacoes) && !(I.spec.observacoes && I.spec.observacoes.has(T(sp.observacoes)))) add('Ficha técnica', 'obs', 'Observação anotada: ' + T(sp.observacoes).slice(0, 90), { info: T(sp.observacoes).length > 90 ? T(sp.observacoes) : '' });
         const rb = s.riderBlocks || {};
         if (T(rb.audio) && !I.rider.has('audio|' + T(rb.audio))) add('Ficha técnica', 'rider-a', 'Rider de áudio atendido', { info: T(rb.audio).slice(0, 160) });
@@ -12302,6 +12336,10 @@ window.__alphaCrmOn = false;
         return changed;
     }
 
+    window.__alphaCkSyncAll = function () {
+        let ch = false; ((window.app && app.data) || []).forEach(it => { if (!it) return; (it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : [])).forEach(s => { if (s) { try { if (sync(it, s)) ch = true; } catch (e) {} } }); });
+        return ch;
+    };
     function start() {
         let tries = 0;
         const iv = setInterval(function () {
@@ -21503,6 +21541,122 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 })();
 </script>
 
+<script id="alpha-pendencias">
+/* ===== alpha-pendencias (dez/2026): PENDÊNCIAS POR EVENTO — em "Alertas e Pendências", cada evento com o que falta resolver com a igreja.
+   Clica no evento e vê a lista. O que já está no cadastro aparece como feito no checklist; o resto fica aqui cobrando. ===== */
+(function () {
+    'use strict';
+    const T = (v) => String(v == null ? '' : v).trim();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const pad = (n) => String(n).padStart(2, '0');
+    const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    const br = (d) => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : 'sem data';
+    const dias = (d) => { if (!/^\d{4}-\d{2}-\d{2}/.test(d || '')) return null; const a = new Date(d.slice(0, 10) + 'T12:00:00'), b = new Date(hoje() + 'T12:00:00'); return Math.round((a - b) / 864e5); };
+    const ORDEM = ['Dados do evento', 'Cronograma do dia', 'Cachê e contrato', 'Logística', 'Alimentação', 'Show do DJ', 'Cerimonial e repertório', 'Ficha técnica', 'Fornecedores', 'Financeiro'];
+    const P = { open: null, art: '', todos: false };
+    let ultimoSync = 0;
+    const aberta = (t) => t && t.status !== 'concluida' && t.cat !== 'Pós-evento';
+    const podeEditar = () => { const p = window.app && app.perm; if (!p) return true; if (p.admin) return true; return !!(p.edit || p.canEdit || (p.__team && p.__team.edit)); };
+    function eventos() {
+        const out = []; const h = hoje();
+        ((window.app && app.data) || []).forEach(it => {
+            if (!it) return;
+            (it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : [])).forEach(s => {
+                if (!s) return;
+                if (/^cancelad/i.test(T(s.status || it.status))) return;
+                if (s.date && s.date.slice(0, 10) < h) return;   /* evento que já passou sai da lista */
+                if (P.art && String(it.artistId || '') !== P.art) return;
+                const pend = (s.checklist || []).filter(aberta);
+                const tot = (s.checklist || []).filter(t => t.cat !== 'Pós-evento').length;
+                out.push({ it: it, s: s, pend: pend, tot: tot });
+            });
+        });
+        return out.sort((a, b) => (a.s.date || '9999').localeCompare(b.s.date || '9999'));
+    }
+    function nomeArtista(it) { const r = ((app.artistsRoster || []).find(a => a && a.id === it.artistId)) || {}; return T(r.name) || T(it.artist) || ''; }
+    function zap(fone) { let d = String(fone || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; }
+    function cartao(e) {
+        const it = e.it, s = e.s, sp = s.specs || {}, cd = s.contractData || {};
+        const key = it.id + '|' + s.id; const ab = P.open === key; const n = e.pend.length; const dd = dias(s.date);
+        const urg = n && dd !== null && dd <= 15;
+        const resp = T(sp.produtorLocal) || T(s.produtorLocal) || T(cd.contatoNome); const fone = T(sp.telefoneLocal) || T(s.telefoneLocal) || T(cd.telefone);
+        const titulo = T(it.title) + (it.kind === 'tour' && T(s.venue) ? ' — ' + T(s.venue) : '');
+        let h = '<div class="border border-alpha-border rounded-xl mb-2 overflow-hidden" style="' + (ab ? 'box-shadow:0 0 0 2px #F5B301' : '') + '">'
+            + '<button type="button" onclick="AlphaPend.abrir(\'' + esc(key) + '\')" class="w-full text-left px-3 py-3 flex items-center gap-3" style="background:var(--card-hover)">'
+            + '<span style="min-width:44px;text-align:center;font-weight:900;font-size:20px;color:' + (n ? (urg ? '#dc2626' : '#d97706') : '#16a34a') + '">' + (n ? n : '✓') + '</span>'
+            + '<span class="flex-1 min-w-0"><span class="block font-extrabold text-alpha-title text-sm">' + esc(titulo) + '</span>'
+            + '<span class="block text-xs text-alpha-muted">' + esc([br(s.date) + (dd !== null ? (dd === 0 ? ' (hoje)' : ' (faltam ' + dd + ' dia' + (dd === 1 ? '' : 's') + ')') : ''), T(s.city), nomeArtista(it)].filter(Boolean).join(' • ')) + '</span>'
+            + '<span class="block text-xs font-bold" style="color:' + (n ? (urg ? '#dc2626' : '#d97706') : '#16a34a') + '">' + (n ? n + ' pendência' + (n > 1 ? 's' : '') + ' a resolver' : 'Tudo resolvido') + (e.tot ? ' • ' + (e.tot - n) + ' de ' + e.tot + ' feitos' : '') + '</span></span>'
+            + '<span class="text-alpha-muted text-lg">' + (ab ? '▴' : '▾') + '</span></button>';
+        if (ab) {
+            h += '<div class="px-3 py-3" style="border-top:1px solid var(--border, #e5e7eb)">';
+            if (resp || fone) h += '<div class="text-xs mb-3"><b>Contato da igreja:</b> ' + esc(resp || '—') + (fone ? ' • <a href="' + esc(zap(fone)) + '" target="_blank" rel="noopener" class="underline font-bold" style="color:#16a34a">💬 ' + esc(fone) + '</a>' : '') + '</div>';
+            if (!n) h += '<p class="text-sm font-bold" style="color:#16a34a">✅ Nenhuma pendência neste evento.</p>';
+            const grupos = {}; e.pend.forEach(t => { (grupos[t.cat] = grupos[t.cat] || []).push(t); });
+            Object.keys(grupos).sort((a, b) => { const ia = ORDEM.indexOf(a), ib = ORDEM.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).forEach(c => {
+                h += '<div class="text-[11px] font-extrabold uppercase text-alpha-gray mt-2 mb-1">' + esc(c) + '</div>';
+                grupos[c].sort((a, b) => (a.prio || 2) - (b.prio || 2)).forEach(t => {
+                    h += '<div class="flex items-start gap-2 py-2" style="border-bottom:1px dashed var(--border, #e5e7eb)">'
+                        + (podeEditar() ? '<input type="checkbox" title="Marcar como feito" onchange="AlphaPend.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'feito\')" style="width:22px;height:22px;min-width:22px;accent-color:#16a34a;cursor:pointer;margin-top:1px">' : '')
+                        + '<div class="flex-1 min-w-0"><div class="text-sm font-bold text-alpha-title">' + (t.prio === 1 ? '<span style="color:#dc2626">●</span> ' : '') + esc(t.text) + '</div>'
+                        + (t.info ? '<div class="text-xs text-alpha-muted">' + esc(t.info) + '</div>' : '') + (t.due ? '<div class="text-xs text-alpha-muted">Prazo: ' + br(t.due) + '</div>' : '') + '</div>'
+                        + (podeEditar() ? '<button type="button" onclick="AlphaPend.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'na\')" class="text-[11px] underline text-alpha-muted whitespace-nowrap">não se aplica</button>' : '')
+                        + '</div>';
+                });
+            });
+            h += '<div class="flex flex-wrap gap-2 mt-3"><button type="button" onclick="app.cenGo(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'specs\',\'' + esc(it.artistId || '') + '\')" class="btn-secondary-alpha px-3 py-2 rounded-lg text-xs font-bold">📂 Abrir o evento</button>'
+                + '<button type="button" onclick="app.cenGo(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'checklist\')" class="btn-secondary-alpha px-3 py-2 rounded-lg text-xs font-bold">✅ Checklist completo</button></div></div>';
+        }
+        return h + '</div>';
+    }
+    function render() {
+        if (!window.app) return '';
+        if (window.__alphaCkSyncAll && Date.now() - ultimoSync > 20000) {
+            ultimoSync = Date.now();
+            try { if (window.__alphaCkSyncAll() && podeEditar()) { try { app.save(); } catch (e) {} } } catch (e) {}
+        }
+        let L = eventos(); const todos = L.length;
+        if (!P.todos) L = L.filter(e => e.pend.length);
+        const arts = (app.artistsRoster || []).filter(a => a && a.id && ((app.data || []).some(it => it && it.artistId === a.id)));
+        const totalPend = L.reduce((a, e) => a + e.pend.length, 0);
+        let h = '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4">'
+            + '<p class="text-sm text-alpha-text mb-3">Toque em um evento para ver o que falta resolver com a igreja. O que já está no cadastro do evento entra no checklist como <b>feito</b>; aqui ficam só as pendências.</p>'
+            + '<div class="flex flex-wrap items-center gap-2 mb-3">'
+            + '<select onchange="AlphaPend.filtro(\'art\',this.value)" style="background:var(--card-hover);color:var(--titulo)" class="border border-alpha-border rounded px-2 py-1.5 text-xs"><option value="">Todos os artistas</option>' + arts.map(a => '<option value="' + esc(a.id) + '"' + (P.art === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>'
+            + '<label class="text-xs text-alpha-text flex items-center gap-1"><input type="checkbox" onchange="AlphaPend.filtro(\'todos\',this.checked)"' + (P.todos ? ' checked' : '') + '> mostrar também os eventos sem pendência</label>'
+            + '<span class="text-xs font-bold text-alpha-muted ml-auto">' + L.length + ' evento' + (L.length === 1 ? '' : 's') + ' • ' + totalPend + ' pendência' + (totalPend === 1 ? '' : 's') + '</span></div>';
+        if (!L.length) h += '<p class="text-sm text-alpha-muted py-6 text-center">' + (todos ? '✅ Nenhum evento com pendência.' : 'Nenhum evento futuro.') + '</p>';
+        L.forEach(e => { h += cartao(e); });
+        return h + '</div>';
+    }
+    window.__alphaPendEventos = render;
+    /* mantém o checklist de todos os eventos em dia com o cadastro, mesmo sem abrir esta tela */
+    setInterval(function () {
+        try {
+            if (!window.app || !app.perm || !window.__alphaCkSyncAll || !podeEditar() || app.__viewAs) return;
+            const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+            if (Date.now() - ultimoSync < 60000) return; ultimoSync = Date.now();
+            if (window.__alphaCkSyncAll()) app.save();
+        } catch (e) {}
+    }, 30000);
+    window.AlphaPend = {
+        abrir: function (k) { P.open = P.open === k ? null : k; try { app.render(); } catch (e) {} },
+        filtro: function (k, v) { P[k] = v; try { app.render(); } catch (e) {} },
+        feito: function (pid, sid, id, modo) {
+            if (!podeEditar()) return;
+            const it = (app.data || []).find(x => x && String(x.id) === String(pid)); if (!it) return;
+            const s = it.kind === 'tour' ? (it.shows || []).find(x => x && String(x.id) === String(sid)) : it.show; if (!s) return;
+            const t = (s.checklist || []).find(x => x.id === id); if (!t) return;
+            t.status = 'concluida'; t.manual = true;
+            const quem = (function () { try { const u = window.firebaseAuth && window.firebaseAuth.currentUser; return (u && (u.displayName || u.email)) || 'usuário'; } catch (e) { return 'usuário'; } })();
+            (t.hist = t.hist || []).push({ at: Date.now(), by: quem, txt: modo === 'na' ? 'marcada como "não se aplica" em Pendências' : 'marcada como feita em Pendências' });
+            if (modo === 'na') t.notes = (T(t.notes) ? T(t.notes) + ' • ' : '') + 'Não se aplica';
+            try { app.saveWithFeedback ? app.saveWithFeedback() : app.save(); } catch (e) {}
+            try { app.render(); } catch (e) {}
+        }
+    };
+})();
+</script>
 <script id="alpha-rotas">
 /* ===== alpha-rotas: 🛣️ DESLOCAMENTOS NO ROADMAP — distância (km) e tempo médio de cada trecho
    Para cada evento de artista, monta os trechos que a banda percorre:
@@ -21688,6 +21842,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-28-pendencias-por-evento', data: '2026-12-28', titulo: 'Pendências por evento', para: ['admin', 'colab'],
+            texto: 'Em "Alertas e Pendências" agora tem a aba "Pendências por evento": cada evento aparece com quantas coisas faltam resolver com a igreja. Toque no evento e veja a lista: cronograma, passagem de som, comprovante do sinal, saldo, contrato, hotel, aéreo e o que mais faltar, com o WhatsApp do contato da igreja. O que já veio no cadastro (data, horário, endereço, contato) entra no checklist como feito sozinho. Resolveu? Marque o quadradinho. Não precisa? Toque em "não se aplica".'
+        },
         {
             id: '2026-12-28-roadmap-deslocamentos', data: '2026-12-28', titulo: 'Roadmap com distância e tempo de viagem', para: ['admin', 'colab'],
             texto: 'O roadmap agora mostra cada deslocamento da banda com a distância em km e o tempo médio: da casa da banda até o aeroporto, do aeroporto de chegada até o hotel e a igreja, ou direto da casa até o evento quando não tem voo. Com van cadastrada, o tempo já é de van. Para a saída ficar exata, preencha o novo campo "Endereço de saída da banda" no cadastro de cada artista.'
