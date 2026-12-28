@@ -14838,6 +14838,53 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(() => f.remove(), 2000); }, 600);
         }
     };
+    /* ===== PDF para a igreja: dados da equipe (compra do aéreo) + rooming list no mesmo documento ===== */
+    function docIgreja(it, s) {
+        const people = assigned(it, s); const a = artOf(it); const r = ensureR(it, s);
+        const hotels = (s.hotelsList || []).filter(h => T(h.name)); const h = hotels[r.hotelIdx || 0] || hotels[0];
+        const bags = T(s.extraBags);
+        const cel = (v) => esc(T(v) || '—');
+        const linhas = people.map((m, i) => '<tr><td class="c">' + (i + 1) + '</td><td><b>' + cel(m.name) + '</b></td><td>' + cel(m.role) + '</td><td class="m">' + cel(m.cpf) + '</td><td class="m">' + (T(m.birth) ? br(m.birth) : '—') + '</td><td class="m">' + cel(m.whatsapp) + '</td></tr>').join('');
+        const falta = people.filter(m => !T(m.cpf) || !T(m.birth)).map(m => esc(m.name));
+        const by = (id) => people.find(m => String(m.id) === String(id));
+        let nq = 0; const quartos = r.rooms.filter(q => (q.ids || []).length).map(q => { nq++; return '<div class="q"><div class="qh">Quarto ' + nq + ' — ' + esc(roomLabel(q)) + '</div>' + q.ids.map(id => { const m = by(id); return m ? '<div class="qp">• ' + esc(m.name) + '</div>' : ''; }).join('') + '</div>'; }).join('');
+        const sem = people.filter(m => roomOfPerson(r, m.id) < 0);
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Equipe e rooming list - ' + esc(T(it.title)) + '</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#18181b;font-size:12px;margin:0}'
+            + '.top{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #F5B301;padding-bottom:10px;margin-bottom:14px}.top img{height:44px}h1{font-size:17px;margin:0}h2{font-size:13px;margin:18px 0 8px;background:#111827;color:#F5B301;padding:7px 10px;border-radius:6px}'
+            + '.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}.info b{color:#111}table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#f3f4f6;text-align:left;padding:6px;border:1px solid #d1d5db;font-size:10.5px;text-transform:uppercase}td{padding:6px;border:1px solid #e5e7eb}td.c{text-align:center;width:28px}td.m{white-space:nowrap}'
+            + '.box{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:8px}.q{border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;margin-bottom:6px;break-inside:avoid}.qh{font-weight:800;margin-bottom:3px}.qp{padding-left:4px}.av{color:#b45309;font-size:11px;margin-top:6px}.foot{margin-top:18px;color:#8b8b90;font-size:10px;text-align:center}</style></head><body>'
+            + '<div class="top"><div><h1>Equipe para compra de aéreos e rooming list</h1><div>' + esc(T(it.title)) + (a ? ' • ' + esc(a.name) : '') + '</div></div><img src="' + location.origin + '/logo-alpha.png" onerror="this.remove()"></div>'
+            + '<div class="info"><div><b>Evento:</b> ' + cel(it.title) + '</div><div><b>Data:</b> ' + (br(s.date) || '—') + '</div><div><b>Cidade:</b> ' + cel(s.city) + '</div><div><b>Local:</b> ' + cel(s.venue) + '</div>'
+            + '<div><b>Total de pessoas:</b> ' + people.length + '</div><div><b>Bagagens extras:</b> ' + (bags ? esc(bags) : 'nenhuma informada') + '</div></div>'
+            + '<h2>✈️ DADOS DA EQUIPE PARA COMPRA DAS PASSAGENS (' + people.length + ')</h2>'
+            + (people.length ? '<table><thead><tr><th>#</th><th>Nome completo</th><th>Função</th><th>CPF</th><th>Nascimento</th><th>WhatsApp</th></tr></thead><tbody>' + linhas + '</tbody></table>' : '<p>Nenhuma pessoa escalada.</p>')
+            + (bags ? '<div class="box"><b>🧳 Bagagens extras necessárias:</b> ' + esc(bags) + (T(s.extraBagsObs) ? ' — ' + esc(s.extraBagsObs) : '') + '</div>' : '')
+            + (falta.length ? '<div class="av">⚠️ Faltam CPF ou data de nascimento de: ' + falta.join(', ') + '</div>' : '')
+            + '<h2>🛏️ ROOMING LIST</h2><div class="info" style="margin-bottom:8px"><div><b>Hotel:</b> ' + (h ? esc(T(h.name)) : 'a definir') + '</div><div><b>Check-in:</b> ' + (br(r.checkin) || '—') + ' &nbsp; <b>Check-out:</b> ' + (br(r.checkout) || '—') + '</div></div>'
+            + (quartos || '<p>Quartos ainda não divididos.</p>') + (sem.length ? '<div class="q"><div class="qh">Sem quarto definido</div>' + sem.map(m => '<div class="qp">• ' + esc(m.name) + '</div>').join('') + '</div>' : '')
+            + (nq ? '<div style="margin-top:6px"><b>Total:</b> ' + (people.length - sem.length) + ' pessoa' + (people.length - sem.length === 1 ? '' : 's') + ' em ' + nq + ' quarto' + (nq === 1 ? '' : 's') + '.</div>' : '')
+            + '<div class="foot">Alpha Produções • alphaproducoes.app.br • gerado em ' + new Date().toLocaleString('pt-BR') + '</div></body></html>';
+    }
+    window.AlphaDocIgreja = {
+        set(k, v) { const { it, s } = ctx(); if (!s) return; s[k] = v; save(); },
+        pdf() {
+            const { it, s } = ctx(); if (!it || !s) return;
+            if (!assigned(it, s).length) return alert('Primeiro escale a equipe deste evento (aba Logística & Equipe).');
+            const html = docIgreja(it, s);
+            const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+            f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+            setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(() => f.remove(), 3000); }, 900);
+        }
+    };
+    function igrejaCard(it, s) {
+        if (!it || !it.artistId) return '';
+        const people = assigned(it, s); const inp = 'h-9 bg-alpha-card border border-alpha-border rounded-lg px-2 text-xs text-alpha-title';
+        return '<div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mt-6"><div class="flex flex-wrap items-start justify-between gap-3 mb-3"><div><h4 class="text-sm font-extrabold text-alpha-title uppercase">✈️ Documento para a igreja: equipe + rooming list</h4><p class="text-xs text-alpha-muted">Um PDF só com os dados da equipe escalada (nome, CPF, nascimento, WhatsApp) para a compra dos aéreos e a rooming list dos quartos.</p></div>'
+            + '<button onclick="AlphaDocIgreja.pdf()" class="' + (people.length ? 'btn-primary-alpha' : 'btn-secondary-alpha') + ' px-4 py-2 rounded-lg text-xs">📄 Gerar PDF</button></div>'
+            + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Bagagens extras (opcional)</label><input type="number" min="0" step="1" value="' + esc(T(s.extraBags)) + '" placeholder="Ex.: 3" onchange="AlphaDocIgreja.set(\'extraBags\', this.value)" class="w-full ' + inp + '"></div>'
+            + '<div class="sm:col-span-2"><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Observação das bagagens (opcional)</label><input type="text" maxlength="200" value="' + esc(T(s.extraBagsObs)) + '" placeholder="Ex.: 2 cases de instrumento de 23 kg + 1 bag de 32 kg" onchange="AlphaDocIgreja.set(\'extraBagsObs\', this.value)" class="w-full ' + inp + '"></div></div>'
+            + (people.length ? '' : '<p class="text-[11px] text-alpha-muted mt-2">Escale a equipe acima para gerar o documento.</p>') + '</div>';
+    }
     function roomingCard(it, s) {
         const people = assigned(it, s); const hotels = (s.hotelsList || []).filter(h => T(h.name)); const ok = roomsFilled(it, s);
         const r = s.rooming || {}; const nq = (r.rooms || []).filter(q => (q.ids || []).length).length;
@@ -14896,7 +14943,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         if (!app || !app.renderHomeView || !app.renderLogisticsTab || !app.renderArtistFeeAndContractTab) { if (tries < 60) setTimeout(start, 500); return; }
         if (app.__a5800) return; app.__a5800 = true;
         const oH = app.renderHomeView; app.renderHomeView = function () { const h = oH.apply(this, arguments); if (typeof h !== 'string' || (this.filterKind && this.filterKind !== 'all')) return h; let c = ''; try { c = homeCard(); } catch (e) { console.warn('v5800 home', e); } return c + h; };
-        const oL = app.renderLogisticsTab; app.renderLogisticsTab = function (show) { const h = oL.apply(this, arguments); if (typeof h !== 'string') return h; let c = ''; try { const it = this.getActiveParent(); if (it && show) c = roomingCard(it, show); } catch (e) { console.warn('v5800 room', e); } return h + c; };
+        const oL = app.renderLogisticsTab; app.renderLogisticsTab = function (show) { const h = oL.apply(this, arguments); if (typeof h !== 'string') return h; let c = ''; try { const it = this.getActiveParent(); if (it && show) c = roomingCard(it, show) + igrejaCard(it, show); } catch (e) { console.warn('v5800 room', e); } return h + c; };
         const oF = app.renderArtistFeeAndContractTab; app.renderArtistFeeAndContractTab = function (show) { const h = oF.apply(this, arguments); if (typeof h !== 'string') return h; let c = ''; try { c = posCard(this.getActiveParent(), show); } catch (e) { console.warn('v5800 pos', e); } return c + h; };
         app.openAvisos = () => openAviso(true);
         rerender();
@@ -21754,7 +21801,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const resp = T(sp.produtorLocal) || T(s.produtorLocal) || T(cd.contatoNome); const fone = T(sp.telefoneLocal) || T(s.telefoneLocal) || T(cd.telefone);
         const titulo = T(it.title) + (it.kind === 'tour' && T(s.venue) ? ' — ' + T(s.venue) : '');
         let h = '<div class="border border-alpha-border rounded-xl mb-2 overflow-hidden" style="' + (ab ? 'box-shadow:0 0 0 2px #F5B301' : '') + '">'
-            + '<button type="button" onclick="AlphaPend.abrir(\'' + esc(key) + '\')" class="w-full text-left px-3 py-3 flex items-center gap-3" style="background:var(--card-hover)">'
+            + '<button type="button" onclick="AlphaPendEv.abrir(\'' + esc(key) + '\')" class="w-full text-left px-3 py-3 flex items-center gap-3" style="background:var(--card-hover)">'
             + '<span style="min-width:44px;text-align:center;font-weight:900;font-size:20px;color:' + (n ? (urg ? '#dc2626' : '#d97706') : '#16a34a') + '">' + (n ? n : '✓') + '</span>'
             + '<span class="flex-1 min-w-0"><span class="block font-extrabold text-alpha-title text-sm">' + esc(titulo) + '</span>'
             + '<span class="block text-xs text-alpha-muted">' + esc([br(s.date) + (dd !== null ? (dd === 0 ? ' (hoje)' : ' (faltam ' + dd + ' dia' + (dd === 1 ? '' : 's') + ')') : ''), T(s.city), nomeArtista(it)].filter(Boolean).join(' • ')) + '</span>'
@@ -21769,10 +21816,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
                 h += '<div class="text-[11px] font-extrabold uppercase text-alpha-gray mt-2 mb-1">' + esc(c) + '</div>';
                 grupos[c].sort((a, b) => (a.prio || 2) - (b.prio || 2)).forEach(t => {
                     h += '<div class="flex items-start gap-2 py-2" style="border-bottom:1px dashed var(--border, #e5e7eb)">'
-                        + (podeEditar() ? '<input type="checkbox" title="Marcar como feito" onchange="AlphaPend.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'feito\')" style="width:22px;height:22px;min-width:22px;accent-color:#16a34a;cursor:pointer;margin-top:1px">' : '')
+                        + (podeEditar() ? '<input type="checkbox" title="Marcar como feito" onchange="AlphaPendEv.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'feito\')" style="width:22px;height:22px;min-width:22px;accent-color:#16a34a;cursor:pointer;margin-top:1px">' : '')
                         + '<div class="flex-1 min-w-0"><div class="text-sm font-bold text-alpha-title">' + (t.prio === 1 ? '<span style="color:#dc2626">●</span> ' : '') + esc(t.text) + '</div>'
                         + (t.info ? '<div class="text-xs text-alpha-muted">' + esc(t.info) + '</div>' : '') + (t.src === 'p|confirma' && fone ? '<a href="' + esc(zap(fone) + '?text=' + encodeURIComponent(msgConfirma(it, s, resp))) + '" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-1 rounded-lg text-[11px] font-bold text-white" style="background:#16a34a">💬 Enviar mensagem no WhatsApp</a>' : '') + (t.src === 'p|arte' && fone ? '<a href="' + esc(zap(fone) + '?text=' + encodeURIComponent(msgArte(it, s, resp))) + '" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-1 rounded-lg text-[11px] font-bold text-white" style="background:#16a34a">💬 Pedir a arte no WhatsApp</a>' : '') + (t.due ? '<div class="text-xs text-alpha-muted">Prazo: ' + br(t.due) + '</div>' : '') + '</div>'
-                        + (podeEditar() ? '<button type="button" onclick="AlphaPend.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'na\')" class="text-[11px] underline text-alpha-muted whitespace-nowrap">não se aplica</button>' : '')
+                        + (podeEditar() ? '<button type="button" onclick="AlphaPendEv.feito(\'' + esc(it.id) + '\',\'' + esc(s.id) + '\',\'' + esc(t.id) + '\',\'na\')" class="text-[11px] underline text-alpha-muted whitespace-nowrap">não se aplica</button>' : '')
                         + '</div>';
                 });
             });
@@ -21794,8 +21841,8 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         let h = '<div class="bg-alpha-card border border-alpha-border rounded-2xl p-4">'
             + '<p class="text-sm text-alpha-text mb-3">Toque em um evento para ver o que falta resolver com a igreja. O que já está no cadastro do evento entra no checklist como <b>feito</b>; aqui ficam só as pendências.</p>'
             + '<div class="flex flex-wrap items-center gap-2 mb-3">'
-            + '<select onchange="AlphaPend.filtro(\'art\',this.value)" style="background:var(--card-hover);color:var(--titulo)" class="border border-alpha-border rounded px-2 py-1.5 text-xs"><option value="">Todos os artistas</option>' + arts.map(a => '<option value="' + esc(a.id) + '"' + (P.art === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>'
-            + '<label class="text-xs text-alpha-text flex items-center gap-1"><input type="checkbox" onchange="AlphaPend.filtro(\'todos\',this.checked)"' + (P.todos ? ' checked' : '') + '> mostrar também os eventos sem pendência</label>'
+            + '<select onchange="AlphaPendEv.filtro(\'art\',this.value)" style="background:var(--card-hover);color:var(--titulo)" class="border border-alpha-border rounded px-2 py-1.5 text-xs"><option value="">Todos os artistas</option>' + arts.map(a => '<option value="' + esc(a.id) + '"' + (P.art === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>'
+            + '<label class="text-xs text-alpha-text flex items-center gap-1"><input type="checkbox" onchange="AlphaPendEv.filtro(\'todos\',this.checked)"' + (P.todos ? ' checked' : '') + '> mostrar também os eventos sem pendência</label>'
             + '<span class="text-xs font-bold text-alpha-muted ml-auto">' + L.length + ' evento' + (L.length === 1 ? '' : 's') + ' • ' + totalPend + ' pendência' + (totalPend === 1 ? '' : 's') + '</span></div>';
         if (!L.length) h += '<p class="text-sm text-alpha-muted py-6 text-center">' + (todos ? '✅ Nenhum evento com pendência.' : 'Nenhum evento futuro.') + '</p>';
         L.forEach(e => { h += cartao(e); });
@@ -21811,7 +21858,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             if (window.__alphaCkSyncAll()) app.save();
         } catch (e) {}
     }, 30000);
-    window.AlphaPend = Object.assign(window.AlphaPend || {}, {   /* v10004: junta com o aviso diário (go/open/close/toggle) em vez de apagar */
+    window.AlphaPendEv = Object.assign(window.AlphaPend || {}, {   /* v10004: junta com o aviso diário (go/open/close/toggle) em vez de apagar */
         abrir: function (k) { P.open = P.open === k ? null : k; try { app.render(); } catch (e) {} },
         filtro: function (k, v) { P[k] = v; try { app.render(); } catch (e) {} },
         feito: function (pid, sid, id, modo) {
@@ -22014,6 +22061,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-28-doc-igreja-equipe-rooming', data: '2026-12-28', titulo: 'PDF da equipe + rooming list para a igreja', para: ['admin', 'colab'],
+            texto: 'Na aba Logística & Equipe de cada evento, depois de escalar a equipe, tem o quadro "✈️ Documento para a igreja". Ele gera um PDF só com os dados da equipe (nome, função, CPF, nascimento e WhatsApp) para a igreja comprar os aéreos e, no mesmo documento, a rooming list dos quartos. Dá para informar também quantas bagagens extras a banda vai precisar (opcional).'
+        },
         {
             id: '2026-12-28-contrato-juliane', data: '2026-12-28', titulo: 'Contrato da Juliane Nogueira revisado', para: ['admin'],
             texto: 'O contrato modelo da Juliane Nogueira foi atualizado com os 11 ajustes pedidos pelo advogado dela (objeto, duração, equipe de 6 pessoas, rider, transporte, quitação 3 dias antes, cancelamento, força maior, danos, atrasos e alterações por escrito). Os próximos contratos já saem com o texto novo; o antigo ficou guardado.'
