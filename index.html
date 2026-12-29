@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-logoart374-->
-    <script>window.ALPHA_BUILD = '20261228-logoart374';</script>
+    <!--ALPHA_BUILD:20261228-comrec375-->
+    <script>window.ALPHA_BUILD = '20261228-comrec375';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -10015,7 +10015,7 @@ window.addEventListener('load', () => {
             const base = { pid: r.pid, sid: r.sid, isArt: !!it.artistId, title: r.title + (r.city ? ' — ' + r.city : ''), date: s.date || '', artist: r.artist, status: s.status || it.status || '', conf: (s.status || it.status) !== 'A Confirmar' };
             if (s.artistFinancials) {
                 const m = app.getArtistFinMetrics(s), af = m.af; const comm = m.commVal || 0; if (comm <= 0) return;
-                const recFrac = ((s.ownerEarning || {}).received) ? 1 : (m.contracted > 0 ? Math.min(1, (m.received || 0) / m.contracted) : 0);   /* v9890: "Já recebi" no evento = comissão recebida */
+                const recFrac = ((s.ownerEarning || {}).received) ? 1 : 0;   /* dez/2026: só o "Já recebi" marcado conta */   /* v9890: "Já recebi" no evento = comissão recebida */
                 const dates = []; // parcelas ainda não pagas do cachê
                 if (!af.sinalPaid && Number(af.sinalValue || 0) > 0) dates.push([af.sinalDate, Number(af.sinalValue)]);
                 if (af.payMode === 'sinal_parcelas') (af.parcelasMensais || []).forEach(p => { if (!p.paid && Number(p.value || 0) > 0) dates.push([p.dueDate, Number(p.value)]); });
@@ -10215,9 +10215,9 @@ window.addEventListener('load', () => {
                 let comm = 0, commRec = 0, tourRes = 0;
                 if (s.artistFinancials) {
                     const m = app.getArtistFinMetrics(s); comm = m.commVal || 0;
-                    commRec = m.contracted > 0 ? comm * Math.min(1, (m.received || 0) / m.contracted) : 0;
+                    commRec = ((s.ownerEarning || {}).received) ? comm : 0;   /* dez/2026: comissão só conta como recebida quando o Higor marca "Já recebi" no evento */
                 }
-                const oe = s.ownerEarning || {}; const man = Number(oe.value || 0); const earn = man > 0 ? man : comm; const earnPaid = man > 0 ? (oe.received ? man : 0) : (oe.received ? comm : commRec);   /* v9890: "Já recebi" marcado vale mesmo sem valor digitado */
+                const oe = s.ownerEarning || {}; const man = Number(oe.value || 0); const earn = man > 0 ? man : comm; const earnPaid = oe.received ? (man > 0 ? man : comm) : 0;   /* v9890: "Já recebi" marcado vale mesmo sem valor digitado */
                 out.push({
                     pid: d.id, sid: s.id, title: d.title || '', city: d.kind === 'tour' ? (s.city || '') : '', date: s.date || '',
                     artistKey: d.artistId || ('x:' + (d.artist || '')), artist: artName(d), kind: d.kind === 'tour' ? 'Tour' : 'Evento único',
@@ -22103,6 +22103,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
+            id: '2026-12-28-comissao-so-marcada', data: '2026-12-28', titulo: 'Comissão recebida só quando você marcar', para: ['admin'],
+            texto: 'No financeiro, "Já recebida" agora só conta a comissão dos eventos em que você marcou "Já recebi". Antes o sistema calculava sozinho uma parte da comissão a cada sinal pago pela igreja. Nos eventos em que o artista já te repassou a comissão, marque "Já recebi" no evento.'
+        },
+        {
             id: '2026-12-28-doc-igreja-equipe-rooming', data: '2026-12-28', titulo: 'PDF da equipe + rooming list para a igreja', para: ['admin', 'colab'],
             texto: 'Na aba Logística & Equipe de cada evento, depois de escalar a equipe, tem o quadro "✈️ Documento para a igreja". Ele gera um PDF só com os dados da equipe (nome, função, CPF, nascimento e WhatsApp) para a igreja comprar os aéreos e, no mesmo documento, a rooming list dos quartos. Tem também o botão "💬 Enviar pelo WhatsApp", que manda o PDF para a igreja. Dá para informar também quantas bagagens extras a banda vai precisar e observações sobre os aéreos, como "a banda precisa chegar até 10h" (opcionais).'
         },
@@ -22296,7 +22300,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (s.artistFinancials && a && a.getArtistFinMetrics) { try { const m = a.getArtistFinMetrics(s) || {}; contr = Number(m.contracted || 0); rec = Number(m.received || 0); comm = Number(m.commVal || 0); } catch (e) {} }
         const oe = s.ownerEarning || {}; const man = Number(oe.value || 0);
         const earn = it.parceriaId ? 0 : (man > 0 ? man : comm);
-        const earnPaid = man > 0 ? (oe.received ? man : 0) : (oe.received ? comm : (contr > 0 ? comm * Math.min(1, rec / contr) : 0));
+        const earnPaid = oe.received ? (man > 0 ? man : comm) : 0;   /* só o "Já recebi" marcado conta */
         return { contr, rec, comm, earn, earnPaid, dono: dono(it, s) };
     }
     function linhasAlpha() {   /* uma linha por data com ganho da Alpha (admin) */
