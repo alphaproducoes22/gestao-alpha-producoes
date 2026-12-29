@@ -20,9 +20,10 @@ const INSTRUCAO = [
     'Formato exato:',
     '{"localizador":"","companhia":"","passageiros":["NOME COMPLETO"],"ida":[{"de":"GIG","para":"BSB","voo":"LA3456","data":"2027-05-21","saida":"08:15","chegada":"10:05"}],"volta":[{"de":"","para":"","voo":"","data":"","saida":"","chegada":""}]}',
     'Regras:',
-    '- "ida" e "volta" são listas de TRECHOS (cada decolagem é um trecho). Voo com conexão tem 2 ou mais trechos. Se o bilhete for só de ida, "volta" é [].',
+    '- "ida" e "volta" são listas de TRECHOS (cada decolagem é um trecho). Voo com conexão tem 2 ou mais trechos. Se o bilhete for só de ida, "volta" é []. Se o usuário disse que é só volta, coloque os trechos em "volta" e deixe "ida" [].',
     '- "de" e "para": código IATA de 3 letras do aeroporto (GIG, SDU, GRU, CGH, VCP, BSB, CNF, MAO, CGB, REC, SSA, FOR etc.). Se só houver o nome da cidade ou do aeroporto, converta para o código.',
-    '- "voo": código da companhia + número, sem espaço (LA3456, G31234, AD4567).',
+    '- "voo": código da companhia + número, sem espaço (LA3456, G31234, AD4567). Copie o número EXATAMENTE como está no texto, dígito por dígito: nunca encurte, nunca complete, nunca troque dígitos. Voos costumam ter 3 ou 4 dígitos.',
+    '- "saida" e "chegada": copie exatamente os horários que estão no texto para aquele trecho.',
     '- "data": formato AAAA-MM-DD. Datas como "21 MAI" ou "21/05" ficam no ano da emissão ou no próximo, o que fizer sentido.',
     '- "saida" e "chegada": HH:MM em 24 horas.',
     '- "passageiros": nomes completos, um por pessoa, em maiúsculas, sem "SR", "SRA", "ADT", "MR", "MRS".',
@@ -51,6 +52,50 @@ function limpa(o) {
     return { localizador: S(o.localizador, 10).toUpperCase().replace(/[^A-Z0-9]/g, ''), companhia: S(o.companhia, 30), passageiros: pax, ida: L(o.ida), volta: L(o.volta) };
 }
 
+/* ===== CONFERÊNCIA (dez/2026): a IA às vezes erra ou corta o número do voo.
+   Aqui o sistema confere cada número e cada horário com o texto do próprio bilhete, sem IA:
+   - número do voo que não está no texto é corrigido pelo número parecido que está lá (ex.: LA345 → LA3456);
+   - se não der para ter certeza, avisa para conferir aquele trecho. ===== */
+const CIAS = 'LA|JJ|G3|AD|2Z|TP|UA|DL|CM|H2|IB|AF|KL|LH|EK|QR|UX|TK|BA|LX|AZ|XL|4M';
+function voosNoTexto(t) {
+    const out = []; const vis = {};
+    const add = (pre, num, pos) => { num = String(+num); if (num.length < 3) return; const k = num; if (vis[k]) { if (pre && !vis[k].pre) vis[k].pre = pre; return; } vis[k] = { pre: pre || '', num, pos }; out.push(vis[k]); };
+    let m; const r1 = new RegExp('(?:^|[^A-Z0-9])(' + CIAS + ')\\s?-?\\s?(\\d{3,4})(?!\\d)', 'g');
+    while ((m = r1.exec(t))) add(m[1], m[2], m.index);
+    const r2 = /\bvoo\s*(?:n[º°o.]*\s*)?[:\-]?\s*(?:([A-Z0-9]{2})\s?)?(\d{3,4})(?!\d)/gi;
+    while ((m = r2.exec(t))) { const pre = m[1] && new RegExp('^(' + CIAS + ')$').test(m[1].toUpperCase()) ? m[1].toUpperCase() : ''; add(pre, m[2], m.index); }
+    return out.sort((a, b) => a.pos - b.pos);
+}
+function horasNoTexto(t) {
+    const set = {}; let m; const r = /(?:^|[^\d])(\d{1,2})\s?[:hH]\s?(\d{2})(?!\d)/g;
+    while ((m = r.exec(t))) { if (+m[1] < 24 && +m[2] < 60) set[String(+m[1]).padStart(2, '0') + ':' + m[2]] = 1; }
+    return set;
+}
+const PRE_CIA = (c) => { c = String(c || '').toLowerCase(); return /latam|tam/.test(c) ? 'LA' : /gol/.test(c) ? 'G3' : /azul/.test(c) ? 'AD' : /voepass|passaredo/.test(c) ? '2Z' : /tap/.test(c) ? 'TP' : ''; };
+function confere(d, texto) {
+    const T = String(texto || '').toUpperCase(); const C = voosNoTexto(T); const H = horasNoTexto(T); const avisos = [];
+    const trechos = [].concat(d.ida.map((x, k) => ({ x, nome: 'ida, trecho ' + (k + 1) })), d.volta.map((x, k) => ({ x, nome: 'volta, trecho ' + (k + 1) })));
+    const usados = {};
+    trechos.forEach((o, idx) => {
+        const x = o.x; const pre0 = (/^([A-Z0-9]{2})(?=\d)/.exec(x.voo) || [])[1] || ''; const dig = (x.voo.match(/\d+$/) || [''])[0].replace(/^0+/, '');
+        const preOk = (c) => c.pre || (new RegExp('^(' + CIAS + ')$').test(pre0) ? pre0 : '') || PRE_CIA(d.companhia);
+        if (!C.length) { if (x.voo) avisos.push('Não consegui confirmar o nº do voo (' + o.nome + ') no texto do bilhete. Confira.'); return; }
+        let ok = dig && C.find(c => c.num === dig);
+        if (!ok && dig) {
+            const parecidos = C.filter(c => !usados[c.num] && (c.num.startsWith(dig) || c.num.endsWith(dig) || dig.startsWith(c.num) || (c.num.length === dig.length && [...c.num].filter((ch, i) => ch !== dig[i]).length === 1)));
+            if (parecidos.length === 1) ok = parecidos[0];
+        }
+        if (!ok && C.length === trechos.length && !usados[C[idx].num]) ok = C[idx];
+        if (ok) {
+            const novo = preOk(ok) + ok.num;
+            if (novo !== x.voo) avisos.push('Nº do voo (' + o.nome + '): ' + (x.voo ? 'a leitura deu ' + x.voo + ', mas no bilhete está ' + novo + '. Corrigi.' : 'preenchi com ' + novo + ', que está no bilhete.') + ' Confira.');
+            x.voo = novo; usados[ok.num] = 1;
+        } else if (x.voo) avisos.push('O nº do voo ' + x.voo + ' (' + o.nome + ') não aparece no bilhete. Confira esse número.');
+        ['saida', 'chegada'].forEach(c => { if (x[c] && !H[x[c]]) avisos.push('O horário de ' + (c === 'saida' ? 'saída' : 'chegada') + ' ' + x[c] + ' (' + o.nome + ') não aparece no bilhete. Confira.'); });
+    });
+    return avisos;
+}
+
 export async function onRequestPost({ request, env }) {
     const w = await who(request, env); if (!w) return J({ error: 'Sem permissão' }, 403);
     if (!w.admin && !w.edit) return J({ error: 'Sem permissão' }, 403);
@@ -60,14 +105,14 @@ export async function onRequestPost({ request, env }) {
     const K = kv(env); const ch = 'bilhete:' + hojeSP() + ':' + w.email;
     if (K) { const n = +(await K.get(ch) || 0); if (n >= LIMITE) return J({ error: 'limite', msg: 'Limite de leituras de hoje atingido. Preencha manualmente.' }, 429); try { await K.put(ch, String(n + 1), { expirationTtl: 2 * 86400 }); } catch (e) {} }
     const e = b.esperado || {};
-    const dica = 'O usuário informou: ' + (+e.passageiros || '?') + ' passageiro(s); ' + (e.tipo === 'ida' ? 'só ida' : 'ida e volta') + '; ' + (+e.conexoesIda || 0) + ' conexão(ões) na ida' + (e.tipo === 'ida' ? '' : ' e ' + (+e.conexoesVolta || 0) + ' na volta') + '. Use isso como referência, mas só devolva o que estiver no texto.';
+    const dica = 'O usuário informou: ' + (+e.passageiros || '?') + ' passageiro(s); ' + (e.tipo === 'ida' ? 'só ida' : e.tipo === 'volta' ? 'só volta' : 'ida e volta') + '; ' + (e.tipo === 'volta' ? (+e.conexoesVolta || 0) + ' conexão(ões) na volta' : (+e.conexoesIda || 0) + ' conexão(ões) na ida' + (e.tipo === 'ida' ? '' : ' e ' + (+e.conexoesVolta || 0) + ' na volta')) + '. Use isso como referência, mas só devolva o que estiver no texto.';
     const msgs = [{ role: 'system', content: INSTRUCAO }, { role: 'user', content: dica + '\n\nTEXTO DO BILHETE:\n' + texto }];
     for (const m of MODELOS) {
         try {
             const r = await env.AI.run(m, { messages: msgs, max_tokens: 1200, temperature: 0 });
             const o = pegaJson(r && (r.response || (r.result && r.result.response)));
             const resp = (r && typeof r.response === 'object') ? r.response : null;
-            const d = o || resp; if (d) return J({ ok: true, dados: limpa(d), modelo: m });
+            const d = o || resp; if (d) { const dados = limpa(d); if (e.tipo === 'volta' && !dados.volta.length && dados.ida.length) { dados.volta = dados.ida; dados.ida = []; } let avisos = []; try { avisos = confere(dados, texto); } catch (e2) {} return J({ ok: true, dados, avisos, modelo: m }); }
         } catch (err) {}
     }
     return J({ error: 'falha', msg: 'Não consegui entender esse bilhete. Preencha manualmente.' }, 502);

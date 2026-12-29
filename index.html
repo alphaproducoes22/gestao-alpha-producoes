@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261229-bilhetes376-->
-    <script>window.ALPHA_BUILD = '20261229-bilhetes376';</script>
+    <!--ALPHA_BUILD:20261229-bilhetesvolta377-->
+    <script>window.ALPHA_BUILD = '20261229-bilhetesvolta377';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21766,7 +21766,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const i = resumo(f.ida), v = resumo(f.volta);
         f.route = i.route; f.flightNo = i.flightNo; f.date = i.date; f.time = i.time;
         f.returnRoute = v.route; f.returnFlightNo = v.flightNo; f.returnDate = v.date; f.returnTime = v.time;
-        if (f.tipo !== 'ida_volta') { f.returnLoc = ''; } else if (!T(f.returnLoc)) f.returnLoc = f.loc || '';
+        if (f.tipo === 'volta') { f.returnLoc = f.loc || ''; } else if (f.tipo !== 'ida_volta') { f.returnLoc = ''; } else if (!T(f.returnLoc)) f.returnLoc = f.loc || '';
     }
     function nomesEquipe() {
         try {
@@ -21793,22 +21793,25 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     }
     function estruturaForm(fi) {
         const st = fi === null ? NOVO : (function () { const f = show().flights[fi]; return { pax: f.nPax || 1, tipo: f.tipo, ci: Math.max(0, (f.ida || []).length - 1), cv: Math.max(0, (f.volta || []).length - 1) }; })();
+        const vis = (lado) => (lado === 'ida' ? st.tipo === 'volta' : st.tipo === 'ida') ? ' style="display:none"' : '';
+        const troca = "var v=this.value;document.getElementById('bl-ciw-" + (fi === null ? 'n' : 'e' + fi) + "').style.display=v==='volta'?'none':'';document.getElementById('bl-cvw-" + (fi === null ? 'n' : 'e' + fi) + "').style.display=v==='ida'?'none':''";
         const opt = (n, v) => Array.from({ length: n }, (_, i) => '<option value="' + i + '"' + (+v === i ? ' selected' : '') + '>' + (i === 0 ? 'Direto (sem conexão)' : i + ' conexã' + (i > 1 ? 'ões' : 'o')) + '</option>').join('');
         const id = fi === null ? 'n' : 'e' + fi;
         return '<div class="bg-alpha-card border-2 border-alpha-border rounded-xl p-4 text-xs" style="border-color:#F5B301">'
             + '<div class="font-extrabold text-alpha-title text-sm mb-1">' + (fi === null ? '✈️ Novo bilhete' : '✏️ Mudar formato do bilhete') + '</div><p class="text-[11px] text-alpha-muted mb-3">Primeiro diga como é o bilhete. Depois você preenche ou anexa o arquivo para o sistema ler.</p>'
             + '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">'
             + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Passageiros no bilhete</label><input id="bl-pax-' + id + '" type="number" min="1" max="20" value="' + st.pax + '" class="' + inp + ' font-bold"></div>'
-            + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Tipo</label><select id="bl-tipo-' + id + '" onchange="document.getElementById(\'bl-cvw-' + id + '\').style.display=this.value===\'ida\'?\'none\':\'\'" class="' + inp + ' font-bold"><option value="ida_volta"' + (st.tipo !== 'ida' ? ' selected' : '') + '>Ida e volta</option><option value="ida"' + (st.tipo === 'ida' ? ' selected' : '') + '>Só ida</option></select></div>'
-            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Conexões na ida</label><select id="bl-ci-' + id + '" class="' + inp + '">' + opt(4, st.ci) + '</select></div>'
-            + '<div id="bl-cvw-' + id + '"' + (st.tipo === 'ida' ? ' style="display:none"' : '') + '><label class="text-[10px] uppercase font-bold status-warn block mb-1">Conexões na volta</label><select id="bl-cv-' + id + '" class="' + inp + '">' + opt(4, st.cv) + '</select></div></div>'
+            + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Tipo</label><select id="bl-tipo-' + id + '" onchange="' + troca + '" class="' + inp + ' font-bold"><option value="ida_volta"' + (st.tipo !== 'ida' && st.tipo !== 'volta' ? ' selected' : '') + '>Ida e volta</option><option value="ida"' + (st.tipo === 'ida' ? ' selected' : '') + '>Só ida</option><option value="volta"' + (st.tipo === 'volta' ? ' selected' : '') + '>Só volta</option></select></div>'
+            + '<div id="bl-ciw-' + id + '"' + vis('ida') + '><label class="text-[10px] uppercase font-bold status-info block mb-1">Conexões na ida</label><select id="bl-ci-' + id + '" class="' + inp + '">' + opt(4, st.ci) + '</select></div>'
+            + '<div id="bl-cvw-' + id + '"' + vis('volta') + '><label class="text-[10px] uppercase font-bold status-warn block mb-1">Conexões na volta</label><select id="bl-cv-' + id + '" class="' + inp + '">' + opt(4, st.cv) + '</select></div></div>'
             + '<div class="flex flex-wrap gap-2 mt-3"><button onclick="AlphaBil.' + (fi === null ? 'criar()' : 'aplicar(' + fi + ')') + '" class="btn-primary-alpha px-4 py-2 rounded-lg text-xs">' + (fi === null ? 'Criar bilhete' : 'Aplicar') + '</button><button onclick="AlphaBil.cancelar()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-xs">Cancelar</button></div></div>';
     }
     function bilheteHtml(f, fi, s, nomes) {
         v2(f, s);
         const nc = (L) => Math.max(0, (L || []).length - 1);
-        const desc = (f.nPax || 1) + ' passageiro' + ((f.nPax || 1) > 1 ? 's' : '') + ' • ' + (f.tipo === 'ida' ? 'Só ida' : 'Ida e volta') + ' • ida ' + (nc(f.ida) ? 'com ' + nc(f.ida) + ' conexã' + (nc(f.ida) > 1 ? 'ões' : 'o') : 'direta') + (f.tipo === 'ida' ? '' : ' • volta ' + (nc(f.volta) ? 'com ' + nc(f.volta) + ' conexã' + (nc(f.volta) > 1 ? 'ões' : 'o') : 'direta'));
-        const resumo = [f.route, f.date ? br(f.date) : ''].filter(Boolean).join(' • ');
+        const cx = (L) => nc(L) ? 'com ' + nc(L) + ' conexã' + (nc(L) > 1 ? 'ões' : 'o') : 'direta';
+        const desc = (f.nPax || 1) + ' passageiro' + ((f.nPax || 1) > 1 ? 's' : '') + ' • ' + (f.tipo === 'ida' ? 'Só ida' : f.tipo === 'volta' ? 'Só volta' : 'Ida e volta') + (f.tipo === 'volta' ? '' : ' • ida ' + cx(f.ida)) + (f.tipo === 'ida' ? '' : ' • volta ' + cx(f.volta));
+        const resumo = f.tipo === 'volta' ? [f.returnRoute, f.returnDate ? br(f.returnDate) : ''].filter(Boolean).join(' • ') : [f.route, f.date ? br(f.date) : ''].filter(Boolean).join(' • ');
         let h = '<div class="bg-alpha-card border border-alpha-border rounded-xl p-4 space-y-3 text-xs">'
             + '<div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-alpha-border"><div><div class="font-extrabold text-alpha-title text-sm">✈️ Bilhete ' + (fi + 1) + (resumo ? ' — ' + esc(resumo) : '') + '</div><div class="text-[11px] text-alpha-muted">' + esc(desc) + '</div></div>'
             + '<div class="flex flex-wrap items-center gap-2">'
@@ -21821,11 +21824,11 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (f.lendo) h += '<div class="rounded-lg p-3 bg-alpha-dark border border-alpha-border font-bold text-alpha-title">⏳ Lendo o bilhete...</div>';
         const set1 = (c) => 'onchange="AlphaBil.campo(' + fi + ',\'' + c + '\',this.value)"';
         h += '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Companhia</label><input ' + set1('cia') + ' value="' + esc(f.cia) + '" placeholder="LATAM, GOL, Azul..." class="' + inp + '"></div>'
-            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Localizador' + (f.tipo === 'ida' ? '' : ' (ida)') + '</label><input ' + set1('loc') + ' value="' + esc(f.loc) + '" placeholder="ABC123" class="' + inp + ' uppercase font-mono font-bold"></div>'
-            + (f.tipo === 'ida' ? '' : '<div><label class="text-[10px] uppercase font-bold status-warn block mb-1">Localizador (volta)</label><input ' + set1('returnLoc') + ' value="' + esc(f.returnLoc) + '" placeholder="igual ao da ida, se for o mesmo" class="' + inp + ' uppercase font-mono font-bold"></div>') + '</div>';
+            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Localizador' + (f.tipo === 'ida' || f.tipo === 'volta' ? '' : ' (ida)') + '</label><input ' + set1('loc') + ' value="' + esc(f.loc) + '" placeholder="ABC123" class="' + inp + ' uppercase font-mono font-bold"></div>'
+            + (f.tipo === 'ida' || f.tipo === 'volta' ? '' : '<div><label class="text-[10px] uppercase font-bold status-warn block mb-1">Localizador (volta)</label><input ' + set1('returnLoc') + ' value="' + esc(f.returnLoc) + '" placeholder="igual ao da ida, se for o mesmo" class="' + inp + ' uppercase font-mono font-bold"></div>') + '</div>';
         h += '<div><div class="text-[10px] uppercase font-bold text-alpha-muted mb-1">👥 Passageiros (' + (f.nPax || 1) + ')</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
             + (f.paxList || []).map((p, k) => '<input list="bl-equipe" onchange="AlphaBil.pax(' + fi + ',' + k + ',this.value)" value="' + esc(p) + '" placeholder="Nome completo do passageiro ' + (k + 1) + '" class="' + inp + ' font-bold">').join('') + '</div></div>';
-        h += '<div class="space-y-1.5"><div class="text-[10px] uppercase font-extrabold status-info">🛫 Ida</div>' + legsHtml(fi, 'ida', f.ida || []) + '</div>';
+        if (f.tipo !== 'volta') h += '<div class="space-y-1.5"><div class="text-[10px] uppercase font-extrabold status-info">🛫 Ida</div>' + legsHtml(fi, 'ida', f.ida || []) + '</div>';
         if (f.tipo !== 'ida') h += '<div class="space-y-1.5"><div class="text-[10px] uppercase font-extrabold status-warn">🛬 Volta</div>' + legsHtml(fi, 'volta', f.volta || []) + '</div>';
         return h + '</div>';
     }
@@ -21840,12 +21843,12 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         return h + '</div>';
     }
     function ajusta(f, pax, tipo, ci, cv, d) {
-        f.nPax = Math.max(1, Math.min(20, +pax || 1)); f.tipo = tipo === 'ida' ? 'ida' : 'ida_volta';
+        f.nPax = Math.max(1, Math.min(20, +pax || 1)); f.tipo = tipo === 'ida' ? 'ida' : tipo === 'volta' ? 'volta' : 'ida_volta';
         f.paxList = (f.paxList || []).slice(0, f.nPax); while (f.paxList.length < f.nPax) f.paxList.push('');
         const fix = (L, n, dd) => { L = (L || []).slice(0, n); while (L.length < n) L.push(leg(L.length ? L[L.length - 1].data : dd)); return L; };
-        f.ida = fix(f.ida, (+ci || 0) + 1, d); f.volta = f.tipo === 'ida' ? [] : fix(f.volta, (+cv || 0) + 1, d);
+        f.ida = f.tipo === 'volta' ? [] : fix(f.ida, (+ci || 0) + 1, d); f.volta = f.tipo === 'ida' ? [] : fix(f.volta, (+cv || 0) + 1, d);
     }
-    const lerForm = (id) => { const g = (k) => document.getElementById('bl-' + k + '-' + id); return { pax: g('pax').value, tipo: g('tipo').value, ci: g('ci').value, cv: g('cv') ? g('cv').value : 0 }; };
+    const lerForm = (id) => { const g = (k) => document.getElementById('bl-' + k + '-' + id); return { pax: g('pax').value, tipo: g('tipo').value, ci: g('ci') ? g('ci').value : 0, cv: g('cv') ? g('cv').value : 0 }; };
     const salvar = (render) => { try { const a = A(); render ? (a.saveWithFeedback ? a.saveWithFeedback() : a.save()) : a.save(); if (render) a.render(); } catch (e) {} };
 
     /* texto do PDF em linhas (o leitor antigo juntava tudo numa linha só e se perdia) */
@@ -21857,8 +21860,13 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
                     const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
                     for (let p = 1; p <= Math.min(pdf.numPages, 5); p++) {
                         const c = await (await pdf.getPage(p)).getTextContent(); const linhas = {};
-                        c.items.forEach(it => { if (!T(it.str)) return; const y = Math.round(it.transform[5] / 3); (linhas[y] = linhas[y] || []).push({ x: it.transform[4], s: it.str }); });
-                        Object.keys(linhas).map(Number).sort((a, b) => b - a).forEach(y => { txt += linhas[y].sort((a, b) => a.x - b.x).map(o => o.s).join(' ').replace(/\s+/g, ' ') + '\n'; });
+                        c.items.forEach(it => { if (!it.str) return; const y = Math.round(it.transform[5] / 3); (linhas[y] = linhas[y] || []).push({ x: it.transform[4], w: +it.width || 0, h: Math.abs(it.transform[0]) || +it.height || 10, s: it.str }); });
+                        /* pedaços colados no PDF (ex.: "LA34" + "56") ficam juntos; só põe espaço quando há espaço de verdade entre eles */
+                        Object.keys(linhas).map(Number).sort((a, b) => b - a).forEach(y => {
+                            const L = linhas[y].sort((a, b) => a.x - b.x); let lin = '', fim = null;
+                            L.forEach(o => { if (fim !== null && (o.x - fim) > Math.max(0.8, o.h * 0.18) && !/\s$/.test(lin) && !/^\s/.test(o.s)) lin += ' '; lin += o.s; fim = o.x + (o.w || o.s.length * o.h * 0.5); });
+                            if (T(lin)) txt += lin.replace(/\s+/g, ' ').trim() + '\n';
+                        });
                         txt += '\n';
                     }
                     if (T(txt).length < 40 && window.Tesseract) {
@@ -21905,23 +21913,25 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             try {
                 const texto = await textoArquivo(file);
                 if (T(texto).length < 20) throw new Error('Não consegui ler texto nesse arquivo (pode ser uma foto ruim). Preencha à mão.');
-                const r = await fetch('/api/bilhete', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await token() }, body: JSON.stringify({ texto: texto.slice(0, 14000), esperado: { passageiros: f.nPax, tipo: f.tipo, conexoesIda: (f.ida || []).length - 1, conexoesVolta: (f.volta || []).length - 1 } }) });
+                const r = await fetch('/api/bilhete', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await token() }, body: JSON.stringify({ texto: texto.slice(0, 14000), esperado: { passageiros: f.nPax, tipo: f.tipo, conexoesIda: Math.max(0, (f.ida || []).length - 1), conexoesVolta: Math.max(0, (f.volta || []).length - 1) } }) });
                 const j = await r.json().catch(() => ({}));
                 if (!r.ok || !j.dados) throw new Error(j.msg || 'Não consegui ler esse bilhete. Preencha à mão.');
                 const d = j.dados;
-                if (d.companhia) f.cia = d.companhia; if (d.localizador) { f.loc = d.localizador; if (f.tipo !== 'ida') f.returnLoc = f.returnLoc || d.localizador; }
+                if (d.companhia) f.cia = d.companhia; if (d.localizador) { f.loc = d.localizador; if (f.tipo === 'ida_volta') f.returnLoc = f.returnLoc || d.localizador; }
                 if (d.passageiros.length) {
                     if (d.passageiros.length !== f.nPax) avisos.push('Você informou ' + f.nPax + ' passageiro(s), mas o bilhete mostra ' + d.passageiros.length + '. Ajustei para ' + d.passageiros.length + '.');
                     f.nPax = d.passageiros.length; f.paxList = d.passageiros.slice();
                 } else avisos.push('Não encontrei os nomes dos passageiros. Preencha à mão.');
                 const aplica = (lado, nome) => {
-                    const L = d[lado] || []; if (!L.length) { if (lado === 'volta' && f.tipo !== 'ida') avisos.push('Não encontrei a volta no bilhete. Se for só ida, mude o formato.'); return; }
+                    const L = d[lado] || []; if (!L.length) { if (lado === 'volta' && f.tipo === 'ida_volta') avisos.push('Não encontrei a volta no bilhete. Se for só ida, mude o formato.'); if (lado === 'ida' && f.tipo === 'ida_volta') avisos.push('Não encontrei a ida no bilhete. Se for só volta, mude o formato.'); return; }
                     const atual = f[lado] || [];
                     if (L.length !== atual.length) avisos.push('Na ' + nome + ' você informou ' + (atual.length - 1) + ' conexão(ões), mas o bilhete mostra ' + (L.length - 1) + '. Usei o que está no bilhete.');
                     f[lado] = L.map((x, k) => { const o = atual[k] || leg(''); Object.keys(x).forEach(c => { if (T(x[c])) o[c] = x[c]; }); return o; });
                 };
-                if (d.volta.length && f.tipo === 'ida') { f.tipo = 'ida_volta'; avisos.push('O bilhete tem ida e volta; mudei o formato para ida e volta.'); }
-                aplica('ida', 'ida'); if (f.tipo !== 'ida') aplica('volta', 'volta');
+                if (f.tipo === 'volta' && !d.volta.length && d.ida.length) { d.volta = d.ida; d.ida = []; }
+                if (d.volta.length && d.ida.length && f.tipo !== 'ida_volta') { f.tipo = 'ida_volta'; avisos.push('O bilhete tem ida e volta; mudei o formato para ida e volta.'); }
+                if (f.tipo !== 'volta') aplica('ida', 'ida'); if (f.tipo !== 'ida') aplica('volta', 'volta');
+                (j.avisos || []).forEach(a => avisos.push(a));
                 const vazios = [].concat(f.ida || [], f.volta || []).filter(x => !x.de || !x.para || !x.data || !x.saida).length;
                 if (vazios) avisos.push(vazios + ' trecho(s) ficaram com algum campo vazio. Complete à mão.');
                 f.lido = 'ia'; f.avisos = avisos;
@@ -22284,6 +22294,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-29-bilhete-so-volta', data: '2026-12-29', titulo: 'Passagens: opção "Só volta" e leitura mais cuidadosa', para: ['admin', 'colab'],
+            texto: 'No cadastro de bilhete agora tem a opção "Só volta", além de "Ida e volta" e "Só ida". E ao anexar o bilhete, o sistema confere o número de cada voo e os horários com o que está escrito no bilhete: se a leitura errou ou cortou um número, ele corrige e avisa no quadro amarelo. Mesmo assim, confira antes de tocar em "Conferi, está certo".'
+        },
         {
             id: '2026-12-29-bilhetes-aereos', data: '2026-12-29', titulo: 'Novo cadastro de passagens aéreas', para: ['admin', 'colab'],
             texto: 'Em Logística → Passagens aéreas, agora o cadastro é por bilhete. Ao tocar em "+ Cadastrar bilhete", você informa quantos passageiros tem no bilhete, se é só ida ou ida e volta e quantas conexões tem na ida e na volta. Depois preenche cada trecho (de, para, voo, data, saída e chegada) ou toca em "📎 Anexar e ler bilhete" para o sistema ler com IA. Os dados lidos aparecem com um aviso amarelo para você conferir antes de usar. Os bilhetes antigos continuam lá.'
