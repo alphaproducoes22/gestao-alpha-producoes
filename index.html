@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261228-comrec375-->
-    <script>window.ALPHA_BUILD = '20261228-comrec375';</script>
+    <!--ALPHA_BUILD:20261229-bilhetes376-->
+    <script>window.ALPHA_BUILD = '20261229-bilhetes376';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -2297,36 +2297,7 @@
                     </div>
 
                     <div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mb-6">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-alpha-border mb-4">
-                            <div><h4 class="text-base font-extrabold text-alpha-title uppercase">✈️ Passagens Aéreas (Ida & Volta com 2 Localizadores + Leitura IA)</h4><p class="text-xs text-alpha-muted">Todos os campos estão alinhados horizontalmente e preenchem automaticamente via PDF/Imagem.</p></div>
-                            <button onclick="app.addFlightRow()" class="btn-secondary-alpha px-4 py-2 rounded-xl text-xs">+ Cadastrar Voo / Bilhete Aéreo</button>
-                        </div>
-                        <div class="space-y-4">
-                            ${(show.flights || []).map((f, fIdx) => `<div class="bg-alpha-card border border-alpha-border rounded-xl p-4 space-y-3 text-xs">
-                                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-alpha-border">
-                                    <div class="flex items-center gap-2 flex-1 min-w-[220px]"><span class="font-bold text-alpha-muted uppercase text-[10px]">Passageiro:</span><input type="text" value="${f.passenger || ''}" onchange="app.updateFlightRow(${fIdx}, 'passenger', this.value)" placeholder="Nome do Passageiro" class="h-9 px-3 rounded-lg text-alpha-title font-extrabold bg-alpha-dark border border-alpha-border w-full max-w-xs"></div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <label class="cursor-pointer btn-secondary-alpha px-3 py-1.5 rounded-lg text-xs">✨ Anexar Bilhete (Auto-Preencher IA)<input type="file" accept=".pdf,.png,.jpg,.jpeg" class="hidden" onchange="app.uploadFlightTicket(event, ${fIdx})"></label>
-                                        ${f.ticketData ? `<a href="${f.ticketData}" download="${f.ticketName || 'Bilhete.pdf'}" class="bg-alpha-dark border border-alpha-border status-info px-2.5 py-1.5 rounded-lg font-bold">📄 Baixar (${f.ticketName.substring(0, 10)}...)</a><button onclick="app.removeFlightTicket(${fIdx})" class="status-neg font-bold px-1">&times;</button>` : `<span class="text-alpha-muted italic text-[11px]">Sem anexo</span>`}
-                                        <button onclick="app.removeFlightRow(${fIdx})" class="btn-secondary-alpha status-neg px-2.5 py-1.5 rounded-lg">🗑️ Deletar</button>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-alpha-dark p-3 rounded-lg border border-alpha-border items-end">
-                                    <div><label class="text-[10px] uppercase font-bold status-info block mb-1 truncate">🛫 TRECHO DE IDA (ORIG X DEST)</label><input type="text" value="${f.route || ''}" onchange="app.updateFlightRow(${fIdx}, 'route', this.value)" placeholder="Ex: GRU x REC" class="w-full h-9 px-2.5 rounded-md text-alpha-title font-semibold bg-alpha-card border border-alpha-border"></div>
-                                    <div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1 truncate">Nº VOO (IDA)</label><input type="text" value="${f.flightNo || ''}" onchange="app.updateFlightRow(${fIdx}, 'flightNo', this.value)" placeholder="Ex: LA3412" class="w-full h-9 px-2.5 rounded-md text-alpha-text font-mono bg-alpha-card border border-alpha-border"></div>
-                                    <div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1 truncate">DATA DA IDA</label><input type="date" value="${f.date || ''}" onchange="app.updateFlightRow(${fIdx}, 'date', this.value)" class="w-full h-9 px-2.5 rounded-md bg-alpha-card border border-alpha-border text-alpha-title text-xs"></div>
-                                    <div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1 truncate">HORÁRIO IDA (SAÍDA - CHEGADA)</label><input type="text" value="${f.time || ''}" onchange="app.updateFlightRow(${fIdx}, 'time', this.value)" placeholder="09:20 - 12:15" class="w-full h-9 px-2.5 rounded-md text-alpha-text bg-alpha-card border border-alpha-border"></div>
-                                    <div><label class="text-[10px] uppercase font-bold status-info block mb-1 truncate">LOCALIZADOR (IDA)</label><input type="text" value="${f.loc || ''}" onchange="app.updateFlightRow(${fIdx}, 'loc', this.value)" placeholder="LOC IDA" class="w-full h-9 px-2.5 rounded-md status-info font-mono font-bold bg-alpha-card border border-alpha-border uppercase"></div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-alpha-dark p-3 rounded-lg border border-alpha-border items-end">
-                                    <div><label class="text-[10px] uppercase font-bold status-warn block mb-1 truncate">🛬 TRECHO DE VOLTA (DEST X ORIG)</label><input type="text" value="${f.returnRoute || ''}" onchange="app.updateFlightRow(${fIdx}, 'returnRoute', this.value)" placeholder="Ex: REC x GRU" class="w-full h-9 px-2.5 rounded-md text-alpha-title font-semibold bg-alpha-card border border-alpha-border"></div>
-                                    <div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1 truncate">Nº VOO (VOLTA)</label><input type="text" value="${f.returnFlightNo || ''}" onchange="app.updateFlightRow(${fIdx}, 'returnFlightNo', this.value)" placeholder="Ex: LA3499" class="w-full h-9 px-2.5 rounded-md text-alpha-text font-mono bg-alpha-card border border-alpha-border"></div>
-                                    <div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1 truncate">DATA DA VOLTA</label><input type="date" value="${f.returnDate || ''}" onchange="app.updateFlightRow(${fIdx}, 'returnDate', this.value)" class="w-full h-9 px-2.5 rounded-md bg-alpha-card border border-alpha-border text-alpha-title text-xs"></div>
-                                    <div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1 truncate">HORÁRIO VOLTA (SAÍDA - CHEGADA)</label><input type="text" value="${f.returnTime || ''}" onchange="app.updateFlightRow(${fIdx}, 'returnTime', this.value)" placeholder="06:05 - 07:20" class="w-full h-9 px-2.5 rounded-md text-alpha-text bg-alpha-card border border-alpha-border"></div>
-                                    <div><label class="text-[10px] uppercase font-bold status-warn block mb-1 truncate">LOCALIZADOR (VOLTA)</label><input type="text" value="${f.returnLoc || ''}" onchange="app.updateFlightRow(${fIdx}, 'returnLoc', this.value)" placeholder="LOC VOLTA" class="w-full h-9 px-2.5 rounded-md status-warn font-mono font-bold bg-alpha-card border border-alpha-border uppercase"></div>
-                                </div>
-                            </div>`).join('')}
-                        </div>
+                        ${this.__voosUI ? this.__voosUI(show) : ''}
                     </div>
 
                     <div class="bg-alpha-dark border border-alpha-border rounded-2xl p-5 mb-6">
@@ -21751,6 +21722,217 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 })();
 </script>
 
+<script id="alpha-bilhetes">
+/* ===== alpha-bilhetes (dez/2026): PASSAGENS AÉREAS POR BILHETE
+   1) Ao cadastrar, informa: quantos passageiros, só ida ou ida e volta, quantas conexões na ida e na volta.
+   2) Depois preenche à mão ou anexa o bilhete: a IA do Cloudflare (/api/bilhete) lê e preenche; o sistema
+      confere o formato e mostra um aviso amarelo para conferir antes de usar.
+   Cada bilhete guarda os trechos (ida[] e volta[]); os campos antigos (route, flightNo, date, time, passenger...)
+   continuam preenchidos automaticamente, para o roadmap, a LUMIA, o checklist e as rotas. ===== */
+(function () {
+    'use strict';
+    const A = () => window.app;
+    const T = (v) => String(v == null ? '' : v).trim();
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const br = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] : ''; };
+    const NOVO = { aberto: false, pax: 1, tipo: 'ida_volta', ci: 0, cv: 0, edit: null };
+    const leg = (d) => ({ de: '', para: '', voo: '', data: d || '', saida: '', chegada: '' });
+    const show = () => { try { return A().getActiveShow(); } catch (e) { return null; } };
+
+    /* bilhetes antigos (antes desta versão) viram o formato novo na hora de mostrar */
+    function v2(f, s) {
+        if (f.v2) return f;
+        const sp = (r) => String(r || '').toUpperCase().split(/\s*(?:X|→|-|>|\/)\s*/).map(x => (/[A-Z]{3}/.exec(x) || [''])[0]);
+        const hr = (t) => { const m = String(t || '').match(/\d{1,2}:\d{2}/g) || []; return [m[0] || '', m[1] || '']; };
+        const r1 = sp(f.route), h1 = hr(f.time), r2 = sp(f.returnRoute), h2 = hr(f.returnTime);
+        const pax = String(f.passenger || '').split(/\s*[,;]\s*|\s+e\s+/).map(T).filter(Boolean);
+        f.v2 = 1; f.tipo = T(f.returnRoute) || T(f.returnFlightNo) ? 'ida_volta' : 'ida';
+        f.paxList = pax.length ? pax : ['']; f.nPax = f.paxList.length;
+        f.ida = [{ de: r1[0] || '', para: r1[r1.length - 1] || '', voo: T(f.flightNo), data: f.date || '', saida: h1[0], chegada: h1[1] }];
+        f.volta = f.tipo === 'ida_volta' ? [{ de: r2[0] || '', para: r2[r2.length - 1] || '', voo: T(f.returnFlightNo), data: f.returnDate || '', saida: h2[0], chegada: h2[1] }] : [];
+        f.cia = f.cia || ''; return f;
+    }
+    /* mantém os campos antigos em dia (roadmap, LUMIA, checklist, rotas) */
+    function legado(f) {
+        const pax = (f.paxList || []).map(T).filter(Boolean);
+        f.passenger = pax.join(', ');
+        const resumo = (L, k) => {
+            L = (L || []).filter(x => x.de || x.para || x.voo || x.data);
+            if (!L.length) return { route: '', flightNo: '', date: '', time: '' };
+            const a = L[0], z = L[L.length - 1];
+            const via = L.slice(0, -1).map(x => x.para).filter(Boolean);
+            return { route: [a.de, z.para].filter(Boolean).join(' x '), flightNo: L.map(x => x.voo).filter(Boolean).join(' / ') + (via.length ? ' (conexão em ' + via.join(', ') + ')' : ''), date: a.data || '', time: [a.saida, z.chegada].filter(Boolean).join(' - ') };
+        };
+        const i = resumo(f.ida), v = resumo(f.volta);
+        f.route = i.route; f.flightNo = i.flightNo; f.date = i.date; f.time = i.time;
+        f.returnRoute = v.route; f.returnFlightNo = v.flightNo; f.returnDate = v.date; f.returnTime = v.time;
+        if (f.tipo !== 'ida_volta') { f.returnLoc = ''; } else if (!T(f.returnLoc)) f.returnLoc = f.loc || '';
+    }
+    function nomesEquipe() {
+        try {
+            const a = A(), s = show(), par = a.getActiveParent && a.getActiveParent(); const ids = (s && s.assignedCrewIds) || [];
+            const R = [].concat((par && par.tourCrewRoster) || [], a.globalCrew || []);
+            const out = []; ids.forEach(id => { const m = R.find(x => x && String(x.id) === String(id)); if (m && T(m.name) && out.indexOf(T(m.name)) < 0) out.push(T(m.name)); });
+            return out;
+        } catch (e) { return []; }
+    }
+    const inp = 'w-full h-9 px-2 rounded-md bg-alpha-card border border-alpha-border text-alpha-title text-xs';
+    function legsHtml(fi, lado, L) {
+        const cor = lado === 'ida' ? 'status-info' : 'status-warn';
+        return L.map((x, k) => {
+            const set = (c) => 'onchange="AlphaBil.set(' + fi + ',\'' + lado + '\',' + k + ',\'' + c + '\',this.value)"';
+            return (k > 0 ? '<div class="text-[10px] font-bold text-alpha-muted pl-1">↪ conexão' + (L[k - 1].para ? ' em ' + esc(L[k - 1].para) : '') + '</div>' : '')
+                + '<div class="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-alpha-dark p-2.5 rounded-lg border border-alpha-border items-end">'
+                + '<div><label class="text-[10px] uppercase font-bold ' + cor + ' block mb-1">Trecho ' + (k + 1) + ' • De</label><input ' + set('de') + ' value="' + esc(x.de) + '" maxlength="3" placeholder="GIG" class="' + inp + ' uppercase font-bold"></div>'
+                + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Para</label><input ' + set('para') + ' value="' + esc(x.para) + '" maxlength="3" placeholder="BSB" class="' + inp + ' uppercase font-bold"></div>'
+                + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Nº do voo</label><input ' + set('voo') + ' value="' + esc(x.voo) + '" placeholder="LA3456" class="' + inp + ' uppercase font-mono"></div>'
+                + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Data</label><input type="date" ' + set('data') + ' value="' + esc(x.data) + '" class="' + inp + '"></div>'
+                + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Saída</label><input type="time" ' + set('saida') + ' value="' + esc(x.saida) + '" class="' + inp + '"></div>'
+                + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Chegada</label><input type="time" ' + set('chegada') + ' value="' + esc(x.chegada) + '" class="' + inp + '"></div></div>';
+        }).join('');
+    }
+    function estruturaForm(fi) {
+        const st = fi === null ? NOVO : (function () { const f = show().flights[fi]; return { pax: f.nPax || 1, tipo: f.tipo, ci: Math.max(0, (f.ida || []).length - 1), cv: Math.max(0, (f.volta || []).length - 1) }; })();
+        const opt = (n, v) => Array.from({ length: n }, (_, i) => '<option value="' + i + '"' + (+v === i ? ' selected' : '') + '>' + (i === 0 ? 'Direto (sem conexão)' : i + ' conexã' + (i > 1 ? 'ões' : 'o')) + '</option>').join('');
+        const id = fi === null ? 'n' : 'e' + fi;
+        return '<div class="bg-alpha-card border-2 border-alpha-border rounded-xl p-4 text-xs" style="border-color:#F5B301">'
+            + '<div class="font-extrabold text-alpha-title text-sm mb-1">' + (fi === null ? '✈️ Novo bilhete' : '✏️ Mudar formato do bilhete') + '</div><p class="text-[11px] text-alpha-muted mb-3">Primeiro diga como é o bilhete. Depois você preenche ou anexa o arquivo para o sistema ler.</p>'
+            + '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">'
+            + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Passageiros no bilhete</label><input id="bl-pax-' + id + '" type="number" min="1" max="20" value="' + st.pax + '" class="' + inp + ' font-bold"></div>'
+            + '<div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Tipo</label><select id="bl-tipo-' + id + '" onchange="document.getElementById(\'bl-cvw-' + id + '\').style.display=this.value===\'ida\'?\'none\':\'\'" class="' + inp + ' font-bold"><option value="ida_volta"' + (st.tipo !== 'ida' ? ' selected' : '') + '>Ida e volta</option><option value="ida"' + (st.tipo === 'ida' ? ' selected' : '') + '>Só ida</option></select></div>'
+            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Conexões na ida</label><select id="bl-ci-' + id + '" class="' + inp + '">' + opt(4, st.ci) + '</select></div>'
+            + '<div id="bl-cvw-' + id + '"' + (st.tipo === 'ida' ? ' style="display:none"' : '') + '><label class="text-[10px] uppercase font-bold status-warn block mb-1">Conexões na volta</label><select id="bl-cv-' + id + '" class="' + inp + '">' + opt(4, st.cv) + '</select></div></div>'
+            + '<div class="flex flex-wrap gap-2 mt-3"><button onclick="AlphaBil.' + (fi === null ? 'criar()' : 'aplicar(' + fi + ')') + '" class="btn-primary-alpha px-4 py-2 rounded-lg text-xs">' + (fi === null ? 'Criar bilhete' : 'Aplicar') + '</button><button onclick="AlphaBil.cancelar()" class="btn-secondary-alpha px-4 py-2 rounded-lg text-xs">Cancelar</button></div></div>';
+    }
+    function bilheteHtml(f, fi, s, nomes) {
+        v2(f, s);
+        const nc = (L) => Math.max(0, (L || []).length - 1);
+        const desc = (f.nPax || 1) + ' passageiro' + ((f.nPax || 1) > 1 ? 's' : '') + ' • ' + (f.tipo === 'ida' ? 'Só ida' : 'Ida e volta') + ' • ida ' + (nc(f.ida) ? 'com ' + nc(f.ida) + ' conexã' + (nc(f.ida) > 1 ? 'ões' : 'o') : 'direta') + (f.tipo === 'ida' ? '' : ' • volta ' + (nc(f.volta) ? 'com ' + nc(f.volta) + ' conexã' + (nc(f.volta) > 1 ? 'ões' : 'o') : 'direta'));
+        const resumo = [f.route, f.date ? br(f.date) : ''].filter(Boolean).join(' • ');
+        let h = '<div class="bg-alpha-card border border-alpha-border rounded-xl p-4 space-y-3 text-xs">'
+            + '<div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-alpha-border"><div><div class="font-extrabold text-alpha-title text-sm">✈️ Bilhete ' + (fi + 1) + (resumo ? ' — ' + esc(resumo) : '') + '</div><div class="text-[11px] text-alpha-muted">' + esc(desc) + '</div></div>'
+            + '<div class="flex flex-wrap items-center gap-2">'
+            + '<label class="cursor-pointer btn-secondary-alpha px-3 py-1.5 rounded-lg text-xs" title="O sistema lê o bilhete e preenche. Confira depois.">📎 Anexar e ler bilhete<input type="file" accept=".pdf,.png,.jpg,.jpeg" class="hidden" onchange="AlphaBil.ler(event,' + fi + ')"></label>'
+            + (f.ticketData ? '<a href="' + esc(f.ticketData) + '" download="' + esc(f.ticketName || 'Bilhete.pdf') + '" class="bg-alpha-dark border border-alpha-border status-info px-2.5 py-1.5 rounded-lg font-bold">📄 Baixar bilhete</a><button onclick="app.removeFlightTicket(' + fi + ')" title="Tirar o arquivo" class="status-neg font-bold px-1">&times;</button>' : '<span class="text-alpha-muted italic text-[11px]">Sem arquivo</span>')
+            + '<button onclick="AlphaBil.editar(' + fi + ')" class="btn-secondary-alpha px-2.5 py-1.5 rounded-lg">✏️ Formato</button>'
+            + '<button onclick="app.removeFlightRow(' + fi + ')" class="btn-secondary-alpha status-neg px-2.5 py-1.5 rounded-lg">🗑️ Apagar</button></div></div>';
+        if (NOVO.edit === fi) h += estruturaForm(fi);
+        if (f.lido === 'ia') h += '<div class="rounded-lg p-3" style="background:#fffbeb;border:1px solid #F5B301;color:#78350f"><b>⚠️ Dados lidos do bilhete pela IA.</b> Confira cada campo com o bilhete antes de usar.' + (f.avisos && f.avisos.length ? '<ul class="list-disc ml-5 mt-1">' + f.avisos.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '') + '<div class="mt-2"><button onclick="AlphaBil.conferi(' + fi + ')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#16a34a">✅ Conferi, está certo</button></div></div>';
+        if (f.lendo) h += '<div class="rounded-lg p-3 bg-alpha-dark border border-alpha-border font-bold text-alpha-title">⏳ Lendo o bilhete...</div>';
+        const set1 = (c) => 'onchange="AlphaBil.campo(' + fi + ',\'' + c + '\',this.value)"';
+        h += '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Companhia</label><input ' + set1('cia') + ' value="' + esc(f.cia) + '" placeholder="LATAM, GOL, Azul..." class="' + inp + '"></div>'
+            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Localizador' + (f.tipo === 'ida' ? '' : ' (ida)') + '</label><input ' + set1('loc') + ' value="' + esc(f.loc) + '" placeholder="ABC123" class="' + inp + ' uppercase font-mono font-bold"></div>'
+            + (f.tipo === 'ida' ? '' : '<div><label class="text-[10px] uppercase font-bold status-warn block mb-1">Localizador (volta)</label><input ' + set1('returnLoc') + ' value="' + esc(f.returnLoc) + '" placeholder="igual ao da ida, se for o mesmo" class="' + inp + ' uppercase font-mono font-bold"></div>') + '</div>';
+        h += '<div><div class="text-[10px] uppercase font-bold text-alpha-muted mb-1">👥 Passageiros (' + (f.nPax || 1) + ')</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
+            + (f.paxList || []).map((p, k) => '<input list="bl-equipe" onchange="AlphaBil.pax(' + fi + ',' + k + ',this.value)" value="' + esc(p) + '" placeholder="Nome completo do passageiro ' + (k + 1) + '" class="' + inp + ' font-bold">').join('') + '</div></div>';
+        h += '<div class="space-y-1.5"><div class="text-[10px] uppercase font-extrabold status-info">🛫 Ida</div>' + legsHtml(fi, 'ida', f.ida || []) + '</div>';
+        if (f.tipo !== 'ida') h += '<div class="space-y-1.5"><div class="text-[10px] uppercase font-extrabold status-warn">🛬 Volta</div>' + legsHtml(fi, 'volta', f.volta || []) + '</div>';
+        return h + '</div>';
+    }
+    function ui(s) {
+        const L = s.flights || []; const nomes = nomesEquipe();
+        let h = '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-alpha-border mb-4"><div><h4 class="text-base font-extrabold text-alpha-title uppercase">✈️ Passagens aéreas</h4><p class="text-xs text-alpha-muted">Um cadastro por bilhete. Informe passageiros, ida/volta e conexões; depois preencha ou anexe o bilhete.</p></div>'
+            + '<button onclick="AlphaBil.novo()" class="btn-secondary-alpha px-4 py-2 rounded-xl text-xs">+ Cadastrar bilhete</button></div>'
+            + '<datalist id="bl-equipe">' + nomes.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist><div class="space-y-4">';
+        if (NOVO.aberto) h += estruturaForm(null);
+        L.forEach((f, i) => { if (f) h += bilheteHtml(f, i, s, nomes); });
+        if (!L.length && !NOVO.aberto) h += '<p class="text-xs text-alpha-muted">Nenhum bilhete cadastrado.</p>';
+        return h + '</div>';
+    }
+    function ajusta(f, pax, tipo, ci, cv, d) {
+        f.nPax = Math.max(1, Math.min(20, +pax || 1)); f.tipo = tipo === 'ida' ? 'ida' : 'ida_volta';
+        f.paxList = (f.paxList || []).slice(0, f.nPax); while (f.paxList.length < f.nPax) f.paxList.push('');
+        const fix = (L, n, dd) => { L = (L || []).slice(0, n); while (L.length < n) L.push(leg(L.length ? L[L.length - 1].data : dd)); return L; };
+        f.ida = fix(f.ida, (+ci || 0) + 1, d); f.volta = f.tipo === 'ida' ? [] : fix(f.volta, (+cv || 0) + 1, d);
+    }
+    const lerForm = (id) => { const g = (k) => document.getElementById('bl-' + k + '-' + id); return { pax: g('pax').value, tipo: g('tipo').value, ci: g('ci').value, cv: g('cv') ? g('cv').value : 0 }; };
+    const salvar = (render) => { try { const a = A(); render ? (a.saveWithFeedback ? a.saveWithFeedback() : a.save()) : a.save(); if (render) a.render(); } catch (e) {} };
+
+    /* texto do PDF em linhas (o leitor antigo juntava tudo numa linha só e se perdia) */
+    async function textoArquivo(file) {
+        let txt = '';
+        try {
+            if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+                if (window.pdfjsLib) {
+                    const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                    for (let p = 1; p <= Math.min(pdf.numPages, 5); p++) {
+                        const c = await (await pdf.getPage(p)).getTextContent(); const linhas = {};
+                        c.items.forEach(it => { if (!T(it.str)) return; const y = Math.round(it.transform[5] / 3); (linhas[y] = linhas[y] || []).push({ x: it.transform[4], s: it.str }); });
+                        Object.keys(linhas).map(Number).sort((a, b) => b - a).forEach(y => { txt += linhas[y].sort((a, b) => a.x - b.x).map(o => o.s).join(' ').replace(/\s+/g, ' ') + '\n'; });
+                        txt += '\n';
+                    }
+                    if (T(txt).length < 40 && window.Tesseract) {
+                        const pg = await pdf.getPage(1); const vp = pg.getViewport({ scale: 2.2 }); const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+                        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                        txt += ((await window.Tesseract.recognize(cv, 'por+eng')).data || {}).text || '';
+                    }
+                }
+            } else if (/^image\//.test(file.type) && window.Tesseract) {
+                txt = ((await window.Tesseract.recognize(file, 'por+eng')).data || {}).text || '';
+            }
+        } catch (e) {}
+        return txt;
+    }
+    async function token() { try { const u = window.firebaseAuth && window.firebaseAuth.currentUser; return u ? await u.getIdToken() : ''; } catch (e) { return ''; } }
+
+    window.AlphaBil = {
+        novo() { NOVO.aberto = true; NOVO.edit = null; A().render(); },
+        cancelar() { NOVO.aberto = false; NOVO.edit = null; A().render(); },
+        editar(fi) { NOVO.edit = NOVO.edit === fi ? null : fi; NOVO.aberto = false; A().render(); },
+        criar() {
+            const s = show(); if (!s) return; const o = lerForm('n');
+            const f = { v2: 1, cia: '', loc: '', returnLoc: '', ticketName: '', ticketData: '', paxList: [], ida: [], volta: [] };
+            ajusta(f, o.pax, o.tipo, o.ci, o.cv, s.date || ''); legado(f);
+            (s.flights = s.flights || []).push(f); NOVO.aberto = false; salvar(true);
+        },
+        aplicar(fi) { const s = show(); const f = s && s.flights[fi]; if (!f) return; const o = lerForm('e' + fi); v2(f, s); ajusta(f, o.pax, o.tipo, o.ci, o.cv, s.date || ''); legado(f); NOVO.edit = null; salvar(true); },
+        set(fi, lado, k, c, v) {
+            const s = show(); const f = s && s.flights[fi]; if (!f) return; v2(f, s);
+            const x = (f[lado] || [])[k]; if (!x) return;
+            x[c] = (c === 'de' || c === 'para' || c === 'voo') ? T(v).toUpperCase().replace(/\s+/g, '') : T(v);
+            legado(f); salvar(false);
+        },
+        campo(fi, c, v) { const s = show(); const f = s && s.flights[fi]; if (!f) return; v2(f, s); f[c] = (c === 'loc' || c === 'returnLoc') ? T(v).toUpperCase() : T(v); legado(f); salvar(false); },
+        pax(fi, k, v) { const s = show(); const f = s && s.flights[fi]; if (!f) return; v2(f, s); f.paxList[k] = T(v); legado(f); salvar(false); },
+        conferi(fi) { const s = show(); const f = s && s.flights[fi]; if (!f) return; delete f.lido; delete f.avisos; salvar(true); },
+        async ler(ev, fi) {
+            const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; const s = show(); const f = s && s.flights[fi]; if (!file || !f) return;
+            v2(f, s); f.lendo = true; A().render();
+            /* guarda o arquivo de qualquer jeito */
+            const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = (e) => r(e.target.result); fr.onerror = () => r(''); fr.readAsDataURL(file); });
+            if (dataUrl) { f.ticketName = file.name; f.ticketData = dataUrl; }
+            const avisos = [];
+            try {
+                const texto = await textoArquivo(file);
+                if (T(texto).length < 20) throw new Error('Não consegui ler texto nesse arquivo (pode ser uma foto ruim). Preencha à mão.');
+                const r = await fetch('/api/bilhete', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await token() }, body: JSON.stringify({ texto: texto.slice(0, 14000), esperado: { passageiros: f.nPax, tipo: f.tipo, conexoesIda: (f.ida || []).length - 1, conexoesVolta: (f.volta || []).length - 1 } }) });
+                const j = await r.json().catch(() => ({}));
+                if (!r.ok || !j.dados) throw new Error(j.msg || 'Não consegui ler esse bilhete. Preencha à mão.');
+                const d = j.dados;
+                if (d.companhia) f.cia = d.companhia; if (d.localizador) { f.loc = d.localizador; if (f.tipo !== 'ida') f.returnLoc = f.returnLoc || d.localizador; }
+                if (d.passageiros.length) {
+                    if (d.passageiros.length !== f.nPax) avisos.push('Você informou ' + f.nPax + ' passageiro(s), mas o bilhete mostra ' + d.passageiros.length + '. Ajustei para ' + d.passageiros.length + '.');
+                    f.nPax = d.passageiros.length; f.paxList = d.passageiros.slice();
+                } else avisos.push('Não encontrei os nomes dos passageiros. Preencha à mão.');
+                const aplica = (lado, nome) => {
+                    const L = d[lado] || []; if (!L.length) { if (lado === 'volta' && f.tipo !== 'ida') avisos.push('Não encontrei a volta no bilhete. Se for só ida, mude o formato.'); return; }
+                    const atual = f[lado] || [];
+                    if (L.length !== atual.length) avisos.push('Na ' + nome + ' você informou ' + (atual.length - 1) + ' conexão(ões), mas o bilhete mostra ' + (L.length - 1) + '. Usei o que está no bilhete.');
+                    f[lado] = L.map((x, k) => { const o = atual[k] || leg(''); Object.keys(x).forEach(c => { if (T(x[c])) o[c] = x[c]; }); return o; });
+                };
+                if (d.volta.length && f.tipo === 'ida') { f.tipo = 'ida_volta'; avisos.push('O bilhete tem ida e volta; mudei o formato para ida e volta.'); }
+                aplica('ida', 'ida'); if (f.tipo !== 'ida') aplica('volta', 'volta');
+                const vazios = [].concat(f.ida || [], f.volta || []).filter(x => !x.de || !x.para || !x.data || !x.saida).length;
+                if (vazios) avisos.push(vazios + ' trecho(s) ficaram com algum campo vazio. Complete à mão.');
+                f.lido = 'ia'; f.avisos = avisos;
+            } catch (e) { f.lido = 'ia'; f.avisos = [String(e && e.message || e)]; }
+            delete f.lendo; legado(f); salvar(true);
+        }
+    };
+    function install() { const a = A(); if (!a || !a.render) return setTimeout(install, 400); a.__voosUI = ui; try { a.render(); } catch (e) {} }
+    install();
+})();
+</script>
 <script id="alpha-carro-proprio">
 /* ===== alpha-carro-proprio (dez/2026): CARRO PRÓPRIO + APOIO LOGÍSTICO em Logística → Transfers
    - Tipo "Carro próprio": mostra os trechos com km e tempo médio (mesmo cálculo do roadmap).
@@ -22102,6 +22284,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-29-bilhetes-aereos', data: '2026-12-29', titulo: 'Novo cadastro de passagens aéreas', para: ['admin', 'colab'],
+            texto: 'Em Logística → Passagens aéreas, agora o cadastro é por bilhete. Ao tocar em "+ Cadastrar bilhete", você informa quantos passageiros tem no bilhete, se é só ida ou ida e volta e quantas conexões tem na ida e na volta. Depois preenche cada trecho (de, para, voo, data, saída e chegada) ou toca em "📎 Anexar e ler bilhete" para o sistema ler com IA. Os dados lidos aparecem com um aviso amarelo para você conferir antes de usar. Os bilhetes antigos continuam lá.'
+        },
         {
             id: '2026-12-28-comissao-so-marcada', data: '2026-12-28', titulo: 'Comissão recebida só quando você marcar', para: ['admin'],
             texto: 'No financeiro, "Já recebida" agora só conta a comissão dos eventos em que você marcou "Já recebi". Antes o sistema calculava sozinho uma parte da comissão a cada sinal pago pela igreja. Nos eventos em que o artista já te repassou a comissão, marque "Já recebi" no evento.'
