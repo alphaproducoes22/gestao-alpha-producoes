@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261229-bilhetesvolta377-->
-    <script>window.ALPHA_BUILD = '20261229-bilhetesvolta377';</script>
+    <!--ALPHA_BUILD:20261229-bilhetesvolta378-->
+    <script>window.ALPHA_BUILD = '20261229-bilhetesvolta378';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -11314,7 +11314,7 @@ window.__alphaCrmOn = false;
             // C. Logística
             const fl = (s.flights || []).filter(f => f && (f.passenger || f.route || f.flightNo || f.date));
             if (dt <= 14 && fl.length) {
-                const inc = fl.filter(f => !f.flightNo || !f.time || !f.loc);
+                const inc = fl.filter(f => f.tipo === 'volta' ? (!f.returnFlightNo || !f.returnTime || !(f.returnLoc || f.loc)) : (!f.flightNo || !f.time || !f.loc));
                 if (inc.length) add({ id: 'voo-incompleto|' + s.id, cat: 'Logística', prio: dt <= 5 ? 1 : 2, tipo: 'acao', title: 'Passagem com dados incompletos', detail: inc.length + ' voo(s) sem ' + [inc.some(f => !f.flightNo) ? 'nº do voo' : '', inc.some(f => !f.time) ? 'horário' : '', inc.some(f => !f.loc) ? 'código da reserva' : ''].filter(Boolean).join(' / ') + (inc[0].passenger ? ' • ' + inc[0].passenger : ''), target: 'logistics' });
                 const txt = fl.map(f => String(f.passenger || '').toLowerCase()).join(' | ');
                 const crew = (s.assignedCrewIds || []).map(id => (app.globalCrew || []).find(c => c.id === id)).filter(c => c && c.name);
@@ -16958,7 +16958,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         const hts = (s.hotelsList && s.hotelsList.length ? s.hotelsList : (s.hotelInfo ? [s.hotelInfo] : [])).filter(x => x && (x.name || x.address));
         h += sec('🏨', 'Hospedagem', hts.map(x => '<div style="margin-bottom:6px"><b>' + esc(T(x.name)) + '</b>' + (T(x.address) ? '<br>' + esc(x.address) + ' <a target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(T(x.name) + ' ' + T(x.address)) + '">mapa ›</a>' : '') + (T(x.phone) ? '<br>' + phone('', '', x.phone) : '') + '</div>').join(''));
         const fl = (s.flights || []).filter(f => f && (f.passenger || f.route || f.flightNo));
-        h += sec('✈️', 'Voos', fl.map(f => '<div style="margin-bottom:8px"><b>' + esc(T(f.passenger) || 'Passageiro') + '</b><br>Ida: ' + esc([T(f.route), T(f.flightNo), br(f.date), T(f.time), T(f.loc)].filter(Boolean).join(' • ')) +
+        h += sec('✈️', 'Voos', fl.map(f => '<div style="margin-bottom:8px"><b>' + esc(T(f.passenger) || 'Passageiro') + '</b>' + (f.tipo === 'volta' ? '' : '<br>Ida: ' + esc([T(f.route), T(f.flightNo), br(f.date), T(f.time), T(f.loc)].filter(Boolean).join(' • '))) +
             ((f.returnRoute || f.returnFlightNo || f.returnTime) ? '<br>Volta: ' + esc([T(f.returnRoute), T(f.returnFlightNo), br(f.returnDate), T(f.returnTime), T(f.returnLoc)].filter(Boolean).join(' • ')) : '') + '</div>').join(''));
         const gt = (s.groundTransfers || []).filter(g => g && (g.driverName || g.companyName || g.vanPlate || g.phone));
         h += sec('🚐', 'Transporte', gt.map(g => '<div style="margin-bottom:6px"><b>' + esc(T(g.type) || 'Veículo') + '</b>' + (T(g.vanPlate) ? ' • placa ' + esc(g.vanPlate) : '') + (T(g.routeText) ? '<br>' + esc(g.routeText) : '') + phone('Motorista', g.driverName || g.companyName, g.phone) + '</div>').join(''));
@@ -21501,7 +21501,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const line = (k, v) => v ? '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span style="color:' + MUT + '">' + k + '</span><span style="font-weight:700;color:' + INK + ';text-align:right">' + esc(v) + '</span></div>' : '';
         const leg = (tit, route, no, dt, tm, loc, who) => (route || no || loc) ? box('<div style="font-size:12px;font-weight:700;color:' + MUT + ';text-transform:uppercase;letter-spacing:.05em">✈️ ' + tit + (who ? ' • ' + esc(who) : '') + '</div><div style="font-size:18px;font-weight:800;color:' + INK + '">' + esc(route || 'Voo') + '</div>' + line('Voo', no) + line('Data', dt ? brd(dt) : '') + line('Horário', tm) + line('Localizador', loc)) : '';
         let fl = '';
-        (s.flights || []).forEach(f => { if (!f) return; fl += leg('Ida', T(f.route), T(f.flightNo), T(f.date), T(f.time), T(f.loc), T(f.passenger)) + leg('Volta', T(f.returnRoute), T(f.returnFlightNo), T(f.returnDate), T(f.returnTime), T(f.returnLoc), T(f.passenger)); });
+        (s.flights || []).forEach(f => { if (!f) return; fl += (f.tipo === 'volta' ? '' : leg('Ida', T(f.route), T(f.flightNo), T(f.date), T(f.time), T(f.loc), T(f.passenger))) + (f.tipo === 'ida' ? '' : leg('Volta', T(f.returnRoute), T(f.returnFlightNo), T(f.returnDate), T(f.returnTime), T(f.returnLoc), T(f.passenger))); });
         let tr = '';
         (s.groundTransfers || []).forEach(g => { if (!g || !(T(g.driverName) || T(g.phone) || T(g.companyName) || T(g.routeText))) return; const w = waLink(g.phone);
             tr += box('<div style="font-size:12px;font-weight:700;color:' + MUT + ';text-transform:uppercase;letter-spacing:.05em">' + (g.type === 'Uber' ? '🚗 Uber' : '🚐 ' + esc(T(g.type) || 'Transporte')) + '</div><div style="font-size:17px;font-weight:800;color:' + INK + '">' + esc(T(g.driverName) || T(g.companyName) || 'Motorista') + '</div>' +
@@ -21766,7 +21766,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const i = resumo(f.ida), v = resumo(f.volta);
         f.route = i.route; f.flightNo = i.flightNo; f.date = i.date; f.time = i.time;
         f.returnRoute = v.route; f.returnFlightNo = v.flightNo; f.returnDate = v.date; f.returnTime = v.time;
-        if (f.tipo === 'volta') { f.returnLoc = f.loc || ''; } else if (f.tipo !== 'ida_volta') { f.returnLoc = ''; } else if (!T(f.returnLoc)) f.returnLoc = f.loc || '';
+        if (f.tipo === 'volta') { if (T(f.loc) && !T(f.returnLoc)) f.returnLoc = f.loc; f.loc = ''; } else if (f.tipo !== 'ida_volta') { f.returnLoc = ''; } else if (!T(f.returnLoc)) f.returnLoc = f.loc || '';
     }
     function nomesEquipe() {
         try {
@@ -21824,7 +21824,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (f.lendo) h += '<div class="rounded-lg p-3 bg-alpha-dark border border-alpha-border font-bold text-alpha-title">⏳ Lendo o bilhete...</div>';
         const set1 = (c) => 'onchange="AlphaBil.campo(' + fi + ',\'' + c + '\',this.value)"';
         h += '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Companhia</label><input ' + set1('cia') + ' value="' + esc(f.cia) + '" placeholder="LATAM, GOL, Azul..." class="' + inp + '"></div>'
-            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Localizador' + (f.tipo === 'ida' || f.tipo === 'volta' ? '' : ' (ida)') + '</label><input ' + set1('loc') + ' value="' + esc(f.loc) + '" placeholder="ABC123" class="' + inp + ' uppercase font-mono font-bold"></div>'
+            + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Localizador' + (f.tipo === 'ida' || f.tipo === 'volta' ? '' : ' (ida)') + '</label><input ' + set1(f.tipo === 'volta' ? 'returnLoc' : 'loc') + ' value="' + esc(f.tipo === 'volta' ? f.returnLoc : f.loc) + '" placeholder="ABC123" class="' + inp + ' uppercase font-mono font-bold"></div>'
             + (f.tipo === 'ida' || f.tipo === 'volta' ? '' : '<div><label class="text-[10px] uppercase font-bold status-warn block mb-1">Localizador (volta)</label><input ' + set1('returnLoc') + ' value="' + esc(f.returnLoc) + '" placeholder="igual ao da ida, se for o mesmo" class="' + inp + ' uppercase font-mono font-bold"></div>') + '</div>';
         h += '<div><div class="text-[10px] uppercase font-bold text-alpha-muted mb-1">👥 Passageiros (' + (f.nPax || 1) + ')</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
             + (f.paxList || []).map((p, k) => '<input list="bl-equipe" onchange="AlphaBil.pax(' + fi + ',' + k + ',this.value)" value="' + esc(p) + '" placeholder="Nome completo do passageiro ' + (k + 1) + '" class="' + inp + ' font-bold">').join('') + '</div></div>';
@@ -21917,7 +21917,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
                 const j = await r.json().catch(() => ({}));
                 if (!r.ok || !j.dados) throw new Error(j.msg || 'Não consegui ler esse bilhete. Preencha à mão.');
                 const d = j.dados;
-                if (d.companhia) f.cia = d.companhia; if (d.localizador) { f.loc = d.localizador; if (f.tipo === 'ida_volta') f.returnLoc = f.returnLoc || d.localizador; }
+                if (d.companhia) f.cia = d.companhia; if (d.localizador) { if (f.tipo === 'volta') f.returnLoc = d.localizador; else { f.loc = d.localizador; if (f.tipo === 'ida_volta') f.returnLoc = f.returnLoc || d.localizador; } }
                 if (d.passageiros.length) {
                     if (d.passageiros.length !== f.nPax) avisos.push('Você informou ' + f.nPax + ' passageiro(s), mas o bilhete mostra ' + d.passageiros.length + '. Ajustei para ' + d.passageiros.length + '.');
                     f.nPax = d.passageiros.length; f.paxList = d.passageiros.slice();
@@ -21939,7 +21939,14 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             delete f.lendo; legado(f); salvar(true);
         }
     };
-    function install() { const a = A(); if (!a || !a.render) return setTimeout(install, 400); a.__voosUI = ui; try { a.render(); } catch (e) {} }
+    /* bilhetes "só volta" já salvos: o localizador ficava também na ida, e a tela do artista mostrava uma ida vazia */
+    function arrumaSoVolta() {
+        const a = A(); const D = (a && a.data) || []; if (!D.length) return false; let mudou = false;
+        D.forEach(p => { if (!p) return; (p.kind === 'single' ? [p.show] : (p.shows || [])).forEach(sh => { (sh && sh.flights || []).forEach(f => { if (f && f.tipo === 'volta' && T(f.loc)) { legado(f); mudou = true; } }); }); });
+        if (mudou) { try { a.save(); } catch (e) {} }
+        return true;
+    }
+    function install() { const a = A(); if (!a || !a.render) return setTimeout(install, 400); a.__voosUI = ui; try { a.render(); } catch (e) {} let n = 0; const t = setInterval(() => { if (arrumaSoVolta() || ++n > 60) clearInterval(t); }, 2000); }
     install();
 })();
 </script>
