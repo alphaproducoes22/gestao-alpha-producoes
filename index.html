@@ -22535,6 +22535,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
+            id: '2026-12-30-lumia-cidade', data: '2026-12-30', titulo: 'LUMIA acha o evento pela cidade', para: ['admin', 'colab'],
+            texto: 'Pergunte pela cidade, pelo nome do evento ou pelo local (ex.: "qual o nome do pastor da agenda de Cuiabá?") e a LUMIA abre os detalhes daquele evento, mesmo que ele seja daqui a meses.'
+        },
+        {
             id: '2026-12-30-contrato-juliane-assessoria', data: '2026-12-30', titulo: 'Contrato da Juliane: contato da assessoria', para: ['admin'],
             texto: 'O contrato da Juliane Nogueira não cita mais a Alpha como intermediária (a logo continua no topo). Comprovantes, avisos e alterações vão para o WhatsApp da assessoria: (21) 99023-7543.'
         },
@@ -22853,7 +22857,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         else if (/(este|esse|neste|nesse) mes/.test(n)) set(new Date(hoje.getFullYear(), hoje.getMonth(), 1), new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0), MES[hoje.getMonth()]);
         else {
             const re = new RegExp('\\b(' + MESN.join('|') + ')\\b(?:\\s+de)?(?:\\s+(\\d{4}))?', 'g'); const achados = []; let mm;
-            while ((mm = re.exec(n))) achados.push(mm);
+            const nM = n.replace(/rio de janeiro/g, 'rio'); while ((mm = re.exec(nM))) achados.push(mm);
             if (achados.length) {
                 const mesY = (x) => { const mi = MESN.indexOf(x[1]); let y = x[2] ? +x[2] : hoje.getFullYear(); if (!x[2] && mi < hoje.getMonth() && hoje.getMonth() - mi > 6) y++; return [mi, y]; };
                 const [m1, y1] = mesY(achados[0]); const [m2, y2] = mesY(achados[achados.length - 1]);
@@ -22920,8 +22924,9 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         L.push('• ' + brd(e.date) + ' (' + WD[d.getDay()] + ')' + (e.hm ? ' às ' + e.hm : '') + ' — ' + titulo + (e.art ? ' — Artista: ' + e.art : '') + ' (' + e.tipo + ') — ' + (e.res ? 'RESERVADO (ainda não confirmado)' : 'Status: ' + (T(s.status) || T(it.status) || 'Confirmado')));
         const loc = [T(s.venue), T(s.address), cidade(s)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '); if (loc) L.push('  Local: ' + loc + ' ' + regMapa(loc, s.mapsUrl));
         { const cd0 = s.contractData || {}; const pl = T(sp.produtorLocal) || T(s.produtorLocal) || (T(cd0.contatoNome) ? T(cd0.contatoNome) + (T(cd0.contatoFuncao) ? ' (' + T(cd0.contatoFuncao) + ')' : '') : ''); const tl = T(sp.telefoneLocal) || T(s.telefoneLocal);
-          if (pl || tl) L.push('  Contato do local/responsável: ' + [pl, T(sp.contatoFuncao) || (sp.localRole === 'cerimonialista' ? 'cerimonialista' : sp.localRole === 'cliente' ? 'cliente' : 'produtor local'), tl].filter(Boolean).join(' — '));
-          if (T(cd0.nome) || T(cd0.telefone)) L.push('  Contratante (dados do cadastro): ' + [T(cd0.nome), T(cd0.telefone) && 'telefone ' + T(cd0.telefone), T(cd0.email)].filter(Boolean).join(' — ')); }
+          if (pl || tl) L.push('  Contato do local/responsável: ' + [pl, T(sp.contatoFuncao) || (sp.localRole === 'cerimonialista' ? 'cerimonialista' : sp.localRole === 'cliente' ? 'cliente' : /\([^)]+\)\s*$/.test(pl) ? '' : 'produtor local'), tl].filter(Boolean).join(' — '));
+          if (T(cd0.nome) || T(cd0.telefone)) L.push('  Contratante (dados do cadastro): ' + [T(cd0.nome), T(cd0.telefone) && 'telefone ' + T(cd0.telefone), T(cd0.email)].filter(Boolean).join(' — '));
+          if (quem !== 'colab' && T(cd0.repNome)) L.push('  Representante legal do contratante (quem assina): ' + T(cd0.repNome)); }
         if (T(sp.tecnicoSom) || T(sp.tecnicoSomTel)) L.push('  Técnico de som do local: ' + [T(sp.tecnicoSom), T(sp.tecnicoSomTel)].filter(Boolean).join(' — '));
         (s.flights || []).forEach(f => {
             if (!f) return; const pas = T(f.passenger) ? ' (passageiro: ' + T(f.passenger) + ')' : '';
@@ -22976,7 +22981,13 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         return out.join('\n');
     }
 
-    function contexto(pergunta) {
+    /* evento citado pela CIDADE, pelo nome do evento ou pelo local (30/12/2026): entra com todos os detalhes, mesmo longe no calendário */
+    function citados(E, q) {
+        const lim = (v) => norm(v).replace(/[^a-z0-9]+/g, ' ').trim(); const n = ' ' + lim(q) + ' ';
+        const tem = (v) => { const k = lim(v); return k.length >= 3 && n.indexOf(' ' + k + ' ') >= 0; };
+        return E.filter(e => { const s = e.s; const c = [s.cityName, s.city].map(x => T(x).split(/\s+-\s+|\/|,/)[0]); return c.some(tem) || (lim(e.it.title).length >= 5 && tem(e.it.title)) || (lim(s.venue).length >= 5 && tem(s.venue)); });
+    }
+    function contexto(pergunta, anterior) {
         REF = { MAPA: {}, DOC: {}, n: { MAPA: 0, DOC: 0 } };
         const quem = papel(); const Q = entender(pergunta); const hoje = new Date(); hoje.setHours(0, 0, 0, 0); const ht = ymd(hoje);
         let E = eventos(); if (Q.art && quem !== 'artist') E = E.filter(e => String(e.it.artistId || '') === Q.art);
@@ -22991,6 +23002,13 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         else if (Q.passado) { lista = E.filter(e => e.date < ht).slice(-40); det = lista.slice(-3); lista = lista.slice(0, -3); }
         else if (Q.proximo) { det = E.filter(e => e.date >= ht).slice(0, 3); lista = E.filter(e => e.date >= ht).slice(3, 40); }
         else { det = E.filter(e => e.date >= ht && e.date <= ymd(addD(hoje, 14))); lista = E.filter(e => e.date > ymd(addD(hoje, 14)) && e.date <= ymd(addD(hoje, 200))).slice(0, 90); }
+        /* cidade/evento citado: abre os detalhes dele. Pergunta seguinte ("e o telefone dele?") continua no mesmo evento */
+        let cit = citados(E, pergunta); if (!cit.length && !Q.ini && !Q.art && !Q.proximo && anterior) cit = citados(E, anterior);
+        if (cit.length && Q.ini) { const dentro = cit.filter(e => det.indexOf(e) >= 0); det = dentro.concat(det.filter(e => dentro.indexOf(e) < 0)); }
+        else if (cit.length) {
+            const fu = cit.filter(e => e.date >= ht), pa = cit.filter(e => e.date < ht); const alvo = (Q.passado ? pa.slice(-6) : fu.length ? fu.slice(0, 8) : pa.slice(-4));
+            if (alvo.length) { const antes = det.concat(lista); det = alvo; lista = antes.filter(e => alvo.indexOf(e) < 0); P.push('A pergunta é sobre o(s) evento(s) que estão em EVENTOS COM DETALHES.'); }
+        }
         const extra = det.length > 25 ? det.slice(25) : []; det = det.slice(0, 25);
         P.push('\nEVENTOS COM DETALHES' + (Q.rot ? ' (' + Q.rot + ')' : '') + ':\n' + (det.length ? det.map(e => detalhe(e, quem)).join('\n') : '(nenhum evento ' + (Q.rot ? 'em ' + Q.rot : 'nos próximos 14 dias') + ')'));
         lista = extra.concat(lista);
@@ -23100,7 +23118,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const tok = await u.getIdToken();
         const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).replace(/\s*\[(MAPA|DOC)\d+\]/g, '') }));
         try { const ids = Array.from(new Set(eventos().map(e => String(e.it.artistId || '')).filter(Boolean))); await Promise.race([carregaEq(ids), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-        let ctx = contexto(q);
+        const ant = S.msgs.slice(0, -1).filter(m => m.de === 'eu').slice(-1)[0]; let ctx = contexto(q, ant ? ant.txt : '');
         if (/voo|v[ôo]o|aeroporto|embarque|port[ãa]o|terminal|localizador|companhia|a[ée]reo|passagem|bilhete|hotel|hosped|check.?in|check.?out|reserva|quarto|voucher/i.test(q) && Object.keys(REF.DOC).length) ctx += await textoDosDocs();
         const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: ctx, nome: nomePessoa() }) });
         let j = {}; try { j = await r.json(); } catch (e) {}
