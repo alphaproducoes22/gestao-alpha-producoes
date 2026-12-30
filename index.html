@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261229-trechos379-->
-    <script>window.ALPHA_BUILD = '20261229-trechos379';</script>
+    <!--ALPHA_BUILD:20261229-roadmaptrechos380-->
+    <script>window.ALPHA_BUILD = '20261229-roadmaptrechos380';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -2219,7 +2219,7 @@
                         <div class="sec"><h2>1. LOCAL E ENDEREÇO DO EVENTO</h2><div class="grid-3"><div class="box"><strong>Evento / Tour:</strong> ${parent.title} (${parent.artist})</div><div class="box"><strong>Cidade / UF:</strong> ${show.city || '-'}</div><div class="box"><strong>Data do Evento:</strong> ${this.formatDate(show.date)}</div><div class="box"><strong>Local / Recinto:</strong> ${show.venue || '-'}</div><div class="box" style="grid-column: span 2;"><strong>Endereço Completo:</strong> ${show.address || '-'}</div></div></div>
                         <div class="sec"><h2>2. CRONOGRAMA DO EVENTO</h2><table><thead><tr><th style="width:90px">Horário</th><th>Atividade / Programação</th><th style="width:160px">Local / Área</th><th style="width:160px">Responsável</th></tr></thead><tbody>${(show.daysheet || []).map(d => `<tr><td><strong>${d.time}</strong></td><td><strong>${d.activity}</strong></td><td>${d.area}</td><td>${d.owner}</td></tr>`).join('')}</tbody></table></div>
                         <div class="sec"><h2>3. HOSPEDAGEM OFICIAL</h2><table><thead><tr><th>Nome do Hotel</th><th>Endereço Completo</th><th style="width:160px">Telefone / Recepção</th></tr></thead><tbody>${(show.hotelsList || []).map(h => `<tr><td><strong>${h.name || 'A definir'}</strong></td><td>${h.address || '-'}</td><td><strong>${h.phone || '-'}</strong></td></tr>`).join('')}</tbody></table></div>
-                        <div class="sec"><h2>4. LOGÍSTICA AÉREA (VOOS DE IDA E VOLTA)</h2><table><thead><tr><th>Passageiro</th><th>Trecho de IDA (Voo / Data / Horário)</th><th style="width:95px">Loc. IDA</th><th>Trecho de VOLTA (Voo / Data / Horário)</th><th style="width:95px">Loc. VOLTA</th></tr></thead><tbody>${(show.flights || []).map(f => `<tr><td><strong>${f.passenger || '-'}</strong></td><td><strong>${f.route || '-'}</strong> • Voo ${f.flightNo || '-'}<br>${this.formatDate(f.date)} (${f.time || '-'})</td><td><strong>${f.loc || '-'}</strong></td><td><strong>${f.returnRoute || '-'}</strong> • Voo ${f.returnFlightNo || '-'}<br>${this.formatDate(f.returnDate)} (${f.returnTime || '-'})</td><td><strong>${f.returnLoc || '-'}</strong></td></tr>`).join('')}</tbody></table></div>
+                        <div class="sec"><h2>4. LOGÍSTICA AÉREA (VOOS DE IDA E VOLTA)</h2><table><thead><tr><th>Passageiro</th><th>Trecho de IDA (Voo / Data / Horário)</th><th style="width:95px">Loc. IDA</th><th>Trecho de VOLTA (Voo / Data / Horário)</th><th style="width:95px">Loc. VOLTA</th></tr></thead><tbody>${(show.flights || []).map(f => (window.__alphaVooRow ? window.__alphaVooRow(f, this, true) : '')).join('')}</tbody></table></div>
                         <div class="sec"><h2>5. LOGÍSTICA TERRESTRE (VANS & TRANSFERS)</h2><table><thead><tr><th style="width:90px">Veículo</th><th style="width:100px">Carretinha?</th><th>Motorista</th><th>Empresa / Modelo / Placa</th><th style="width:130px">WhatsApp</th><th>Roteiro / Percurso</th></tr></thead><tbody>${(show.groundTransfers || []).map(gt => `<tr><td><strong>${gt.type || 'Van'}</strong></td><td><strong>${gt.hasTrailer || 'NÃO'}</strong></td><td><strong>${gt.driverName || '-'}</strong></td><td>${gt.companyName || '-'}</td><td><strong>${gt.phone || '-'}</strong></td><td>${gt.routeText || '-'}${this.tripPdf(gt, 'out', show)}${this.tripPdf(gt, 'back', show)}</td></tr>`).join('')}</tbody></table></div>
                     `;
                 } else if (reportType === 'roadmap_producer' || reportType === 'roadmap') {
@@ -2228,7 +2228,7 @@
                         <div class="sec"><h2>2. CRONOGRAMA DO EVENTO</h2><table><thead><tr><th style="width:80px">Horário</th><th>Atividade</th><th style="width:130px">Área</th><th style="width:130px">Responsável</th></tr></thead><tbody>${(show.daysheet || []).map(d => `<tr><td><strong>${d.time}</strong></td><td>${d.activity}</td><td>${d.area}</td><td>${d.owner}</td></tr>`).join('')}</tbody></table></div>
                         <div class="sec"><h2>3. FORNECEDORES DO EVENTO & HORÁRIO DE CHEGADA (${linkedSups.length})</h2><table><thead><tr><th style="width:90px">Chegada</th><th>Empresa</th><th>Contato / WhatsApp</th><th>Serviço Prestado</th><th>Observações</th></tr></thead><tbody>${linkedSups.map(sup => { const sc = (show.supplierSchedule && show.supplierSchedule[sup.id]) || { arrivalTime: '', notes: '-' }; return `<tr><td><strong>${sc.arrivalTime || 'A definir'}</strong></td><td><strong>${sup.company}</strong><br><small>${this.supDocLabel(sup) || (sup.type === 'PF' ? 'Pessoa física' : '')}</small></td><td>${sup.contact || '-'}<br><strong>${sup.whatsapp || ''}</strong></td><td>${sup.service || '-'}</td><td>${sc.notes || '-'}</td></tr>`; }).join('')}</tbody></table></div>
                         <div class="sec"><h2>4. HOSPEDAGEM / HOTÉIS (${(show.hotelsList || []).length})</h2><table><thead><tr><th>Hotel</th><th>Endereço</th><th>Telefone</th><th>Vouchers</th></tr></thead><tbody>${(show.hotelsList || []).map(h => `<tr><td><strong>${h.name || 'A definir'}</strong></td><td>${h.address || '-'}</td><td>${h.phone || '-'}</td><td>${(h.vouchers || []).length} anexo(s)</td></tr>`).join('')}</tbody></table></div>
-                        <div class="sec"><h2>5. MALHA AÉREA (IDA & VOLTA)</h2><table><thead><tr><th>Passageiro</th><th>Trecho IDA / Voo / Data / Hora</th><th>Loc. IDA</th><th>Trecho VOLTA / Voo / Data / Hora</th><th>Loc. VOLTA</th></tr></thead><tbody>${(show.flights || []).map(f => `<tr><td><strong>${f.passenger || '-'}</strong></td><td><strong>${f.route || '-'}</strong> • ${f.flightNo || '-'}<br>${this.formatDate(f.date)} (${f.time || '-'})</td><td><strong>${f.loc || '-'}</strong></td><td><strong>${f.returnRoute || '-'}</strong> • ${f.returnFlightNo || '-'}<br>${this.formatDate(f.returnDate)} (${f.returnTime || '-'})</td><td><strong>${f.returnLoc || '-'}</strong></td></tr>`).join('')}</tbody></table></div>
+                        <div class="sec"><h2>5. MALHA AÉREA (IDA & VOLTA)</h2><table><thead><tr><th>Passageiro</th><th>Trecho IDA / Voo / Data / Hora</th><th>Loc. IDA</th><th>Trecho VOLTA / Voo / Data / Hora</th><th>Loc. VOLTA</th></tr></thead><tbody>${(show.flights || []).map(f => (window.__alphaVooRow ? window.__alphaVooRow(f, this, false) : '')).join('')}</tbody></table></div>
                         <div class="sec"><h2>6. TRANSFERS TERRESTRES (VANS & VEÍCULOS)</h2><table><thead><tr><th>Tipo</th><th>Carretinha?</th><th>Motorista</th><th>Empresa/Placa</th><th>WhatsApp</th><th>Trecho</th></tr></thead><tbody>${(show.groundTransfers || []).map(gt => `<tr><td><strong>${gt.type || 'Van'}</strong></td><td><strong>${gt.hasTrailer || 'NÃO'}</strong></td><td>${gt.driverName || '-'}</td><td>${gt.companyName || '-'}</td><td>${gt.phone || '-'}</td><td>${gt.routeText || '-'}${this.tripPdf(gt, 'out', show)}${this.tripPdf(gt, 'back', show)}</td></tr>`).join('')}</tbody></table></div>
                         <div class="sec"><h2>7. EQUIPE DE ESTRADA ESCALADA (${assignedCrew.length})</h2><table><thead><tr><th>Nome Completo</th><th>Função</th><th>CPF</th><th>Nascimento</th><th>WhatsApp</th></tr></thead><tbody>${assignedCrew.map(m => `<tr><td><strong>${m.name}</strong></td><td>${m.role}</td><td>${m.cpf || '-'}</td><td>${this.formatDate(m.birth)}</td><td>${m.whatsapp || '-'}</td></tr>`).join('')}</tbody></table></div>
                         <div class="sec"><h2>8. ${(this.getActiveParent() && this.getActiveParent().artistId) ? 'ALIMENTAÇÃO' : 'CHECKLIST DE CAMARINS, SALAS & CATERING'}</h2>${(show.hospitalityRooms || []).map(rm => { const tot = (rm.items || []).length; const dn = (rm.items || []).filter(i => i.ready).length; return `<div style="margin-bottom:10px;"><div style="background:#f3f4f6;padding:6px 10px;font-weight:800;border:1px solid #d1d5db;border-bottom:none;display:flex;justify-content:space-between;"><span>🛋️ ${rm.name}</span><span>${dn}/${tot} resolvidos</span></div><table><thead><tr><th style="width:65px">Status</th><th style="width:150px">Categoria</th><th>Descrição</th><th style="width:180px">Observações</th></tr></thead><tbody>${(rm.items || []).map(it => `<tr><td><strong>${it.ready ? '✅ OK' : '⬜ Pend.'}</strong></td><td>${it.type}</td><td>${it.item}</td><td>${it.notes || '-'}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}</div>
@@ -21004,6 +21004,45 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     window.__alphaContratoJulianeNovo = NOVO;
 })();
 </script>
+<script id="alpha-voos-pdf">
+/* ===== alpha-voos-pdf (dez/2026): no roadmap em PDF, voo com conexão sai trecho por trecho, na ordem,
+   com a conexão e o tempo de espera entre os trechos (igual à tela do artista). Bilhete antigo continua como era. ===== */
+(function () {
+    'use strict';
+    const T = (v) => String(v == null ? '' : v).trim();
+    const esc = (v) => T(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const min = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+    const dur = (e) => e >= 60 ? Math.floor(e / 60) + 'h' + String(e % 60).padStart(2, '0') : e + ' min';
+    function trechos(L, fmt) {
+        L = (L || []).filter(x => x && (x.de || x.para || x.voo || x.data)); if (!L.length) return '-';
+        const a = L[0], z = L[L.length - 1];
+        let h = '<div style="font-weight:800;font-size:12px">' + esc([a.de, z.para].filter(Boolean).join(' → ')) + '</div>'
+            + '<div style="font-size:10px;font-weight:bold;color:' + (L.length > 1 ? '#92400e' : '#166534') + ';margin-bottom:3px">' + (L.length > 1 ? 'COM ' + (L.length - 1) + ' CONEXÃ' + (L.length > 2 ? 'ÕES' : 'O') + ' — ' + L.length + ' TRECHOS' : 'VOO DIRETO') + '</div>';
+        L.forEach((x, k) => {
+            if (k > 0) { const p = L[k - 1]; const e = (p.data === x.data && min(p.chegada) != null && min(x.saida) != null) ? min(x.saida) - min(p.chegada) : null;
+                h += '<div style="background:#FFF4CC;border-left:3px solid #F5B301;padding:2px 6px;margin:3px 0;font-size:10.5px;font-weight:bold;color:#92400e">↪ Conexão em ' + esc(p.para || x.de) + (e != null && e > 0 ? ' — espera de ' + dur(e) : '') + '</div>'; }
+            h += '<div style="border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;margin:2px 0">'
+                + '<div><b>' + (L.length > 1 ? 'Trecho ' + (k + 1) + ': ' : '') + esc(x.de || '?') + ' → ' + esc(x.para || '?') + '</b>' + (x.voo ? ' &nbsp;•&nbsp; Voo <b>' + esc(x.voo) + '</b>' : '') + '</div>'
+                + '<div>' + (x.data ? esc(fmt(x.data)) + ' &nbsp;•&nbsp; ' : '') + 'Saída <b>' + esc(x.saida || '--:--') + '</b> &nbsp;→&nbsp; Chegada <b>' + esc(x.chegada || '--:--') + '</b></div></div>';
+        });
+        return h;
+    }
+    window.__alphaVooRow = function (f, app, comVoo) {
+        if (!f) return '';
+        const fmt = (d) => { try { return app.formatDate(d); } catch (e) { return d; } };
+        const td = (x) => '<td>' + x + '</td>';
+        const pax = '<td><strong>' + esc(f.passenger || '-') + '</strong></td>';
+        if (f.v2 && ((f.ida || []).length || (f.volta || []).length)) {
+            const ida = f.tipo === 'volta' ? '-' : trechos(f.ida, fmt), volta = f.tipo === 'ida' ? '-' : trechos(f.volta, fmt);
+            const lIda = f.tipo === 'volta' ? '-' : (T(f.loc) || '-'), lVolta = f.tipo === 'ida' ? '-' : (T(f.returnLoc) || T(f.loc) || '-');
+            return '<tr>' + pax + td(ida) + td('<strong>' + esc(lIda) + '</strong>') + td(volta) + td('<strong>' + esc(lVolta) + '</strong>') + '</tr>';
+        }
+        const v = comVoo ? 'Voo ' : '';
+        return '<tr>' + pax + td('<strong>' + esc(f.route || '-') + '</strong> • ' + v + esc(f.flightNo || '-') + '<br>' + esc(fmt(f.date)) + ' (' + esc(f.time || '-') + ')') + td('<strong>' + esc(f.loc || '-') + '</strong>')
+            + td('<strong>' + esc(f.returnRoute || '-') + '</strong> • ' + v + esc(f.returnFlightNo || '-') + '<br>' + esc(fmt(f.returnDate)) + ' (' + esc(f.returnTime || '-') + ')') + td('<strong>' + esc(f.returnLoc || '-') + '</strong>') + '</tr>';
+    };
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -22317,6 +22356,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-29-roadmap-trechos', data: '2026-12-29', titulo: 'Roadmap com cada trecho do voo', para: ['admin', 'colab'],
+            texto: 'No roadmap em PDF, os voos com conexão agora saem trecho por trecho: de onde sai, onde faz a conexão (com o tempo de espera) e onde chega, cada trecho com o número do voo, a data e os horários. Voo direto aparece escrito "Voo direto".'
+        },
         {
             id: '2026-12-29-voos-trechos', data: '2026-12-29', titulo: 'Voos com conexão mostram cada trecho', para: ['admin', 'artist', 'colab'],
             texto: 'Na Logística do evento, os voos com conexão agora mostram todos os trechos, na ordem: de onde sai, onde faz a conexão (com o tempo de espera) e onde chega, cada um com o número do voo e os horários.'
