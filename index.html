@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261229-bilhetesvolta378-->
-    <script>window.ALPHA_BUILD = '20261229-bilhetesvolta378';</script>
+    <!--ALPHA_BUILD:20261229-trechos379-->
+    <script>window.ALPHA_BUILD = '20261229-trechos379';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21501,7 +21501,23 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const line = (k, v) => v ? '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span style="color:' + MUT + '">' + k + '</span><span style="font-weight:700;color:' + INK + ';text-align:right">' + esc(v) + '</span></div>' : '';
         const leg = (tit, route, no, dt, tm, loc, who) => (route || no || loc) ? box('<div style="font-size:12px;font-weight:700;color:' + MUT + ';text-transform:uppercase;letter-spacing:.05em">✈️ ' + tit + (who ? ' • ' + esc(who) : '') + '</div><div style="font-size:18px;font-weight:800;color:' + INK + '">' + esc(route || 'Voo') + '</div>' + line('Voo', no) + line('Data', dt ? brd(dt) : '') + line('Horário', tm) + line('Localizador', loc)) : '';
         let fl = '';
-        (s.flights || []).forEach(f => { if (!f) return; fl += (f.tipo === 'volta' ? '' : leg('Ida', T(f.route), T(f.flightNo), T(f.date), T(f.time), T(f.loc), T(f.passenger))) + (f.tipo === 'ida' ? '' : leg('Volta', T(f.returnRoute), T(f.returnFlightNo), T(f.returnDate), T(f.returnTime), T(f.returnLoc), T(f.passenger))); });
+        /* bilhete com trechos (conexões): mostra cada trecho, na ordem, com a conexão entre eles */
+        const legs = (tit, L, loc, who, cia) => {
+            L = (L || []).filter(x => x && (x.de || x.para || x.voo || x.data)); if (!L.length) return '';
+            const a = L[0], z = L[L.length - 1]; const min = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+            let h = '<div style="font-size:12px;font-weight:700;color:' + MUT + ';text-transform:uppercase;letter-spacing:.05em">✈️ ' + tit + (who ? ' • ' + esc(who) : '') + '</div>'
+                + '<div style="font-size:18px;font-weight:800;color:' + INK + '">' + esc([a.de, z.para].filter(Boolean).join(' x ') || 'Voo') + '</div>'
+                + '<div style="font-size:12px;color:' + MUT + '">' + (L.length > 1 ? (L.length - 1) + ' conexã' + (L.length > 2 ? 'ões' : 'o') + ' — ' + L.length + ' trechos' : 'Voo direto') + (cia ? ' • ' + esc(cia) : '') + '</div>';
+            L.forEach((x, k) => {
+                if (k > 0) { const p = L[k - 1]; const e = (p.data === x.data && min(p.chegada) != null && min(x.saida) != null) ? min(x.saida) - min(p.chegada) : null;
+                    h += '<div style="font-size:12px;font-weight:700;color:#92400e;background:#FFF4CC;border-radius:8px;padding:5px 10px">↪ Conexão em ' + esc(p.para || x.de || '') + (e != null && e > 0 ? ' — espera de ' + (e >= 60 ? Math.floor(e / 60) + 'h' + String(e % 60).padStart(2, '0') : e + ' min') : '') + '</div>'; }
+                h += '<div style="border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px">'
+                    + '<div style="font-size:13px;font-weight:800;color:' + INK + '">Trecho ' + (k + 1) + ': ' + esc(x.de || '?') + ' → ' + esc(x.para || '?') + '</div>'
+                    + line('Voo', x.voo) + line('Data', x.data ? brd(x.data) : '') + line('Saída', x.saida) + line('Chegada', x.chegada) + '</div>';
+            });
+            return box(h + line('Localizador', loc));
+        };
+        (s.flights || []).forEach(f => { if (!f) return; if (f.v2 && ((f.ida || []).length || (f.volta || []).length)) { const who = T(f.passenger); fl += (f.tipo === 'volta' ? '' : legs('Ida', f.ida, T(f.loc), who, T(f.cia))) + (f.tipo === 'ida' ? '' : legs('Volta', f.volta, T(f.returnLoc) || T(f.loc), who, T(f.cia))); return; } fl += (f.tipo === 'volta' ? '' : leg('Ida', T(f.route), T(f.flightNo), T(f.date), T(f.time), T(f.loc), T(f.passenger))) + (f.tipo === 'ida' ? '' : leg('Volta', T(f.returnRoute), T(f.returnFlightNo), T(f.returnDate), T(f.returnTime), T(f.returnLoc), T(f.passenger))); });
         let tr = '';
         (s.groundTransfers || []).forEach(g => { if (!g || !(T(g.driverName) || T(g.phone) || T(g.companyName) || T(g.routeText))) return; const w = waLink(g.phone);
             tr += box('<div style="font-size:12px;font-weight:700;color:' + MUT + ';text-transform:uppercase;letter-spacing:.05em">' + (g.type === 'Uber' ? '🚗 Uber' : '🚐 ' + esc(T(g.type) || 'Transporte')) + '</div><div style="font-size:17px;font-weight:800;color:' + INK + '">' + esc(T(g.driverName) || T(g.companyName) || 'Motorista') + '</div>' +
@@ -22301,6 +22317,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-29-voos-trechos', data: '2026-12-29', titulo: 'Voos com conexão mostram cada trecho', para: ['admin', 'artist', 'colab'],
+            texto: 'Na Logística do evento, os voos com conexão agora mostram todos os trechos, na ordem: de onde sai, onde faz a conexão (com o tempo de espera) e onde chega, cada um com o número do voo e os horários.'
+        },
         {
             id: '2026-12-29-bilhete-so-volta', data: '2026-12-29', titulo: 'Passagens: opção "Só volta" e leitura mais cuidadosa', para: ['admin', 'colab'],
             texto: 'No cadastro de bilhete agora tem a opção "Só volta", além de "Ida e volta" e "Só ida". E ao anexar o bilhete, o sistema confere o número de cada voo e os horários com o que está escrito no bilhete: se a leitura errou ou cortou um número, ele corrige e avisa no quadro amarelo. Mesmo assim, confira antes de tocar em "Conferi, está certo".'
