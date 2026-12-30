@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-leads387-->
-    <script>window.ALPHA_BUILD = '20261230-leads387';</script>
+    <!--ALPHA_BUILD:20261230-leads388-->
+    <script>window.ALPHA_BUILD = '20261230-leads388';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -13854,8 +13854,8 @@ window.__ALPHA_MUN = {"AC":"Acrelândia;-9.83;-66.90|Assis Brasil;-10.93;-69.57|
             /* dez/2026: antes só virava lead o evento CRIADO pelo link do cliente; evento cadastrado à mão (ex.: Verbo Verão) nunca entrava.
                Agora vale para todo evento de artista CONFIRMADO — o do link continua precisando ficar Confirmado. */
             const doLink = !!(s.contractLink && String(p.id) === 'art_ev_' + String(s.contractLink.token || '').slice(0, 12));
-            if (!(p.status === 'Confirmado' || s.status === 'Confirmado')) return;
-            if (!doLink && !String(s.venue || (s.contractData || {}).nome || '').trim()) return;   // sem nome da igreja/contratante não dá para criar o lead
+            /* dez/2026 (pedido do Higor): qualquer status vira lead — confirmado, a confirmar, reservado ou cancelado. A igreja serve para oferecer artistas. */
+            if (!String(s.venue || (s.contractData || {}).nome || '').trim()) return;   // sem nome da igreja/contratante não dá para criar o lead
             if (app.canAddLead && !app.canAddLead(p.artistId)) return;
             const cd = s.contractData || {}; const tipo = p.eventType || (s.socialDetails && s.socialDetails.eventType) || (String(s.venue || '').trim() ? 'Evento em Igreja' : 'Outros'); const soc = SOCIAL.indexOf(tipo) >= 0;
             const org = String(soc ? (cd.nome || p.title) : (s.venue || cd.nome || p.title) || '').trim(); if (!org) return;
@@ -22484,8 +22484,8 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
-            id: '2026-12-30-leads-eventos-manuais', data: '2026-12-30', titulo: 'Igrejas de eventos cadastrados à mão no Banco de Leads', para: ['admin', 'colab'],
-            texto: 'Antes, só virava lead a igreja do evento criado pelo link do cliente. Agora toda igreja de evento de artista CONFIRMADO entra no Banco de Leads, mesmo quando o evento foi cadastrado à mão. Na primeira vez, o sistema mostra a lista das igrejas que entraram.'
+            id: '2026-12-30-leads-eventos-manuais', data: '2026-12-30', titulo: 'Toda igreja cadastrada vai para o Banco de Leads', para: ['admin', 'colab'],
+            texto: 'Toda igreja de evento de artista entra no Banco de Leads, seja o evento confirmado, a confirmar, reservado ou cancelado, e tanto faz se ele veio pelo link do cliente ou foi cadastrado à mão. Na primeira vez, o sistema mostra a lista das igrejas que entraram.'
         },
         {
             id: '2026-12-30-contato-sincronizado', data: '2026-12-30', titulo: 'Nome do responsável corrigido em todo lugar', para: ['admin', 'colab'],
