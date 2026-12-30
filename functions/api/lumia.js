@@ -18,7 +18,7 @@ const hojeSP = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10
 
 /* linhas marcadas como sigilosas pelo sistema: só administrador vê */
 function limpar(ctx, admin) {
-    let t = String(ctx || '').slice(0, 60000);
+    let t = String(ctx || '').slice(0, 90000);
     if (!admin) t = t.split('\n').filter(l => !/\[ALPHA\]/.test(l) && !/meu ganho|comiss[aã]o da alpha|receita da alpha/i.test(l)).join('\n');
     return t.replace(/\[ALPHA\]\s?/g, '');
 }
@@ -40,6 +40,8 @@ function instrucoes(papel, nome, hoje) {
         '9. Endereços: ao lado de cada endereço nos dados existe um código como [MAPA3]. Quando a resposta trouxer um endereço, escreva o endereço e logo depois esse mesmo código, exatamente igual (vira botões do Google Maps e do Waze). Se não perguntaram o endereço, não coloque.',
         '9b. Documentos: envie o código do documento (como [DOC2], que aparece em "Documentos anexados") SOMENTE quando a pessoa pedir o ARQUIVO: voucher, bilhete, passagem, cartão de embarque, reserva em PDF, comprovante, "me manda o arquivo". Quando ela pedir uma INFORMAÇÃO (horário do voo, aeroporto, número do voo, localizador, terminal, nome do hotel, check-in, número da reserva), responda só a informação, SEM o código do documento. Para isso use os dados do evento e, se precisar, o TEXTO DE DENTRO DOS DOCUMENTOS. Se pedirem o arquivo e ele não estiver anexado, diga que o arquivo ainda não foi anexado no evento.',
         '9c. Se perguntarem o nome do pastor, da pastora, do responsável, do contratante ou de quem está cuidando do evento, responda com o nome da linha "Contato do local/responsável" do evento e diga a função que está cadastrada (ex.: "O contato do evento é Fulano, cadastrado como produtor local"). Não afirme que é pastor se a função cadastrada for outra. Se só houver o representante legal, diga que é ele quem assina. Só diga que não encontrou se nenhuma dessas linhas existir no evento.',
+        '9d. Aéreos, passagens, hotel, transporte, rider, contrato ou nota fiscal: se perguntarem se já foi emitido, comprado, confirmado, assinado ou resolvido, responda pela linha SITUAÇÃO do evento (ou pelo resumo de cada evento na lista curta). Se houver voo cadastrado, diga também passageiro, trecho e localizador em uma frase. "Nenhum aéreo cadastrado" quer dizer que não há registro no sistema: diga isso, sem afirmar que não foi comprado.',
+        '9e. Os DADOS DO SISTEMA desta mensagem são os mais atuais. Se uma resposta sua anterior na conversa disse que não encontrou algo e agora está nos dados, responda com os dados. "Essa agenda", "esse evento", "dele" se referem ao evento de que vocês estavam falando.',
         '10. Nunca invente códigos [MAPA] ou [DOC]: use só os que aparecem nos dados.'
     ].join('\n');
 }

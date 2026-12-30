@@ -22536,7 +22536,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     const NOVIDADES = [
         {
             id: '2026-12-30-lumia-cidade', data: '2026-12-30', titulo: 'LUMIA acha o evento pela cidade', para: ['admin', 'colab'],
-            texto: 'Pergunte pela cidade, pelo nome do evento ou pelo local (ex.: "qual o nome do pastor da agenda de Cuiabá?") e a LUMIA abre os detalhes daquele evento, mesmo que ele seja daqui a meses.'
+            texto: 'Pergunte pela cidade, pelo nome do evento ou pelo local (ex.: "qual o nome do pastor da agenda de Cuiabá?") e a LUMIA abre todos os detalhes daquele evento, mesmo que ele seja daqui a meses. Ela também sabe se aéreo, hotel, transporte, contrato e nota estão resolvidos ("quais eventos estão sem aéreo?") e continua no mesmo evento quando você pergunta em seguida.'
         },
         {
             id: '2026-12-30-contrato-juliane-assessoria', data: '2026-12-30', titulo: 'Contrato da Juliane: contato da assessoria', para: ['admin'],
@@ -22918,7 +22918,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------------- texto com os dados (o que vai para a IA) ---------------- */
     function waNum(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d : ''; }
-    function detalhe(e, quem) {
+    function detalhe(e, quem, cheio) {
         const it = e.it, s = e.s, sp = s.specs || {}; const L = []; const d = parse(e.date);
         const titulo = it.kind === 'tour' ? (T(it.title) || 'Turnê') + (cidade(s) ? ' — ' + cidade(s) : '') : (T(it.title) || T(s.venue) || 'Evento');
         L.push('• ' + brd(e.date) + ' (' + WD[d.getDay()] + ')' + (e.hm ? ' às ' + e.hm : '') + ' — ' + titulo + (e.art ? ' — Artista: ' + e.art : '') + ' (' + e.tipo + ') — ' + (e.res ? 'RESERVADO (ainda não confirmado)' : 'Status: ' + (T(s.status) || T(it.status) || 'Confirmado')));
@@ -22946,6 +22946,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         else if (s.hotelInfo && usavel(s.hotelInfo.voucherData)) docs.push(regDoc('Voucher do hotel' + (T(s.hotelInfo.name) ? ' ' + T(s.hotelInfo.name) : ''), [it.id, s.id, 'hi']) + ' voucher de hospedagem');
         if (docs.length) L.push('  Documentos anexados: ' + docs.join('; '));
         try { if (window.AlphaRotas) window.AlphaRotas.linhas(it, s).forEach(x => L.push(x)); } catch (e) {}
+        { const o = sit(s); L.push('  SITUAÇÃO: aéreos ' + o.aereo + '; hotel ' + o.hotel + '; transporte ' + o.transporte + '; rider ' + o.rider + '; contrato ' + o.contrato + (o.nota ? '; nota fiscal ' + o.nota : '') + '.');
+          if (T(s.aereoObs)) L.push('  Observações dos aéreos: ' + T(s.aereoObs).replace(/\s*\n\s*/g, ' / '));
+          if (quem !== 'admin') { const ds = (s.daysheet || []).filter(x => x && T(x.activity)).slice(0, 20).map(x => [T(x.time), T(x.activity)].filter(Boolean).join(' ')); if (ds.length) L.push('  Cronograma: ' + ds.join('; ')); } }
+        if (quem === 'admin' && cheio) { const x = tudo(s, cheio, /^(status|logStatus)$/); if (x) L.push('  [ALPHA] Todos os outros campos preenchidos: ' + x); }
         if (quem !== 'colab') {
             const a = A(); const artC = (((a && a.artistsRoster) || []).find(x => String(x.id) === String(it.artistId || '')) || {}).crewRoster || []; const crew = artC.concat((a && a.globalCrew) || [], it.tourCrewRoster || []); const eq = [];
             (s.assignedCrewIds || []).forEach(id => { const c = crew.find(x => String(x.id) === String(id)); if (c) eq.push([T(c.name), T(c.role), T(c.whatsapp || c.phone)].filter(Boolean).join(' ')); });
@@ -22959,7 +22963,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         }
         return L.join('\n');
     }
-    function curta(e) { return '- ' + brd(e.date) + (e.hm ? ' ' + e.hm : '') + ' — ' + (e.it.kind === 'tour' ? (T(e.it.title) || 'Turnê') : (T(e.it.title) || T(e.s.venue) || 'Evento')) + (e.art ? ' — ' + e.art : '') + (cidade(e.s) ? ' — ' + cidade(e.s) : '') + (e.res ? ' — RESERVADO' : ''); }
+    function curta(e) { return '- ' + brd(e.date) + (e.hm ? ' ' + e.hm : '') + ' — ' + (e.it.kind === 'tour' ? (T(e.it.title) || 'Turnê') : (T(e.it.title) || T(e.s.venue) || 'Evento')) + (e.art ? ' — ' + e.art : '') + (cidade(e.s) ? ' — ' + cidade(e.s) : '') + (e.res ? ' — RESERVADO' : '') + (function () { const o = sit(e.s), sp = e.s.specs || {}, cd = e.s.contractData || {}; const ct = [T(sp.produtorLocal) || T(e.s.produtorLocal) || T(cd.contatoNome), T(sp.telefoneLocal) || T(e.s.telefoneLocal)].filter(Boolean).join(' '); return ' — aéreo: ' + o.aereo.split(' (')[0] + ' | hotel: ' + o.hotel + ' | contrato: ' + o.contrato + (ct ? ' | contato: ' + ct : ''); })(); }
 
     function resumos(quem, Q) {
         const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
@@ -22981,6 +22985,44 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         return out.join('\n');
     }
 
+    /* ---- situação de cada item (aéreo, hotel, transporte, rider, contrato, nota) — vale para todos os eventos (30/12/2026) ---- */
+    function sit(s) {
+        const ls = s.logStatus || {}; const o = {}; const F = (s.flights || []).filter(f => f && (T(f.route) || T(f.flightNo) || T(f.returnRoute) || T(f.returnFlightNo) || T(f.ticketData) || T(f.loc) || T(f.returnLoc)));
+        const com = F.filter(f => T(f.ticketData) || T(f.loc) || T(f.returnLoc)).length;
+        o.aereo = ls.voo === 'na' ? 'não precisa de aéreo' : ls.voo === 'pend' ? 'PENDENTE (marcado como pendente na logística' + (F.length ? '; ' + F.length + ' bilhete(s) cadastrado(s), ' + com + ' com localizador ou arquivo' : '') + ')'
+            : F.length ? (com === F.length ? 'EMITIDO (' + F.length + ' bilhete(s) com localizador ou arquivo anexado)' : ls.voo === 'ok' ? 'EMITIDO (marcado como resolvido na logística)' : com ? 'EMITIDO EM PARTE (' + com + ' de ' + F.length + ' bilhetes com localizador ou arquivo)' : 'voo cadastrado, mas sem localizador e sem bilhete anexado (não confirma a emissão)')
+            : ls.voo === 'ok' ? 'EMITIDO (marcado como resolvido na logística, sem bilhete cadastrado)' : 'nenhum aéreo cadastrado';
+        const H = (s.hotelsList || []).some(h => h && T(h.name)) || !!T((s.hotelInfo || {}).name); o.hotel = ls.hotel === 'na' ? 'não precisa' : ls.hotel === 'pend' ? 'PENDENTE' : (ls.hotel === 'ok' ? 'confirmado' : H ? 'cadastrado' : 'nenhum hotel cadastrado');
+        const G = (s.groundTransfers || []).some(g => g && (T(g.driverName) || T(g.companyName) || T(g.vanPlate))); o.transporte = ls.transporte === 'na' ? 'não precisa' : ls.transporte === 'pend' ? 'PENDENTE' : (ls.transporte === 'ok' ? 'confirmado' : G ? 'cadastrado' : 'nenhum transporte cadastrado');
+        o.rider = ls.rider === 'na' ? 'não precisa' : ls.rider === 'ok' ? 'enviado' : ls.rider === 'pend' ? 'PENDENTE' : 'sem marcação';
+        const ae = ((s.contractData || {}).assinaturaEletronica || {}).status; o.contrato = ae === 'assinado' || (s.serviceContract && s.serviceContract.data) ? 'assinado' : ls.contrato === 'na' ? 'não precisa' : ls.contrato === 'ok' ? 'assinado (marcado na logística)' : ae === 'pendente' ? 'enviado, aguardando assinatura' : ls.contrato === 'pend' ? 'PENDENTE' : 'sem contrato assinado no sistema';
+        const nf = s.nf || {}; o.nota = /^s/i.test(T(nf.need)) ? (nf.issued ? 'emitida' + (T(nf.number) ? ' nº ' + T(nf.number) : '') : 'precisa e ainda NÃO foi emitida') : '';
+        return o;
+    }
+    /* todos os outros campos preenchidos (só administrador). Ficam de fora arquivos, códigos internos e documentos pessoais (CPF, RG, passaporte, nascimento) */
+    const RT = { title: 'nome', status: 'status', capacity: 'capacidade', specs: 'ficha técnica', horarioShow: 'horário do show', horarioAbertura: 'abertura', stageManager: 'produtor/stage manager', alvaraStatus: 'alvará', energiaPalco: 'energia', observacoes: 'observações', artistFinancials: 'financeiro do artista', contractedValue: 'cachê', commissionPct: 'comissão %', commissionValue: 'comissão R$', sinalValue: 'sinal', sinalPaid: 'sinal pago', sinalDate: 'data do sinal', saldoValue: 'saldo', saldoPaid: 'saldo pago', saldoDate: 'data do saldo', payMode: 'forma de pagamento', parcelasMensais: 'parcelas', dueDate: 'vencimento', paid: 'pago', value: 'valor', apoioLog: 'apoio logístico', apoioPago: 'apoio pago', contractData: 'dados do contrato', repNome: 'representante legal', contatoNome: 'contato', contatoFuncao: 'função do contato', endereco: 'endereço', telefone: 'telefone', daysheet: 'cronograma', activity: 'atividade', time: 'horário', owner: 'responsável', meals: 'alimentação', rooming: 'rooming list', hospitalityRooms: 'camarim', supplierSchedule: 'fornecedores', budget: 'orçamento', nf: 'nota fiscal', posEvento: 'pós-evento', checklist: 'checklist', aereoObs: 'observações dos aéreos', extraBags: 'bagagens extras', extraBagsObs: 'obs. das bagagens', riderBlocks: 'rider', audio: 'som', light: 'luz', notes: 'observações', name: 'nome', phone: 'telefone', role: 'função', instagrams: 'instagram', socialDetails: 'evento social', honoreeNames: 'homenageados', djMotheSpecs: 'show do Mothé', logStatus: 'status da logística', voo: 'aéreo', ownerEarning: 'ganho da Alpha', hotelsList: 'hotel', address: 'endereço', done: 'feito', ready: 'pronto', item: 'item', category: 'categoria', company: 'empresa', city: 'cidade' };
+    const FORA = /^(id|.*Id|.*Ids|_.*|date|cityName|stateUf|city|venue|address|mapsUrl|flights|groundTransfers|hotelInfo|vouchers|roadmapSnap|cloneBackup|documents|serviceContract|assinaturaEletronica|contractLink|hash|t|token|ledGabaritoData|.*Data|.*(url|link|photo|foto|image|img|logo|senha|password|pix).*|.*(cpf|passaporte|passport|birth|nascimento).*|rg|doc|cnh|sampleCleaned|crossCleaned|defaultsCleaned|djSpecsFixed|cloneCleaned|instagramsChecked|dupGroup|importedAt|ckAuto|created.*|updated.*)$/i;
+    function tudo(o, max, topo) {
+        const out = []; let n = 0;
+        const anda = (v, cam, prof) => {
+            if (n > max || v == null || v === '' || v === false && prof > 2 || prof > 6) return;
+            if (Array.isArray(v)) { v.slice(0, 40).forEach((x, i) => { if (x && typeof x === 'object') { const L = []; Object.keys(x).forEach(k => { const y = x[k]; if (/^(sinalData|parcelasData)$/.test(k)) return; if (FORA.test(k) && !/^(date|address|city)$/.test(k)) return; if (y == null || y === '' || typeof y === 'object') return; if (typeof y === 'string' && (y.length > 300 || /^data:/.test(y))) return; L.push((RT[k] || k) + ' ' + fmt(y)); }); if (L.length && !(L.length === 1 && /Pendente/.test(L[0]))) põe(cam + ' ' + (i + 1), L.join(', ')); Object.keys(x).forEach(k => { if (!FORA.test(k) && x[k] && typeof x[k] === 'object') anda(x[k], cam + ' ' + (i + 1) + ' › ' + (RT[k] || k), prof + 1); }); } else anda(x, cam, prof + 1); }); return; }
+            if (typeof v === 'object') { Object.keys(v).forEach(k => { if (FORA.test(k) || (prof === 0 && topo && topo.test(k))) return; anda(v[k], cam ? cam + ' › ' + (RT[k] || k) : (RT[k] || k), prof + 1); }); return; }
+            if (typeof v === 'string' && (v.length > 900 || /^data:|^blob:/.test(v))) return;
+            põe(cam, fmt(v));
+        };
+        const fmt = (v) => typeof v === 'boolean' ? (v ? 'sim' : 'não') : /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? brd(v) : String(v).replace(/\s*\n\s*/g, ' / ').trim();
+        const põe = (c, v) => { if (n > max || !v) return; const x = c + ': ' + v; n += x.length + 2; out.push(x); };
+        anda(o, '', 0); return out.join('; ');
+    }
+    /* contatos do cadastro (fornecedores, equipe, clientes) citados pelo nome na pergunta — só administrador */
+    function cadastros(q) {
+        const a = A() || {}; const PARE = /^(qual|quais|quem|quando|quanto|quantos|quantas|onde|como|nome|telefone|whatsapp|contato|numero|email|evento|eventos|agenda|show|para|pela|pelo|esta|esse|essa|dessa|desse|voce|sobre|artista|alpha|producoes|musica|igreja|fornecedor|fornecedores|empresa|equipe|cliente|hotel|aereo|aereos|pastor|pastora|tem|temos|foram|emitidos|emitido|ainda|estao|todos|todas|cidade|valor|cache)$/;
+        const W = norm(q).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PARE.test(w)); if (!W.length) return '';
+        const L = []; [['Fornecedor', a.suppliers], ['Colaborador', a.collaborators], ['Equipe', a.globalCrew], ['Cliente', a.artistClients], ['Patrocinador', a.sponsors]].forEach(([r, X]) => (Array.isArray(X) ? X : []).forEach(x => {
+            if (!x || L.length >= 12) return; const n = ' ' + norm([x.name, x.nome, x.company, x.contact, x.category, x.org].map(T).join(' ')).replace(/[^a-z0-9]+/g, ' ') + ' '; if (W.some(w => n.indexOf(' ' + w + ' ') >= 0)) L.push('- ' + r + ': ' + tudo(x, 400));
+        })); return L.join('\n');
+    }
     /* evento citado pela CIDADE, pelo nome do evento ou pelo local (30/12/2026): entra com todos os detalhes, mesmo longe no calendário */
     function citados(E, q) {
         const lim = (v) => norm(v).replace(/[^a-z0-9]+/g, ' ').trim(); const n = ' ' + lim(q) + ' ';
@@ -23001,21 +23043,23 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (Q.ini) { const a = ymd(Q.ini), b = ymd(Q.fim); det = E.filter(e => e.date >= a && e.date <= b); }
         else if (Q.passado) { lista = E.filter(e => e.date < ht).slice(-40); det = lista.slice(-3); lista = lista.slice(0, -3); }
         else if (Q.proximo) { det = E.filter(e => e.date >= ht).slice(0, 3); lista = E.filter(e => e.date >= ht).slice(3, 40); }
-        else { det = E.filter(e => e.date >= ht && e.date <= ymd(addD(hoje, 14))); lista = E.filter(e => e.date > ymd(addD(hoje, 14)) && e.date <= ymd(addD(hoje, 200))).slice(0, 90); }
+        else { det = E.filter(e => e.date >= ht && e.date <= ymd(addD(hoje, 14))); lista = E.filter(e => e.date > ymd(addD(hoje, 14)) && e.date <= ymd(addD(hoje, 800))).slice(0, 120); }
         /* cidade/evento citado: abre os detalhes dele. Pergunta seguinte ("e o telefone dele?") continua no mesmo evento */
-        let cit = citados(E, pergunta); if (!cit.length && !Q.ini && !Q.art && !Q.proximo && anterior) cit = citados(E, anterior);
+        let cit = citados(E, pergunta), segue = false; const geral = /\b(quais|quantos|quantas|todos|todas|eventos|agendas|proximos|proximas|algum|alguma)\b/.test(norm(pergunta)) && !/\b(dess[ea]|dest[ea]|ness[ea]|nest[ea]|dele|dela)\b/.test(norm(pergunta));
+        if (!cit.length && !geral && !Q.ini && !Q.art && !Q.proximo && !Q.passado) for (const x of (anterior || []).slice(0, 6)) { cit = citados(E, x); if (cit.length) { segue = true; break; } if (entender(x).ini) break; }
         if (cit.length && Q.ini) { const dentro = cit.filter(e => det.indexOf(e) >= 0); det = dentro.concat(det.filter(e => dentro.indexOf(e) < 0)); }
         else if (cit.length) {
             const fu = cit.filter(e => e.date >= ht), pa = cit.filter(e => e.date < ht); const alvo = (Q.passado ? pa.slice(-6) : fu.length ? fu.slice(0, 8) : pa.slice(-4));
-            if (alvo.length) { const antes = det.concat(lista); det = alvo; lista = antes.filter(e => alvo.indexOf(e) < 0); P.push('A pergunta é sobre o(s) evento(s) que estão em EVENTOS COM DETALHES.'); }
+            if (alvo.length) { const antes = det.concat(lista); det = alvo; lista = antes.filter(e => alvo.indexOf(e) < 0); P.push(segue ? 'A conversa continua sobre o(s) evento(s) que estão em EVENTOS COM DETALHES (quando a pessoa disser "dessa agenda", "dele", "desse evento", é este).' : 'A pergunta é sobre o(s) evento(s) que estão em EVENTOS COM DETALHES.'); }
         }
         const extra = det.length > 25 ? det.slice(25) : []; det = det.slice(0, 25);
-        P.push('\nEVENTOS COM DETALHES' + (Q.rot ? ' (' + Q.rot + ')' : '') + ':\n' + (det.length ? det.map(e => detalhe(e, quem)).join('\n') : '(nenhum evento ' + (Q.rot ? 'em ' + Q.rot : 'nos próximos 14 dias') + ')'));
+        P.push('\nEVENTOS COM DETALHES' + (Q.rot ? ' (' + Q.rot + ')' : '') + ':\n' + (det.length ? det.map((e, i) => detalhe(e, quem, det.length <= 3 ? 6000 : i < 8 ? 1800 : 0)).join('\n') : '(nenhum evento ' + (Q.rot ? 'em ' + Q.rot : 'nos próximos 14 dias') + ')'));
         lista = extra.concat(lista);
         if (Q.ini || /cancel/i.test(pergunta)) { const a0 = Q.ini ? ymd(Q.ini) : '0000', b0 = Q.fim ? ymd(Q.fim) : '9999'; const C = [];
             ((A() && A().data) || []).forEach(it => { if (!it) return; if (artistId() && String(it.artistId || '') !== artistId()) return; if (Q.art && quem !== 'artist' && String(it.artistId || '') !== Q.art) return; (it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : [])).forEach(x => { if (x && x.date >= a0 && x.date <= b0 && (/cancelad/i.test(String(it.status || '')) || /cancelad/i.test(String(x.status || '')))) C.push('- ' + brd(x.date) + ' — ' + (T(it.title) || T(x.venue) || 'Evento') + (it.artistId ? ' — ' + (rosterName(it.artistId) || '') : '')); }); });
             if (C.length) P.push('\nEVENTOS CANCELADOS' + (Q.rot ? ' (' + Q.rot + ')' : '') + ' — não contam nos totais:\n' + C.slice(0, 40).join('\n')); }
         if (lista.length) P.push('\nOUTROS EVENTOS (lista curta):\n' + lista.map(curta).join('\n'));
+        if (quem === 'admin') { try { const c = cadastros(pergunta); if (c) P.push('\nCADASTROS CITADOS NA PERGUNTA:\n' + c); } catch (e) {} }
         const fut = E.filter(e => e.date >= ht); if (fut.length) P.push('\nTotal de eventos futuros no sistema' + (Q.art ? ' deste artista' : '') + ': ' + fut.length + '. Próximo: ' + curta(fut[0]).slice(2) + '.');
         return P.join('\n');
     }
@@ -23118,8 +23162,8 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const tok = await u.getIdToken();
         const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).replace(/\s*\[(MAPA|DOC)\d+\]/g, '') }));
         try { const ids = Array.from(new Set(eventos().map(e => String(e.it.artistId || '')).filter(Boolean))); await Promise.race([carregaEq(ids), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-        const ant = S.msgs.slice(0, -1).filter(m => m.de === 'eu').slice(-1)[0]; let ctx = contexto(q, ant ? ant.txt : '');
-        if (/voo|v[ôo]o|aeroporto|embarque|port[ãa]o|terminal|localizador|companhia|a[ée]reo|passagem|bilhete|hotel|hosped|check.?in|check.?out|reserva|quarto|voucher/i.test(q) && Object.keys(REF.DOC).length) ctx += await textoDosDocs();
+        const ant = S.msgs.slice(0, -1).filter(m => m.de === 'eu').map(m => m.txt).reverse(); let ctx = contexto(q, ant);
+        if (/voo|v[ôo]o|a[ée]reos?|passage|aeroporto|embarque|port[ãa]o|terminal|localizador|companhia|a[ée]reo|passagem|bilhete|hotel|hosped|check.?in|check.?out|reserva|quarto|voucher/i.test(q) && Object.keys(REF.DOC).length) ctx += await textoDosDocs();
         const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: ctx, nome: nomePessoa() }) });
         let j = {}; try { j = await r.json(); } catch (e) {}
         if (r.ok && j.resposta) return j.resposta;
