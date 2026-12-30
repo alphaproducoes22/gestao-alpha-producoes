@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-lumiafin389-->
-    <script>window.ALPHA_BUILD = '20261230-lumiafin389';</script>
+    <!--ALPHA_BUILD:20261230-lumiaaud390-->
+    <script>window.ALPHA_BUILD = '20261230-lumiaaud390';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -22484,6 +22484,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
+            id: '2026-12-30-lumia-revisao', data: '2026-12-30', titulo: 'LUMIA revisada', para: ['admin'],
+            texto: 'A LUMIA agora lê certo: o mês sem ano (ex.: "novembro") é o mais recente, e não o do ano que vem; o contato do responsável que veio do link do cliente; a equipe escalada da banda; os voos trecho por trecho, com as conexões; o apoio logístico de cada evento; e os eventos cancelados, que não entram nos totais.'
+        },
+        {
             id: '2026-12-30-lumia-receita-artista', data: '2026-12-30', titulo: 'LUMIA: receita bruta e líquida do artista', para: ['admin'],
             texto: 'A LUMIA agora separa a receita do artista do ganho da Alpha. Pergunte "receita do DJ Mothé em novembro, bruto e líquido" e ela responde: bruto (soma dos cachês), comissão do escritório, pagamento da banda (só escalados) e o líquido do artista.'
         },
@@ -22780,7 +22784,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             const re = new RegExp('\\b(' + MESN.join('|') + ')\\b(?:\\s+de)?(?:\\s+(\\d{4}))?', 'g'); const achados = []; let mm;
             while ((mm = re.exec(n))) achados.push(mm);
             if (achados.length) {
-                const mesY = (x) => { const mi = MESN.indexOf(x[1]); let y = x[2] ? +x[2] : hoje.getFullYear(); if (!x[2] && mi < hoje.getMonth()) y++; return [mi, y]; };
+                const mesY = (x) => { const mi = MESN.indexOf(x[1]); let y = x[2] ? +x[2] : hoje.getFullYear(); if (!x[2] && mi < hoje.getMonth() && hoje.getMonth() - mi > 6) y++; return [mi, y]; };
                 const [m1, y1] = mesY(achados[0]); const [m2, y2] = mesY(achados[achados.length - 1]);
                 const a = new Date(y1, m1, 1), b = new Date(y2, m2 + 1, 0);
                 set(a <= b ? a : new Date(y2, m2, 1), a <= b ? b : new Date(y1, m1 + 1, 0), MES[m1] + ' de ' + y1 + (achados.length > 1 ? ' a ' + MES[m2] + ' de ' + y2 : ''));
@@ -22844,10 +22848,17 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const titulo = it.kind === 'tour' ? (T(it.title) || 'Turnê') + (cidade(s) ? ' — ' + cidade(s) : '') : (T(it.title) || T(s.venue) || 'Evento');
         L.push('• ' + brd(e.date) + ' (' + WD[d.getDay()] + ')' + (e.hm ? ' às ' + e.hm : '') + ' — ' + titulo + (e.art ? ' — Artista: ' + e.art : '') + ' (' + e.tipo + ') — ' + (e.res ? 'RESERVADO (ainda não confirmado)' : 'Status: ' + (T(s.status) || T(it.status) || 'Confirmado')));
         const loc = [T(s.venue), T(s.address), cidade(s)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '); if (loc) L.push('  Local: ' + loc + ' ' + regMapa(loc, s.mapsUrl));
-        if (T(sp.produtorLocal) || T(sp.telefoneLocal)) L.push('  Contato do local/contratante: ' + [T(sp.produtorLocal), T(sp.contatoFuncao) || (sp.localRole === 'cerimonialista' ? 'cerimonialista' : sp.localRole === 'cliente' ? 'cliente' : 'produtor local'), T(sp.telefoneLocal)].filter(Boolean).join(' — '));
+        { const cd0 = s.contractData || {}; const pl = T(sp.produtorLocal) || T(s.produtorLocal) || (T(cd0.contatoNome) ? T(cd0.contatoNome) + (T(cd0.contatoFuncao) ? ' (' + T(cd0.contatoFuncao) + ')' : '') : ''); const tl = T(sp.telefoneLocal) || T(s.telefoneLocal);
+          if (pl || tl) L.push('  Contato do local/responsável: ' + [pl, T(sp.contatoFuncao) || (sp.localRole === 'cerimonialista' ? 'cerimonialista' : sp.localRole === 'cliente' ? 'cliente' : 'produtor local'), tl].filter(Boolean).join(' — '));
+          if (T(cd0.nome) || T(cd0.telefone)) L.push('  Contratante (dados do cadastro): ' + [T(cd0.nome), T(cd0.telefone) && 'telefone ' + T(cd0.telefone), T(cd0.email)].filter(Boolean).join(' — ')); }
         if (T(sp.tecnicoSom) || T(sp.tecnicoSomTel)) L.push('  Técnico de som do local: ' + [T(sp.tecnicoSom), T(sp.tecnicoSomTel)].filter(Boolean).join(' — '));
         (s.flights || []).forEach(f => {
             if (!f) return; const pas = T(f.passenger) ? ' (passageiro: ' + T(f.passenger) + ')' : '';
+            if (f.v2 && ((f.ida || []).length || (f.volta || []).length)) {
+                const tr = (lista, nome, loc) => { const X = (lista || []).filter(x => x && (x.de || x.para || x.voo)); if (!X.length) return; L.push('  Voo de ' + nome + pas + ': ' + (X.length > 1 ? (X.length - 1) + ' conexão(ões), ' + X.length + ' trechos' : 'voo direto') + (loc ? ' • localizador ' + loc : ''));
+                    X.forEach((x, k) => L.push('    Trecho ' + (k + 1) + ': ' + [T(x.de) + ' → ' + T(x.para), T(x.voo) && 'voo ' + T(x.voo), T(x.data) && brd(x.data), T(x.saida) && 'saída ' + T(x.saida), T(x.chegada) && 'chegada ' + T(x.chegada)].filter(Boolean).join(' • '))); };
+                if (f.tipo !== 'volta') tr(f.ida, 'ida', T(f.loc)); if (f.tipo !== 'ida') tr(f.volta, 'volta', T(f.returnLoc) || T(f.loc)); return;
+            }
             if (T(f.route) || T(f.flightNo)) L.push('  Voo de ida: ' + [T(f.route), T(f.flightNo) && 'voo ' + T(f.flightNo), T(f.date) && brd(f.date), T(f.time), T(f.loc) && 'localizador ' + T(f.loc)].filter(Boolean).join(' • ') + pas);
             if (T(f.returnRoute) || T(f.returnFlightNo)) L.push('  Voo de volta: ' + [T(f.returnRoute), T(f.returnFlightNo) && 'voo ' + T(f.returnFlightNo), T(f.returnDate) && brd(f.returnDate), T(f.returnTime), T(f.returnLoc) && 'localizador ' + T(f.returnLoc)].filter(Boolean).join(' • ') + pas);
         });
@@ -22860,11 +22871,12 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (docs.length) L.push('  Documentos anexados: ' + docs.join('; '));
         try { if (window.AlphaRotas) window.AlphaRotas.linhas(it, s).forEach(x => L.push(x)); } catch (e) {}
         if (quem !== 'colab') {
-            const a = A(); const crew = ((a && a.globalCrew) || []).concat(it.tourCrewRoster || []); const eq = [];
+            const a = A(); const artC = (((a && a.artistsRoster) || []).find(x => String(x.id) === String(it.artistId || '')) || {}).crewRoster || []; const crew = artC.concat((a && a.globalCrew) || [], it.tourCrewRoster || []); const eq = [];
             (s.assignedCrewIds || []).forEach(id => { const c = crew.find(x => String(x.id) === String(id)); if (c) eq.push([T(c.name), T(c.role), T(c.whatsapp || c.phone)].filter(Boolean).join(' ')); });
             if (eq.length) L.push('  Equipe escalada: ' + eq.join('; '));
             if (s.artistFinancials) {
                 const f = finEv(it, s);
+                const apo = Number((s.artistFinancials || {}).apoioLog || 0); if (apo > 0) L.push('  Apoio logístico (à parte do cachê): ' + brl(apo) + ((s.artistFinancials || {}).apoioPago ? ' (já recebido)' : ' (a receber)'));
                 if (f.contr > 0) L.push('  Cachê do artista: ' + brl(f.contr) + ' (já recebido ' + brl(f.rec) + ', falta ' + brl(Math.max(0, f.contr - f.rec)) + ')' + (quem === 'artist' && f.comm > 0 ? ' — comissão do escritório ' + brl(f.comm) + ' — líquido do artista antes da banda ' + brl(Math.max(0, f.contr - f.comm)) : ''));
             }
             if (quem === 'admin') { const f = finEv(it, s); if (f.earn > 0) L.push('  [ALPHA] Ganho da Alpha neste evento: ' + brl(f.earn) + ' (já recebido ' + brl(f.earnPaid) + ') — fica com ' + f.dono); }
@@ -22911,6 +22923,9 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const extra = det.length > 25 ? det.slice(25) : []; det = det.slice(0, 25);
         P.push('\nEVENTOS COM DETALHES' + (Q.rot ? ' (' + Q.rot + ')' : '') + ':\n' + (det.length ? det.map(e => detalhe(e, quem)).join('\n') : '(nenhum evento ' + (Q.rot ? 'em ' + Q.rot : 'nos próximos 14 dias') + ')'));
         lista = extra.concat(lista);
+        if (Q.ini || /cancel/i.test(pergunta)) { const a0 = Q.ini ? ymd(Q.ini) : '0000', b0 = Q.fim ? ymd(Q.fim) : '9999'; const C = [];
+            ((A() && A().data) || []).forEach(it => { if (!it) return; if (artistId() && String(it.artistId || '') !== artistId()) return; if (Q.art && quem !== 'artist' && String(it.artistId || '') !== Q.art) return; (it.kind === 'tour' ? (it.shows || []) : (it.show ? [it.show] : [])).forEach(x => { if (x && x.date >= a0 && x.date <= b0 && (/cancelad/i.test(String(it.status || '')) || /cancelad/i.test(String(x.status || '')))) C.push('- ' + brd(x.date) + ' — ' + (T(it.title) || T(x.venue) || 'Evento') + (it.artistId ? ' — ' + (rosterName(it.artistId) || '') : '')); }); });
+            if (C.length) P.push('\nEVENTOS CANCELADOS' + (Q.rot ? ' (' + Q.rot + ')' : '') + ' — não contam nos totais:\n' + C.slice(0, 40).join('\n')); }
         if (lista.length) P.push('\nOUTROS EVENTOS (lista curta):\n' + lista.map(curta).join('\n'));
         const fut = E.filter(e => e.date >= ht); if (fut.length) P.push('\nTotal de eventos futuros no sistema' + (Q.art ? ' deste artista' : '') + ': ' + fut.length + '. Próximo: ' + curta(fut[0]).slice(2) + '.');
         return P.join('\n');
