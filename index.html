@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-novart384-->
-    <script>window.ALPHA_BUILD = '20261230-novart384';</script>
+    <!--ALPHA_BUILD:20261230-novart385-->
+    <script>window.ALPHA_BUILD = '20261230-novart385';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -22477,14 +22477,14 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             texto: 'Agora o Apoio logístico pode ser preenchido já no cadastro do evento do artista, ao lado do valor contratado, e também em Logística → Transfers em qualquer evento (avião, van, Uber ou carro próprio). As distâncias de carro só aparecem quando você cadastrar um transporte terrestre no evento.'
         },
         {
-            id: '2026-12-28-bloquear-datas-admin', data: '2026-12-28', titulo: 'Bloqueio de datas com cidade e estado', para: ['admin', 'artist'],
+            id: '2026-12-28-bloquear-datas-admin', data: '2026-12-28', titulo: 'Bloqueio de datas com cidade e estado', para: ['admin'],
             texto: {
                 admin: 'Agora o escritório bloqueia data de artista sem criar evento: no menu lateral, toque em "🚫 Bloquear datas". Ali aparecem todas as datas bloqueadas dos artistas e o botão para bloquear uma nova, com data, estado, cidade e motivo.',
                 artist: 'Ao bloquear uma data, agora você pode informar também o estado, a cidade e o motivo.'
             }
         },
         {
-            id: '2026-12-28-carro-proprio-apoio', data: '2026-12-28', titulo: 'Carro próprio e apoio logístico', para: ['admin', 'artist', 'colab'],
+            id: '2026-12-28-carro-proprio-apoio', data: '2026-12-28', titulo: 'Carro próprio e apoio logístico', para: ['admin', 'colab'],
             texto: {
                 admin: 'Em Logística → Transfers agora existe o tipo "🚙 Carro próprio", para quando o artista vai com o próprio carro. E em todo evento de artista a seção mostra cada trecho que a banda percorre (van, Uber ou carro próprio) com a distância em km e o tempo médio. Com carro próprio aparece também o Apoio logístico (combustível, pedágio) com o "já recebido". O apoio saiu da aba do cachê, mas os valores já preenchidos continuam lá. Ele continua fora da comissão e agora aparece no financeiro do artista, com o total do período, o que já foi recebido, o recebido no mês e no ano.',
                 artist: 'No seu Financeiro agora aparece o Apoio logístico (combustível, pedágio, deslocamento) de cada agenda: quanto foi combinado, quanto você já recebeu, o recebido no mês e no ano. Esse valor é todo seu: não entra na comissão do escritório.',
@@ -22500,7 +22500,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             texto: 'O roadmap agora mostra cada deslocamento da banda com a distância em km e o tempo médio: da casa da banda até o aeroporto, do aeroporto de chegada até o hotel e a igreja, ou direto da casa até o evento quando não tem voo. Com van cadastrada, o tempo já é de van. Para a saída ficar exata, preencha o novo campo "Endereço de saída da banda" no cadastro de cada artista.'
         },
         {
-            id: '2026-12-28-lumia-mapas-vouchers', data: '2026-12-28', titulo: 'LUMIA com mapa, voos e hotéis', para: ['admin', 'artist', 'colab'],
+            id: '2026-12-28-lumia-mapas-vouchers', data: '2026-12-28', titulo: 'LUMIA com mapa, voos e hotéis', para: ['admin', 'colab'],
             texto: {
                 admin: 'A LUMIA agora lê o que está nos bilhetes e vouchers anexados nos eventos. Pergunte uma informação ("que horas é o voo de amanhã?", "qual o aeroporto?", "qual o nome do hotel?") e ela responde só aquilo. Peça o arquivo ("me manda o voucher do aéreo") e ela envia o arquivo. Endereços vêm com botões do Google Maps e do Waze. E você e a Vivi podem ensinar a LUMIA escrevendo "aprenda:" na conversa.',
                 artist: 'A LUMIA agora lê o que está nos seus bilhetes e vouchers. Pergunte uma informação ("que horas é o meu voo amanhã?", "qual o aeroporto?", "qual o nome do hotel?") e ela responde só aquilo. Peça o arquivo ("me manda meu bilhete") e ela envia o arquivo. Endereços vêm com botões do Google Maps e do Waze.',
@@ -22514,7 +22514,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
             acao: { rotulo: 'Ensinar a LUMIA', js: 'AlphaLumia.open()' }
         },
         {
-            id: '2026-12-28-lumia', data: '2026-12-28', titulo: 'Conheça a LUMIA', para: ['admin', 'artist', 'colab'],
+            id: '2026-12-28-lumia', data: '2026-12-28', titulo: 'Conheça a LUMIA', para: ['admin', 'colab'],
             texto: {
                 admin: 'A LUMIA é a assistente de IA da Alpha Produções. Toque no botão amarelo no canto da tela e pergunte do seu jeito sobre agenda, logística, contatos e valores. Por exemplo: “Quanto tenho de receita prevista para março?” ou “Qual o WhatsApp do motorista de hoje?”.',
                 artist: 'A LUMIA é a assistente de IA da Alpha Produções. Toque no botão amarelo no canto da tela e pergunte do seu jeito sobre os seus eventos: horários, endereço, voo, hotel, motorista e quanto você tem a receber. Por exemplo: “Qual o WhatsApp do motorista de hoje?”.',
