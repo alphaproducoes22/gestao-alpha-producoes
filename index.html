@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-leads388-->
-    <script>window.ALPHA_BUILD = '20261230-leads388';</script>
+    <!--ALPHA_BUILD:20261230-lumiafin389-->
+    <script>window.ALPHA_BUILD = '20261230-lumiafin389';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -22484,6 +22484,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
         {
+            id: '2026-12-30-lumia-receita-artista', data: '2026-12-30', titulo: 'LUMIA: receita bruta e líquida do artista', para: ['admin'],
+            texto: 'A LUMIA agora separa a receita do artista do ganho da Alpha. Pergunte "receita do DJ Mothé em novembro, bruto e líquido" e ela responde: bruto (soma dos cachês), comissão do escritório, pagamento da banda (só escalados) e o líquido do artista.'
+        },
+        {
             id: '2026-12-30-leads-eventos-manuais', data: '2026-12-30', titulo: 'Toda igreja cadastrada vai para o Banco de Leads', para: ['admin', 'colab'],
             texto: 'Toda igreja de evento de artista entra no Banco de Leads, seja o evento confirmado, a confirmar, reservado ou cancelado, e tanto faz se ele veio pelo link do cliente ou foi cadastrado à mão. Na primeira vez, o sistema mostra a lista das igrejas que entraram.'
         },
@@ -22720,6 +22724,34 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const earnPaid = oe.received ? (man > 0 ? man : comm) : 0;   /* só o "Já recebi" marcado conta */
         return { contr, rec, comm, earn, earnPaid, dono: dono(it, s) };
     }
+    /* ---- pagamento da banda/equipe (só quem foi escalado) — mesma regra da tela do artista ---- */
+    const EQC = {};
+    async function carregaEq(ids) {
+        const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) return; let tk = ''; try { tk = await u.getIdToken(); } catch (e) { return; }
+        await Promise.all(ids.filter(id => id && !(EQC[id] && Date.now() - EQC[id].t < 120000)).map(async id => {
+            try { const r = await fetch('/api/equipe?artistId=' + encodeURIComponent(id), { headers: { authorization: 'Bearer ' + tk } }); const j = await r.json(); if (r.ok && j.ok) EQC[id] = { t: Date.now(), base: j.base || {}, pag: j.pag || {} }; } catch (e) {}
+        }));
+    }
+    function tipoEq(it, s) { if (social(it, s)) return 'social'; const t = T(it.eventType || s.eventType); if (/prefeit/i.test(t)) return 'prefeitura'; if (!t || /igreja|acampament|culto|congresso|retiro|confer|religios|gospel/i.test(t)) return 'igreja'; return 'publico'; }
+    function bandaEv(it, s) {
+        const a = A(); const aid = String(it.artistId || ''); const eq = EQC[aid];
+        const ro = ((((a && a.artistsRoster) || []).find(x => String(x.id) === aid)) || {}).crewRoster || [];
+        const ids = s.assignedCrewIds || []; let tot = 0; const tp = tipoEq(it, s);
+        ro.filter(m => ids.indexOf(m.id) >= 0).forEach(m => { const p = (eq && eq.pag && eq.pag[String(s.id) + ':' + String(m.id)]) || {}; if (p.fora) return; const v = p.v != null ? Number(p.v) : (Number((m.cache || {})[tp] || 0) || Number(((eq && eq.base) || {})[m.id] || 0)); const rb = window.AlphaPagEq && window.AlphaPagEq.rbSum ? Number(window.AlphaPagEq.rbSum(s, m.id) || 0) : 0; tot += (v || 0) + rb; });
+        return tot;
+    }
+    /* receita do ARTISTA por mês (bruto = soma dos cachês; líquido = bruto − comissão do escritório − banda) */
+    function receitaArtista(lista, di, df) {
+        const g = {};
+        lista.filter(e => e.date >= di && e.date <= df && e.s.artistFinancials && e.it.artistId).forEach(e => {
+            const f = finEv(e.it, e.s); const k = e.date.slice(0, 7) + '|' + (e.art || 'Artista');
+            const o = g[k] = g[k] || { mes: e.date.slice(0, 7), art: e.art || 'Artista', c: 0, r: 0, m: 0, b: 0, ap: 0, n: 0, res: 0, ev: [] };
+            const band = bandaEv(e.it, e.s); const ap = Number((e.s.artistFinancials || {}).apoioLog || 0);
+            o.c += f.contr; o.r += f.rec; o.m += f.comm; o.b += band; o.ap += ap; o.n++; if (e.res) o.res++;
+            o.ev.push(brd(e.date) + ' ' + (T(e.it.title) || T(e.s.venue) || 'Evento') + ' ' + brl(f.contr) + (e.res ? ' (reservado)' : ''));
+        });
+        return Object.keys(g).sort().map(k => { const o = g[k]; return 'RECEITA DO ARTISTA ' + o.art + ' em ' + MES[+o.mes.slice(5, 7) - 1] + '/' + o.mes.slice(0, 4) + ': RECEITA BRUTA (soma dos cachês) ' + brl(o.c) + ' em ' + o.n + (o.n === 1 ? ' evento' : ' eventos') + (o.res ? ' (' + o.res + ' só reservado' + (o.res > 1 ? 's' : '') + ')' : '') + '; já recebido ' + brl(o.r) + ', falta receber ' + brl(Math.max(0, o.c - o.r)) + '; comissão do escritório ' + brl(o.m) + '; pagamento da equipe/banda (só escalados) ' + brl(o.b) + '; RECEITA LÍQUIDA DO ARTISTA (bruto − comissão − equipe) ' + brl(Math.max(0, o.c - o.m - o.b)) + (o.ap > 0 ? '; apoio logístico à parte (fora do bruto e da comissão) ' + brl(o.ap) : '') + '. Eventos: ' + o.ev.join('; ') + '.'; });
+    }
     function linhasAlpha() {   /* uma linha por data com ganho da Alpha (admin) */
         const L = [];
         eventos().forEach(e => { if (e.it.parceriaId) return; const f = finEv(e.it, e.s); if (f.earn > 0) L.push({ date: e.date, art: e.art, earn: f.earn, paid: f.earnPaid, dono: f.dono, res: e.res }); });
@@ -22850,13 +22882,12 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (quem === 'admin') {
             const an = Q.art ? norm(rosterName(Q.art)) : ''; const L = linhasAlpha().filter(r => r.date >= di && r.date <= df && (!an || norm(r.art).indexOf(an) === 0));
             const g = {}; L.forEach(r => { const k = r.date.slice(0, 7); const o = g[k] = g[k] || { p: 0, r: 0, n: 0, res: 0, art: {}, dono: {} }; o.p += r.earn; o.r += r.paid; o.n++; if (r.res) o.res += r.earn; o.art[r.art] = (o.art[r.art] || 0) + r.earn; o.dono[r.dono] = (o.dono[r.dono] || 0) + r.earn; });
-            Object.keys(g).sort().forEach(k => { const o = g[k]; out.push('[ALPHA] ' + mk(k) + ': receita prevista da Alpha ' + brl(o.p) + ' (já recebida ' + brl(o.r) + ', a receber ' + brl(Math.max(0, o.p - o.r)) + ') em ' + o.n + (o.n === 1 ? ' evento' : ' eventos') + (o.res > 0 ? '; desse total, ' + brl(o.res) + ' vem de datas só reservadas' : '') + '. Por artista: ' + Object.entries(o.art).map(([x, v]) => x + ' ' + brl(v)).join(', ') + '. Por sócio: ' + Object.entries(o.dono).map(([x, v]) => x + ' ' + brl(v)).join(', ') + '.'); });
+            Object.keys(g).sort().forEach(k => { const o = g[k]; out.push('[ALPHA] ' + mk(k) + ': GANHO DA ALPHA (comissões/cachê da Alpha — NÃO é a receita do artista) ' + brl(o.p) + ' (já recebida ' + brl(o.r) + ', a receber ' + brl(Math.max(0, o.p - o.r)) + ') em ' + o.n + (o.n === 1 ? ' evento' : ' eventos') + (o.res > 0 ? '; desse total, ' + brl(o.res) + ' vem de datas só reservadas' : '') + '. Por artista: ' + Object.entries(o.art).map(([x, v]) => x + ' ' + brl(v)).join(', ') + '. Por sócio: ' + Object.entries(o.dono).map(([x, v]) => x + ' ' + brl(v)).join(', ') + '.'); });
             if (Q.ini && Q.fim && Object.keys(g).length > 1) { const tp = L.reduce((t, r) => t + r.earn, 0), tr = L.reduce((t, r) => t + r.paid, 0); out.push('[ALPHA] TOTAL do período pedido (' + Q.rot + '): receita prevista ' + brl(tp) + ', já recebida ' + brl(tr) + ', a receber ' + brl(Math.max(0, tp - tr)) + '.'); }
             if (!out.length) out.push('[ALPHA] Nenhuma receita da Alpha cadastrada entre ' + brd(di) + ' e ' + brd(df) + '.');
+            const an2 = Q.art ? String(Q.art) : ''; receitaArtista(eventos().filter(e => !an2 || String(e.it.artistId || '') === an2), di, df).forEach(x => out.push(x));
         } else if (quem === 'artist') {
-            const g = {};
-            eventos().filter(e => e.date >= di && e.date <= df && e.s.artistFinancials).forEach(e => { const f = finEv(e.it, e.s); const k = e.date.slice(0, 7); const o = g[k] = g[k] || { c: 0, r: 0, m: 0, n: 0 }; o.c += f.contr; o.r += f.rec; o.m += f.comm; o.n++; });
-            Object.keys(g).sort().forEach(k => { const o = g[k]; out.push(mk(k) + ': cachês previstos ' + brl(o.c) + ' (já recebidos ' + brl(o.r) + ', falta receber ' + brl(Math.max(0, o.c - o.r)) + ') em ' + o.n + (o.n === 1 ? ' evento' : ' eventos') + '; comissão do escritório ' + brl(o.m) + '; líquido antes da banda ' + brl(Math.max(0, o.c - o.m)) + '.'); });
+            receitaArtista(eventos(), di, df).forEach(x => out.push(x));
             if (!out.length) out.push('Nenhum cachê cadastrado entre ' + brd(di) + ' e ' + brd(df) + '.');
         }
         return out.join('\n');
@@ -22982,6 +23013,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         const u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!u) throw new Error('Entre no sistema para falar com a LUMIA.');
         const tok = await u.getIdToken();
         const hist = S.msgs.slice(0, -1).filter(m => !m.err).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).replace(/\s*\[(MAPA|DOC)\d+\]/g, '') }));
+        try { const ids = Array.from(new Set(eventos().map(e => String(e.it.artistId || '')).filter(Boolean))); await Promise.race([carregaEq(ids), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
         let ctx = contexto(q);
         if (/voo|v[ôo]o|aeroporto|embarque|port[ãa]o|terminal|localizador|companhia|a[ée]reo|passagem|bilhete|hotel|hosped|check.?in|check.?out|reserva|quarto|voucher/i.test(q) && Object.keys(REF.DOC).length) ctx += await textoDosDocs();
         const r = await fetch('/api/lumia', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ pergunta: q, historico: hist, contexto: ctx, nome: nomePessoa() }) });
