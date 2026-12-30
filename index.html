@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261229-roadmaptrechos380-->
-    <script>window.ALPHA_BUILD = '20261229-roadmaptrechos380';</script>
+    <!--ALPHA_BUILD:20261229-voosconf381-->
+    <script>window.ALPHA_BUILD = '20261229-voosconf381';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21012,6 +21012,9 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     const T = (v) => String(v == null ? '' : v).trim();
     const esc = (v) => T(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const min = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+    /* chegada antes da saída no mesmo trecho = horário digitado/lido errado */
+    const ruim = (x) => x && min(x.saida) != null && min(x.chegada) != null && min(x.chegada) < min(x.saida);
+    window.__alphaVooRuim = ruim;
     const dur = (e) => e >= 60 ? Math.floor(e / 60) + 'h' + String(e % 60).padStart(2, '0') : e + ' min';
     function trechos(L, fmt) {
         L = (L || []).filter(x => x && (x.de || x.para || x.voo || x.data)); if (!L.length) return '-';
@@ -21019,11 +21022,12 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         let h = '<div style="font-weight:800;font-size:12px">' + esc([a.de, z.para].filter(Boolean).join(' → ')) + '</div>'
             + '<div style="font-size:10px;font-weight:bold;color:' + (L.length > 1 ? '#92400e' : '#166534') + ';margin-bottom:3px">' + (L.length > 1 ? 'COM ' + (L.length - 1) + ' CONEXÃ' + (L.length > 2 ? 'ÕES' : 'O') + ' — ' + L.length + ' TRECHOS' : 'VOO DIRETO') + '</div>';
         L.forEach((x, k) => {
-            if (k > 0) { const p = L[k - 1]; const e = (p.data === x.data && min(p.chegada) != null && min(x.saida) != null) ? min(x.saida) - min(p.chegada) : null;
+            if (k > 0) { const p = L[k - 1]; const e = (!ruim(p) && !ruim(x) && p.data === x.data && min(p.chegada) != null && min(x.saida) != null) ? min(x.saida) - min(p.chegada) : null;
                 h += '<div style="background:#FFF4CC;border-left:3px solid #F5B301;padding:2px 6px;margin:3px 0;font-size:10.5px;font-weight:bold;color:#92400e">↪ Conexão em ' + esc(p.para || x.de) + (e != null && e > 0 ? ' — espera de ' + dur(e) : '') + '</div>'; }
             h += '<div style="border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;margin:2px 0">'
                 + '<div><b>' + (L.length > 1 ? 'Trecho ' + (k + 1) + ': ' : '') + esc(x.de || '?') + ' → ' + esc(x.para || '?') + '</b>' + (x.voo ? ' &nbsp;•&nbsp; Voo <b>' + esc(x.voo) + '</b>' : '') + '</div>'
-                + '<div>' + (x.data ? esc(fmt(x.data)) + ' &nbsp;•&nbsp; ' : '') + 'Saída <b>' + esc(x.saida || '--:--') + '</b> &nbsp;→&nbsp; Chegada <b>' + esc(x.chegada || '--:--') + '</b></div></div>';
+                + '<div>' + (x.data ? esc(fmt(x.data)) + ' &nbsp;•&nbsp; ' : '') + 'Saída <b>' + esc(x.saida || '--:--') + '</b> &nbsp;→&nbsp; Chegada <b>' + esc(x.chegada || '--:--') + '</b></div>'
+                + (ruim(x) ? '<div style="color:#b91c1c;font-weight:bold;font-size:10.5px">⚠️ Chegada antes da saída: confira este horário no bilhete</div>' : '') + '</div>';
         });
         return h;
     }
@@ -21548,7 +21552,7 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
                 + '<div style="font-size:18px;font-weight:800;color:' + INK + '">' + esc([a.de, z.para].filter(Boolean).join(' x ') || 'Voo') + '</div>'
                 + '<div style="font-size:12px;color:' + MUT + '">' + (L.length > 1 ? (L.length - 1) + ' conexã' + (L.length > 2 ? 'ões' : 'o') + ' — ' + L.length + ' trechos' : 'Voo direto') + (cia ? ' • ' + esc(cia) : '') + '</div>';
             L.forEach((x, k) => {
-                if (k > 0) { const p = L[k - 1]; const e = (p.data === x.data && min(p.chegada) != null && min(x.saida) != null) ? min(x.saida) - min(p.chegada) : null;
+                if (k > 0) { const p = L[k - 1]; const bad = (y) => window.__alphaVooRuim ? window.__alphaVooRuim(y) : false; const e = (!bad(p) && !bad(x) && p.data === x.data && min(p.chegada) != null && min(x.saida) != null) ? min(x.saida) - min(p.chegada) : null;
                     h += '<div style="font-size:12px;font-weight:700;color:#92400e;background:#FFF4CC;border-radius:8px;padding:5px 10px">↪ Conexão em ' + esc(p.para || x.de || '') + (e != null && e > 0 ? ' — espera de ' + (e >= 60 ? Math.floor(e / 60) + 'h' + String(e % 60).padStart(2, '0') : e + ' min') : '') + '</div>'; }
                 h += '<div style="border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px">'
                     + '<div style="font-size:13px;font-weight:800;color:' + INK + '">Trecho ' + (k + 1) + ': ' + esc(x.de || '?') + ' → ' + esc(x.para || '?') + '</div>'
@@ -21877,6 +21881,17 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (NOVO.edit === fi) h += estruturaForm(fi);
         if (f.lido === 'ia') h += '<div class="rounded-lg p-3" style="background:#fffbeb;border:1px solid #F5B301;color:#78350f"><b>⚠️ Dados lidos do bilhete pela IA.</b> Confira cada campo com o bilhete antes de usar.' + (f.avisos && f.avisos.length ? '<ul class="list-disc ml-5 mt-1">' + f.avisos.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '') + '<div class="mt-2"><button onclick="AlphaBil.conferi(' + fi + ')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#16a34a">✅ Conferi, está certo</button></div></div>';
         if (f.lendo) h += '<div class="rounded-lg p-3 bg-alpha-dark border border-alpha-border font-bold text-alpha-title">⏳ Lendo o bilhete...</div>';
+        {   /* problemas que não podem passar: código de cidade no lugar do aeroporto, chegada antes da saída */
+            const hm = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+            const CID = { RIO: 'Galeão (GIG) ou Santos Dumont (SDU)', SAO: 'Guarulhos (GRU), Congonhas (CGH) ou Viracopos (VCP)', BHZ: 'Confins (CNF) ou Pampulha (PLU)' };
+            const P = [];
+            [['ida', 'Ida'], ['volta', 'Volta']].forEach(([lado, nome]) => (f[lado] || []).forEach((x, k) => {
+                const tr = nome + ', trecho ' + (k + 1);
+                ['de', 'para'].forEach(c => { if (CID[x[c]]) P.push(tr + ': "' + x[c] + '" é o código da cidade, não do aeroporto. Troque por ' + CID[x[c]] + '.'); });
+                if (hm(x.saida) != null && hm(x.chegada) != null && hm(x.chegada) < hm(x.saida)) P.push(tr + ': a chegada (' + x.chegada + ') está antes da saída (' + x.saida + '). Confira no bilhete.');
+            }));
+            if (P.length) h += '<div class="rounded-lg p-3" style="background:#fef2f2;border:1px solid #dc2626;color:#7f1d1d"><b>❗ Corrija antes de usar:</b><ul class="list-disc ml-5 mt-1">' + P.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+        }
         const set1 = (c) => 'onchange="AlphaBil.campo(' + fi + ',\'' + c + '\',this.value)"';
         h += '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div><label class="text-[10px] uppercase font-bold text-alpha-muted block mb-1">Companhia</label><input ' + set1('cia') + ' value="' + esc(f.cia) + '" placeholder="LATAM, GOL, Azul..." class="' + inp + '"></div>'
             + '<div><label class="text-[10px] uppercase font-bold status-info block mb-1">Localizador' + (f.tipo === 'ida' || f.tipo === 'volta' ? '' : ' (ida)') + '</label><input ' + set1(f.tipo === 'volta' ? 'returnLoc' : 'loc') + ' value="' + esc(f.tipo === 'volta' ? f.returnLoc : f.loc) + '" placeholder="ABC123" class="' + inp + ' uppercase font-mono font-bold"></div>'
@@ -22240,16 +22255,18 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         if (T(a.homeAddress)) { const ha = T(a.homeAddress); return { nome: 'Saída da banda (' + ha + ')', q: ha.indexOf(',') >= 0 ? ha : [ha, cid].filter(Boolean).join(', ') }; }
         return cid ? { nome: 'Saída da banda (' + cid + ', centro)', q: cid, aprox: true } : null;
     }
-    function aero(cod) { const x = AERO[cod]; return x ? { nome: x[0], q: x[1] + ',' + x[2] } : { nome: 'Aeroporto ' + cod, q: 'Aeroporto ' + cod }; }
+    /* RIO, SAO, BHZ são códigos da CIDADE (não do aeroporto): sem saber qual aeroporto, não dá pra calcular a distância */
+    const CIDADE = { RIO: ['Rio', 'Galeão (GIG) ou Santos Dumont (SDU)'], SAO: ['São Paulo', 'Guarulhos (GRU), Congonhas (CGH) ou Viracopos (VCP)'], BHZ: ['Belo Horizonte', 'Confins (CNF) ou Pampulha (PLU)'] };
+    function aero(cod) { const x = AERO[cod]; if (x) return { nome: x[0], q: x[1] + ',' + x[2], aero: 1 }; const c = CIDADE[cod]; if (c) return { nome: 'Aeroporto de ' + c[0] + ' (' + cod + ') — informe no bilhete se é ' + c[1], q: '', aero: 1, semAero: 1 }; return { nome: 'Aeroporto ' + cod, q: 'Aeroporto ' + cod, aero: 1 }; }
     function codigos(rota) { return (String(rota || '').toUpperCase().match(/\b[A-Z]{3}\b/g) || []).filter(c => c !== 'VOO'); }
     function modo(s) { const G = s.groundTransfers || []; if (G.some(g => g && /van|micro|ônibus|onibus/i.test(String(g.type || '')))) return 'van'; if (G.some(g => g && /carro pr[óo]prio/i.test(String(g.type || '')))) return 'proprio'; return 'carro'; }
 
     function trechos(it, s) {
         if (!it || !s || !it.artistId) return [];
         const L = []; const local = pontoLocal(s), hotel = pontoHotel(s), base = pontoBase(it); const m = modo(s);
-        const f = (s.flights || []).find(x => x && codigos(x.route).length >= 2);
+        const f = (s.flights || []).find(x => x && x.tipo !== 'volta' && codigos(x.route).length >= 2);
         if (f) {
-            const cs = codigos(f.route); const ida = aero(cs[0]), chega = aero(cs[cs.length - 1]);
+            const iL = (f.v2 && (f.ida || []).filter(x => x && x.de && x.para)) || []; const cs = iL.length ? [iL[0].de, iL[iL.length - 1].para] : codigos(f.route); const ida = aero(cs[0]), chega = aero(cs[cs.length - 1]);
             if (base) L.push({ de: base, para: ida, modo: 'carro' });
             if (hotel) { L.push({ de: chega, para: hotel, modo: m }); if (local) L.push({ de: hotel, para: local, modo: m }); }
             else if (local) L.push({ de: chega, para: local, modo: m });
@@ -22259,9 +22276,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
         }
         return L;
     }
-    const chave = (t) => t.de.q.toLowerCase() + '|' + t.para.q.toLowerCase();
+    const chave = (t) => String(t.de.q || '').toLowerCase() + '|' + String(t.para.q || '').toLowerCase();
 
     async function calcular(t) {
+        if (!t.de.q || !t.para.q) return null;
         const k = chave(t); if (CACHE[k] && CACHE[k].erro && Date.now() - (CACHE[k].at || 0) > 6 * 3600e3) delete CACHE[k]; if (CACHE[k] || EM_CURSO[k]) return EM_CURSO[k] || CACHE[k];
         EM_CURSO[k] = (async () => {
             try {
@@ -22278,7 +22296,9 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
     async function calcularEvento(it, s) { const L = trechos(it, s); for (const t of L) await calcular(t); return L; }
 
     const fmtTempo = (min) => { min = Math.round(min); if (min < 60) return min + ' min'; const h = Math.floor(min / 60), r = min % 60; return h + 'h' + (r ? String(r).padStart(2, '0') : ''); };
-    function resultado(t) { const c = CACHE[chave(t)]; if (!c) return null; if (c.erro) return { erro: c.erro }; const min = t.modo === 'van' ? c.min * VAN : c.min; return { km: c.km, min, txtKm: String(c.km).replace('.', ',') + ' km', txtTempo: fmtTempo(min) }; }
+    function resultado(t) { if (t.de.semAero || t.para.semAero) return { erro: 'Informe o aeroporto certo no bilhete' }; const c = CACHE[chave(t)]; if (!c) return null; if (c.erro) return { erro: c.erro };
+        /* trecho de carro até/de um aeroporto com mais de 250 km: o mapa achou o lugar errado — melhor não mostrar */
+        if ((t.de.aero || t.para.aero) && c.km > 250) return { erro: 'Endereço não encontrado com certeza' }; const min = t.modo === 'van' ? c.min * VAN : c.min; return { km: c.km, min, txtKm: String(c.km).replace('.', ',') + ' km', txtTempo: fmtTempo(min) }; }
 
     /* seção do roadmap */
     function secao(it, s) {
@@ -22356,6 +22376,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-29-voos-conferencia', data: '2026-12-29', titulo: 'Passagens: aviso de horário e aeroporto errados', para: ['admin', 'colab'],
+            texto: 'O cadastro do bilhete agora avisa em vermelho quando a chegada de um trecho está antes da saída, ou quando aparece o código da cidade (RIO, SAO, BHZ) no lugar do aeroporto. No roadmap, a distância até o aeroporto só aparece quando o aeroporto está certo; antes, "RIO" fazia o mapa achar um lugar errado.'
+        },
         {
             id: '2026-12-29-roadmap-trechos', data: '2026-12-29', titulo: 'Roadmap com cada trecho do voo', para: ['admin', 'colab'],
             texto: 'No roadmap em PDF, os voos com conexão agora saem trecho por trecho: de onde sai, onde faz a conexão (com o tempo de espera) e onde chega, cada trecho com o número do voo, a data e os horários. Voo direto aparece escrito "Voo direto".'
