@@ -21,9 +21,9 @@ const INSTRUCAO = [
     '{"localizador":"","companhia":"","passageiros":["NOME COMPLETO"],"ida":[{"de":"GIG","para":"BSB","voo":"LA3456","data":"2027-05-21","saida":"08:15","chegada":"10:05"}],"volta":[{"de":"","para":"","voo":"","data":"","saida":"","chegada":""}]}',
     'Regras:',
     '- "ida" e "volta" são listas de TRECHOS (cada decolagem é um trecho). Voo com conexão tem 2 ou mais trechos. Se o bilhete for só de ida, "volta" é []. Se o usuário disse que é só volta, coloque os trechos em "volta" e deixe "ida" [].',
-    '- "de" e "para": código IATA de 3 letras do aeroporto (GIG, SDU, GRU, CGH, VCP, BSB, CNF, MAO, CGB, REC, SSA, FOR etc.). Se só houver o nome da cidade ou do aeroporto, converta para o código.',
+    '- "de" e "para": código IATA de 3 letras do aeroporto (GIG, SDU, GRU, CGH, VCP, BSB, CNF, MAO, CGB, REC, SSA, FOR etc.). Se só houver o nome da cidade ou do aeroporto, converta para o código. NUNCA use código de cidade: RIO, SAO e BHZ não servem. No Rio é GIG (Galeão / Tom Jobim / Internacional) ou SDU (Santos Dumont); em São Paulo é GRU (Guarulhos), CGH (Congonhas) ou VCP (Viracopos); em Belo Horizonte é CNF (Confins) ou PLU (Pampulha). Procure no texto qual é.',
     '- "voo": código da companhia + número, sem espaço (LA3456, G31234, AD4567). Copie o número EXATAMENTE como está no texto, dígito por dígito: nunca encurte, nunca complete, nunca troque dígitos. Voos costumam ter 3 ou 4 dígitos.',
-    '- "saida" e "chegada": copie exatamente os horários que estão no texto para aquele trecho.',
+    '- "saida" e "chegada": copie exatamente os horários que estão no texto para aquele trecho. A chegada de um trecho vem depois da saída do mesmo trecho; não misture horários de trechos diferentes nem horário de embarque/check-in.',
     '- "data": formato AAAA-MM-DD. Datas como "21 MAI" ou "21/05" ficam no ano da emissão ou no próximo, o que fizer sentido.',
     '- "saida" e "chegada": HH:MM em 24 horas.',
     '- "passageiros": nomes completos, um por pessoa, em maiúsculas, sem "SR", "SRA", "ADT", "MR", "MRS".',
@@ -71,6 +71,11 @@ function horasNoTexto(t) {
     while ((m = r.exec(t))) { if (+m[1] < 24 && +m[2] < 60) set[String(+m[1]).padStart(2, '0') + ':' + m[2]] = 1; }
     return set;
 }
+const CID_AERO = {
+    RIO: [{ cod: 'GIG', re: /\bGIG\b|GALE[AÃ]O|TOM JOBIM/ }, { cod: 'SDU', re: /\bSDU\b|SANTOS DUMONT/ }],
+    SAO: [{ cod: 'GRU', re: /\bGRU\b|GUARULHOS/ }, { cod: 'CGH', re: /\bCGH\b|CONGONHAS/ }, { cod: 'VCP', re: /\bVCP\b|VIRACOPOS/ }],
+    BHZ: [{ cod: 'CNF', re: /\bCNF\b|CONFINS/ }, { cod: 'PLU', re: /\bPLU\b|PAMPULHA/ }]
+};
 const PRE_CIA = (c) => { c = String(c || '').toLowerCase(); return /latam|tam/.test(c) ? 'LA' : /gol/.test(c) ? 'G3' : /azul/.test(c) ? 'AD' : /voepass|passaredo/.test(c) ? '2Z' : /tap/.test(c) ? 'TP' : ''; };
 function confere(d, texto) {
     const T = String(texto || '').toUpperCase(); const C = voosNoTexto(T); const H = horasNoTexto(T); const avisos = [];
@@ -91,6 +96,11 @@ function confere(d, texto) {
             if (novo !== x.voo) avisos.push('Nº do voo (' + o.nome + '): ' + (x.voo ? 'a leitura deu ' + x.voo + ', mas no bilhete está ' + novo + '. Corrigi.' : 'preenchi com ' + novo + ', que está no bilhete.') + ' Confira.');
             x.voo = novo; usados[ok.num] = 1;
         } else if (x.voo) avisos.push('O nº do voo ' + x.voo + ' (' + o.nome + ') não aparece no bilhete. Confira esse número.');
+        ['de', 'para'].forEach(c => { const op = CID_AERO[x[c]]; if (!op) return;
+            const achados = op.filter(a => a.re.test(T)); 
+            if (achados.length === 1) { avisos.push('O bilhete dizia "' + x[c] + '" (' + o.nome + '), que é a cidade. Pelo bilhete, o aeroporto é ' + achados[0].cod + '. Corrigi. Confira.'); x[c] = achados[0].cod; }
+            else avisos.push('Na ' + o.nome + ' aparece "' + x[c] + '", que é a cidade, não o aeroporto. Escolha o aeroporto certo (' + op.map(a => a.cod).join(' ou ') + ').'); });
+        if (x.saida && x.chegada && x.chegada < x.saida) avisos.push('Na ' + o.nome + ', a chegada (' + x.chegada + ') ficou antes da saída (' + x.saida + '). Algum horário foi lido errado: confira no bilhete.');
         ['saida', 'chegada'].forEach(c => { if (x[c] && !H[x[c]]) avisos.push('O horário de ' + (c === 'saida' ? 'saída' : 'chegada') + ' ' + x[c] + ' (' + o.nome + ') não aparece no bilhete. Confira.'); });
     });
     return avisos;
