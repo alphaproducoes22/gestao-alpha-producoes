@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261229-voosconf381-->
-    <script>window.ALPHA_BUILD = '20261229-voosconf381';</script>
+    <!--ALPHA_BUILD:20261230-midiakit382-->
+    <script>window.ALPHA_BUILD = '20261230-midiakit382';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -18902,7 +18902,7 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
     'use strict';
     const A = () => window.app;
     const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const CATS = [['fotos', 'Fotos'], ['logos', 'Logos'], ['rider', 'Rider técnico'], ['release', 'Release'], ['outros', 'Outros']];
+    const CATS = [['midiakit', 'Mídia Kit'], ['fotos', 'Fotos'], ['logos', 'Logos'], ['rider', 'Rider técnico'], ['release', 'Release'], ['outros', 'Outros']];
     const ST = { aid: '', cat: 'fotos', items: null, can: false, err: '', sel: {}, urls: {}, busy: '' };
     const size = (n) => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
     const isImg = (t) => /^image\//.test(t || '');
@@ -18943,12 +18943,20 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
         const L = ST.items.filter(x => (x.cat || 'outros') === ST.cat);
         const nsel = L.filter(x => ST.sel[x.id]).length;
         let h = '<div class="flex flex-wrap items-center gap-2 mb-3">' +
-            (ST.can ? '<label class="btn-primary-alpha px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">+ Adicionar' + '<input type="file" multiple class="hidden" ' + (ST.cat === 'fotos' ? 'accept="image/*"' : ST.cat === 'logos' ? 'accept="image/*,.svg,.pdf,.ai,.eps"' : '') + ' onchange="AlphaDocs.upload(this.files);this.value=\'\'"></label><button onclick="AlphaDocs.addLink()" class="btn-secondary-alpha px-4 py-2 rounded-xl text-xs font-extrabold">+ Link</button>' : '') +
-            (L.length ? '<button onclick="AlphaDocs.selAll()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs">' + (nsel === L.length ? 'Desmarcar todos' : 'Marcar todos') + '</button>' : '') +
+            (ST.can ? '<label class="btn-primary-alpha px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">+ Adicionar' + '<input type="file" multiple class="hidden" ' + (ST.cat === 'midiakit' ? 'accept=".pdf,application/pdf"' : ST.cat === 'fotos' ? 'accept="image/*"' : ST.cat === 'logos' ? 'accept="image/*,.svg,.pdf,.ai,.eps"' : '') + ' onchange="AlphaDocs.upload(this.files);this.value=\'\'"></label><button onclick="AlphaDocs.addLink()" class="btn-secondary-alpha px-4 py-2 rounded-xl text-xs font-extrabold">+ Link</button>' : '') +
+            (L.length && ST.cat !== 'midiakit' ? '<button onclick="AlphaDocs.selAll()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs">' + (nsel === L.length ? 'Desmarcar todos' : 'Marcar todos') + '</button>' : '') +
             (nsel ? '<button onclick="AlphaDocs.share()" class="px-3 py-2 rounded-xl text-xs font-extrabold" style="background:#25D366;color:#fff">📲 Enviar ' + nsel + '</button><button onclick="AlphaDocs.download()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs">⬇️ Baixar ' + nsel + '</button>' + (ST.can ? '<button onclick="AlphaDocs.del()" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs status-neg">🗑️ Apagar ' + nsel + '</button>' : '') : '') +
             (ST.can && ST.cat === 'fotos' && nsel === 1 && L.filter(x => ST.sel[x.id]).every(x => !isLink(x) && isImg(x.type)) ? '<button onclick="AlphaDocs.setOg()" class="btn-primary-alpha px-3 py-2 rounded-xl text-xs font-extrabold">⭐ Usar na prévia do link do cliente</button>' : '') +
             (ST.busy ? '<span class="text-xs font-bold text-alpha-muted">' + esc(ST.busy) + '</span>' : '') + '</div>';
+        if (!L.length && ST.cat === 'midiakit') return h + '<div class="text-center p-8 border border-dashed border-alpha-border rounded-2xl text-sm text-alpha-muted">Nenhum mídia kit ainda.' + (ST.can ? '<br>Toque em <b>+ Adicionar</b> e escolha o PDF do mídia kit.' : '') + '</div>';
         if (!L.length) return h + '<div class="text-center p-8 border border-dashed border-alpha-border rounded-2xl text-sm text-alpha-muted">Nada aqui ainda.' + (ST.can ? '<br>Toque em <b>+ Adicionar</b> para enviar um arquivo<br>ou em <b>+ Link</b> para salvar um link (Drive, WeTransfer…).' : '') + '</div>';
+        /* Mídia Kit: cada arquivo com Baixar e Enviar no WhatsApp, direto */
+        if (ST.cat === 'midiakit') return h + L.map(x => '<div class="flex flex-wrap items-center gap-3 p-3 mb-2 rounded-xl border border-alpha-border bg-alpha-dark">' +
+            '<div class="w-11 h-11 rounded-lg flex items-center justify-center font-black text-xs flex-none" style="background:#F5B301;color:#111">' + (isLink(x) ? 'LINK' : 'PDF') + '</div>' +
+            '<div class="flex-1 min-w-[160px]"><div class="text-sm font-bold text-alpha-title">' + esc(x.name) + '</div><div class="text-[11px] text-alpha-muted">' + (isLink(x) ? esc(host(x.url)) : size(x.size || 0)) + '</div></div>' +
+            '<button onclick="AlphaDocs.kitDl(\'' + x.id + '\')" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs font-extrabold">⬇️ Baixar</button>' +
+            '<button onclick="AlphaDocs.kitWa(\'' + x.id + '\')" class="px-3 py-2 rounded-xl text-xs font-extrabold" style="background:#25D366;color:#fff">📲 Enviar no WhatsApp</button>' +
+            (ST.can ? '<button onclick="AlphaDocs.kitDel(\'' + x.id + '\')" class="btn-secondary-alpha px-3 py-2 rounded-xl text-xs status-neg" title="Apagar">🗑️</button>' : '') + '</div>').join('');
         const imgs = ST.cat === 'fotos' || ST.cat === 'logos';
         if (imgs) h += '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">' + L.map(x => '<div class="relative rounded-xl overflow-hidden border ' + (ST.sel[x.id] ? 'border-yellow-400' : 'border-alpha-border') + ' bg-alpha-dark cursor-pointer" onclick="AlphaDocs.toggle(\'' + x.id + '\')">' +
             (isLink(x) ? '<div style="aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 12px;text-align:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span class="text-[10px] text-alpha-muted truncate max-w-full">' + esc(host(x.url)) + '</span></div>' : isImg(x.type) ? '<div style="aspect-ratio:1/1;background:#fff center/' + (ST.cat === 'logos' ? 'contain' : 'cover') + ' no-repeat" data-th="' + x.id + '"></div>' : '<div style="aspect-ratio:1/1" class="flex items-center justify-center text-3xl">📄</div>') +
@@ -18992,6 +19000,24 @@ try { setTimeout(function () { if (window.app && app.render) app.render(); }, 30
             } catch (e) { ST.busy = ''; paint(); alert('Não consegui usar essa foto: ' + (e.message || 'erro')); }
         },
         toggle(id) { ST.sel[id] = !ST.sel[id]; paint(); },
+        async kitDl(id) { const it = (ST.items || []).find(x => x.id === id); if (!it) return; if (isLink(it)) { window.open(it.url, '_blank', 'noopener'); return; }
+            ST.busy = 'Baixando…'; paint(); try { const f = await fileOf(it); const u = URL.createObjectURL(f); const el = document.createElement('a'); el.href = u; el.download = f.name; document.body.appendChild(el); el.click(); setTimeout(() => { el.remove(); URL.revokeObjectURL(u); }, 1500); } catch (e) { alert(e.message || 'Não consegui baixar'); } ST.busy = ''; paint(); },
+        /* no celular: manda o PDF direto (escolha o WhatsApp); no computador: abre o WhatsApp com o link do mídia kit */
+        async kitWa(id) {
+            const it = (ST.items || []).find(x => x.id === id); if (!it) return;
+            const art = ((A() && A().artistsRoster) || []).find(x => String(x.id) === String(ST.aid)); const nome = (art && art.name) || 'artista';
+            const link = isLink(it) ? it.url : location.origin + '/kit/' + encodeURIComponent(ST.aid) + '/' + it.id;
+            const texto = 'Mídia Kit — ' + nome + '\n' + link;
+            const celular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            if (celular && !isLink(it)) {
+                ST.busy = 'Preparando o PDF…'; paint();
+                try { const f = await fileOf(it); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'Mídia Kit — ' + nome }); ST.busy = ''; paint(); return; } }
+                catch (e) { if (e && e.name === 'AbortError') { ST.busy = ''; paint(); return; } }
+                ST.busy = ''; paint();
+            }
+            window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+        },
+        async kitDel(id) { ST.sel = {}; ST.sel[id] = true; await this.del(); },
         selAll() { const L = (ST.items || []).filter(x => (x.cat || 'outros') === ST.cat); const all = L.every(x => ST.sel[x.id]); L.forEach(x => { ST.sel[x.id] = !all; }); paint(); },
         async upload(files) {
             files = Array.from(files || []); if (!files.length) return;
@@ -21047,6 +21073,33 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     };
 })();
 </script>
+<script id="alpha-midiakit-juliane">
+/* ===== Mídia Kit da Juliane Nogueira (dez/2026): o PDF que o Higor mandou fica em /midiakit/juliane-nogueira.pdf
+   e é colocado UMA vez na pasta "Mídia Kit" dos Documentos dela (por quem pode editar a artista). ===== */
+(function () {
+    'use strict';
+    const FEITO = 'alpha_midiakit_jn_v1';
+    let tentando = false, n = 0;
+    async function tenta() {
+        if (tentando) return; try { if (localStorage.getItem(FEITO)) return clearInterval(t); } catch (e) {}
+        const a = window.app, u = window.firebaseAuth && window.firebaseAuth.currentUser; if (!a || !u || !a.perm || !(a.artistsRoster || []).length) return;
+        if (++n > 120) return clearInterval(t);
+        const art = a.artistsRoster.find(x => x && /juliane/i.test(x.name || '')); if (!art) return clearInterval(t);
+        tentando = true;
+        try {
+            const H = { authorization: 'Bearer ' + await u.getIdToken() }; const aid = encodeURIComponent(art.id);
+            const r = await fetch('/api/docs?artistId=' + aid, { headers: H }); const j = await r.json().catch(() => ({}));
+            if (!r.ok || !j.ok || !j.canWrite) { clearInterval(t); return; }
+            if ((j.items || []).some(x => x.cat === 'midiakit')) { try { localStorage.setItem(FEITO, '1'); } catch (e) {} clearInterval(t); return; }
+            const pdf = await fetch('/midiakit/juliane-nogueira.pdf', { cache: 'no-store' }); if (!pdf.ok) return;
+            const blob = await pdf.blob();
+            const p = await fetch('/api/docs?artistId=' + aid + '&cat=midiakit&name=' + encodeURIComponent('Mídia Kit - Juliane Nogueira.pdf'), { method: 'POST', headers: Object.assign({ 'content-type': 'application/pdf' }, H), body: blob });
+            if (p.ok) { try { localStorage.setItem(FEITO, '1'); } catch (e) {} clearInterval(t); }
+        } catch (e) {} finally { tentando = false; }
+    }
+    const t = setInterval(tenta, 5000);
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -22376,6 +22429,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-30-midia-kit', data: '2026-12-30', titulo: 'Mídia Kit nos Documentos', para: ['admin', 'artist', 'colab'],
+            texto: 'Nos Documentos de cada artista agora tem a pasta "Mídia Kit". Cada mídia kit tem dois botões: Baixar e Enviar no WhatsApp. No celular, o PDF vai direto para a conversa; no computador, vai o link do mídia kit. O mídia kit da Juliane Nogueira já está lá.'
+        },
         {
             id: '2026-12-29-voos-conferencia', data: '2026-12-29', titulo: 'Passagens: aviso de horário e aeroporto errados', para: ['admin', 'colab'],
             texto: 'O cadastro do bilhete agora avisa em vermelho quando a chegada de um trecho está antes da saída, ou quando aparece o código da cidade (RIO, SAO, BHZ) no lugar do aeroporto. No roadmap, a distância até o aeroporto só aparece quando o aeroporto está certo; antes, "RIO" fazia o mapa achar um lugar errado.'

@@ -1,4 +1,5 @@
-/* Alpha Produções — "Meus documentos" de cada artista (fotos, logos, rider, release, outros)
+/* Alpha Produções — "Meus documentos" de cada artista (mídia kit, fotos, logos, rider, release, outros)
+   Mídia Kit tem link público (functions/kit/[a]/[id].js) para mandar no WhatsApp.
    Endereço: https://alphaproducoes.app.br/api/docs
 
    - GET    ?artistId=…                 : lista (só os dados de cada arquivo, sem o arquivo)
@@ -16,7 +17,7 @@ const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers
 const kv = (env) => env.AGENDA || env.VENDAS || null;
 const AID = /^[A-Za-z0-9_\-]{1,80}$/;
 const FID = /^d[a-z0-9]{6,30}$/;
-const CATS = ['fotos', 'logos', 'rider', 'release', 'outros'];
+const CATS = ['midiakit', 'fotos', 'logos', 'rider', 'release', 'outros'];
 const MAX = 25 * 1024 * 1024 - 1024;
 const canRead = (w, a) => w.admin || (w.artist && w.artist === a) || (w.view || []).indexOf('artist:' + a) >= 0 || (w.edit || []).indexOf('artist:' + a) >= 0;
 
