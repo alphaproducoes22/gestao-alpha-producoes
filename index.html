@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-contratogabriel393-->
-    <script>window.ALPHA_BUILD = '20261230-contratogabriel393';</script>
+    <!--ALPHA_BUILD:20261230-semcabecalho394-->
+    <script>window.ALPHA_BUILD = '20261230-semcabecalho394';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -8177,7 +8177,7 @@ window.addEventListener('load', () => {
         const w = window.open('', '_blank');
         if (!w) { alert('O navegador bloqueou a janela do PDF. Permita pop-ups para este site e tente de novo.'); return; }
         const logo = window.ALPHA_LOGO_PNG ? '<img class="logo" src="' + window.ALPHA_LOGO_PNG + '" alt="Alpha Produções">' : '';
-        const css = '@page{size:A4;margin:16mm 20mm 18mm 20mm}*{box-sizing:border-box}body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#111;margin:0;padding:24px}'
+        const css = '@page{size:A4;margin:0}.sp1,.sp2{height:0}.pgw{width:100%;border-collapse:collapse}.pgw>tbody>tr>td,.pgw>thead>tr>td,.pgw>tfoot>tr>td{padding:0}@media print{body{padding:0 20mm!important;margin:0}.sp1{height:16mm}.sp2{height:18mm}}*{box-sizing:border-box}body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#111;margin:0;padding:24px}'
             + '.head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px solid #F5B301;padding-bottom:10px;margin-bottom:18px}.logo{height:54px;width:auto;display:block}'
             + '.head .meta{text-align:right;font-family:Arial,sans-serif;font-size:9pt;color:#4b5563;line-height:1.35}.head .meta b{color:#111}'
             + 'h1{text-align:center;font-size:15pt;letter-spacing:.5px;text-transform:uppercase;margin:6px 0 16px}'
@@ -8190,7 +8190,7 @@ window.addEventListener('load', () => {
         w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>' + esc(title) + '</title><style>' + css + '</style></head><body>' + window.__alphaBackBtn() + (function () {
             const podeAss = canEdit(art) && !(((show.contractData || {}).assinaturaEletronica || {}).status === 'assinado');
             const sendBtn = podeAss ? '<button style="background:#fff;color:#111" onclick="(async function(b){b.disabled=true;b.textContent=\'Criando link…\';try{var h=await window.opener.app.createSignLink(\'' + esc(parent.id) + '\',\'' + esc(show.id) + '\');document.getElementById(\'sgbar\').innerHTML=h}catch(e){alert((e&&e.message)||e);b.disabled=false;b.textContent=\'✍️ Enviar para assinar\'}})(this)">✍️ Enviar para assinar</button>' : '';
-            return '<div class="bar"><span>📄 Contrato pronto. Confira o texto. ' + (podeAss ? 'Está tudo certo? Envie para o cliente assinar pelo celular — ou salve em PDF.' : 'Na janela de impressão escolha <b>Salvar como PDF</b>.') + '</span><span id="sgbar" style="display:flex;gap:8px;flex-wrap:wrap">' + sendBtn + '<button onclick="window.print()">🖨️ Salvar em PDF</button></span></div>' + head + bodyH + (podeAss ? '' : '<script>setTimeout(function(){window.print()},500);<\/script>') + '</body></html>';
+            return '<div class="bar"><span>📄 Contrato pronto. Confira o texto. ' + (podeAss ? 'Está tudo certo? Envie para o cliente assinar pelo celular — ou salve em PDF.' : 'Na janela de impressão escolha <b>Salvar como PDF</b>.') + '</span><span id="sgbar" style="display:flex;gap:8px;flex-wrap:wrap">' + sendBtn + '<button onclick="window.print()">🖨️ Salvar em PDF</button></span></div>' + head + bodyH + (podeAss ? '' : '<script>setTimeout(function(){window.print()},500);<\/script>') + '<script>(function(){var b=document.body;if(!b||document.querySelector(".pgw"))return;var t=document.createElement("table");t.className="pgw";t.innerHTML="<thead><tr><td><div class=sp1></div></td></tr></thead><tfoot><tr><td><div class=sp2></div></td></tr></tfoot><tbody><tr><td></td></tr></tbody>";var td=t.querySelector("tbody td");[].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===1&&(n.tagName==="SCRIPT"||(n.classList&&n.classList.contains("bar"))))return;td.appendChild(n)});b.appendChild(t)})();<\/script></body></html>';
         })());
         w.document.close();
     };
@@ -8246,7 +8246,7 @@ window.addEventListener('load', () => {
         const title = 'Contrato - ' + (art ? art.name : '') + ' - ' + (parent.title || '') + ' - ' + br(show.date);
         const logo = window.ALPHA_LOGO_PNG ? '<img class="logo" src="' + window.ALPHA_LOGO_PNG + '" alt="Alpha Produções">' : '';
         const aLogo = window.__alphaArtLogo ? window.__alphaArtLogo(art) : '';
-        const css = '@page{size:A4;margin:16mm 20mm 18mm 20mm}*{box-sizing:border-box}body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#111;margin:0;padding:22px}'
+        const css = '@page{size:A4;margin:0}.sp1,.sp2{height:0}.pgw{width:100%;border-collapse:collapse}.pgw>tbody>tr>td,.pgw>thead>tr>td,.pgw>tfoot>tr>td{padding:0}@media print{body{padding:0 20mm!important;margin:0}.sp1{height:16mm}.sp2{height:18mm}}*{box-sizing:border-box}body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#111;margin:0;padding:22px}'
             + '.head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px solid #F5B301;padding-bottom:10px;margin-bottom:18px}.logo{height:54px;width:auto;display:block}'
             + '.head .meta{text-align:right;font-family:Arial,sans-serif;font-size:9pt;color:#4b5563;line-height:1.35}.head .meta b{color:#111}'
             + 'h1{text-align:center;font-size:15pt;letter-spacing:.5px;text-transform:uppercase;margin:6px 0 16px}p{text-align:justify;margin:0 0 9pt}.blank{color:#555}'
@@ -8254,7 +8254,7 @@ window.addEventListener('load', () => {
             + '@media (max-width:600px){body{padding:12px;font-size:11.5pt}.sig{gap:18px}}';
         const head = '<div class="head"><div>' + logo + '</div><div class="meta">' + (aLogo ? '<img src="' + aLogo + '" alt="" style="height:58px;width:auto;display:block;margin:0 0 5px auto">' : '') + '<b>' + esc(art ? art.name : '') + '</b><br>' + esc(parent.title || '') + '<br>' + esc(br(show.date)) + ' • ' + esc(show.city || '') + '</div></div>';
         const bodyH = body.replace(/^<p>(<b>[^<]*<\/b>)<\/p>/, '<h1>$1</h1>');
-        const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>' + css + '</style></head><body>' + head + bodyH + '</body></html>';
+        const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>' + css + '</style></head><body>' + head + bodyH + '<script>(function(){var b=document.body;if(!b||document.querySelector(".pgw"))return;var t=document.createElement("table");t.className="pgw";t.innerHTML="<thead><tr><td><div class=sp1></div></td></tr></thead><tfoot><tr><td><div class=sp2></div></td></tr></tfoot><tbody><tr><td></td></tr></tbody>";var td=t.querySelector("tbody td");[].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===1&&(n.tagName==="SCRIPT"||(n.classList&&n.classList.contains("bar"))))return;td.appendChild(n)});b.appendChild(t)})();<\/script></body></html>';
         return { html, title, art, miss, vals };
     }
     async function sigApi(qs, opt) { opt = opt || {}; const tk = await window.firebaseAuth.currentUser.getIdToken(); opt.headers = Object.assign({ authorization: 'Bearer ' + tk }, opt.headers || {}); return fetch('/api/assinatura?' + qs, opt); }
