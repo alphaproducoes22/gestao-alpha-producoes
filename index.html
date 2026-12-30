@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-synccontato386-->
-    <script>window.ALPHA_BUILD = '20261230-synccontato386';</script>
+    <!--ALPHA_BUILD:20261230-leads387-->
+    <script>window.ALPHA_BUILD = '20261230-leads387';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -13848,23 +13848,29 @@ window.__ALPHA_MUN = {"AC":"Acrelândia;-9.83;-66.90|Assis Brasil;-10.93;-69.57|
     const SOCIAL = ['Casamento', 'XV Anos', 'Aniversário', 'Outros'];
     const fmt = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
     function sweep(app) {
-        if (!Array.isArray(app.data) || !Array.isArray(app.artistClients)) return; let made = 0;
+        if (!Array.isArray(app.data) || !Array.isArray(app.artistClients)) return; let made = 0; const novos = [];
         app.data.forEach(function (p) {
-            const s = p && p.show; if (!p || !p.artistId || !s || !s.contractLink || s.leadMade) return;
-            if (String(p.id) !== 'art_ev_' + String(s.contractLink.token || '').slice(0, 12)) return;   // só evento CRIADO pelo link (não o evento manual que apenas recebeu um link de contrato)
+            const s = p && p.show; if (!p || !p.artistId || !s || s.leadMade) return;
+            /* dez/2026: antes só virava lead o evento CRIADO pelo link do cliente; evento cadastrado à mão (ex.: Verbo Verão) nunca entrava.
+               Agora vale para todo evento de artista CONFIRMADO — o do link continua precisando ficar Confirmado. */
+            const doLink = !!(s.contractLink && String(p.id) === 'art_ev_' + String(s.contractLink.token || '').slice(0, 12));
             if (!(p.status === 'Confirmado' || s.status === 'Confirmado')) return;
+            if (!doLink && !String(s.venue || (s.contractData || {}).nome || '').trim()) return;   // sem nome da igreja/contratante não dá para criar o lead
             if (app.canAddLead && !app.canAddLead(p.artistId)) return;
-            const cd = s.contractData || {}; const tipo = p.eventType || (s.socialDetails && s.socialDetails.eventType) || 'Outros'; const soc = SOCIAL.indexOf(tipo) >= 0;
+            const cd = s.contractData || {}; const tipo = p.eventType || (s.socialDetails && s.socialDetails.eventType) || (String(s.venue || '').trim() ? 'Evento em Igreja' : 'Outros'); const soc = SOCIAL.indexOf(tipo) >= 0;
             const org = String(soc ? (cd.nome || p.title) : (s.venue || cd.nome || p.title) || '').trim(); if (!org) return;
             const city = s.cityName || String(s.city || '').split(' - ')[0] || ''; const uf = s.stateUf || String(s.city || '').split(' - ')[1] || '';
             const id = 'cli_ev_' + p.id; s.leadMade = Date.now();
             const dup = app.artistClients.find(function (c) { return c.id === id || (norm(c.org) === norm(org) && norm(c.city) === norm(city)); });
             if (dup) { if (s.optinNovidades && !dup.optin) { dup.optin = true; dup.optinAt = s.optinAt || Date.now(); try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(dup); } catch (e) {} }
                 if (dup.id !== id && app.leadOwner(dup) !== p.artistId) { const a = Array.isArray(dup.artistIds) ? dup.artistIds : []; if (a.indexOf(p.artistId) < 0) { dup.artistIds = a.concat([p.artistId]); try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(dup); } catch (e) {} } } made++; return; }
-            const lead = { id: id, category: CAT[tipo] || (soc ? 'Outros' : 'Igreja'), artistId: p.artistId, artistRef: app.leadArtistName ? app.leadArtistName(p.artistId) : '', org: org, contact: String(cd.repNome || cd.nome || s.produtorLocal || '').trim(), whatsapp: String(cd.telefone || s.telefoneLocal || '').trim(), city: city, state: String(uf).toUpperCase(), ctNome: String(cd.nome || '').trim(), ctDoc: String(cd.doc || '').trim(), ctEnd: String(cd.endereco || '').trim(), notes: 'Fechou evento: ' + (p.title || '') + (s.date ? ' (' + fmt(s.date) + ')' : '') + ' — veio pelo link do cliente' };
+            const lead = { id: id, category: CAT[tipo] || (soc ? 'Outros' : 'Igreja'), artistId: p.artistId, artistRef: app.leadArtistName ? app.leadArtistName(p.artistId) : '', org: org, contact: String(cd.repNome || cd.nome || s.produtorLocal || '').trim(), whatsapp: String(cd.telefone || s.telefoneLocal || '').trim(), city: city, state: String(uf).toUpperCase(), ctNome: String(cd.nome || '').trim(), ctDoc: String(cd.doc || '').trim(), ctEnd: String(cd.endereco || '').trim(), notes: 'Fechou evento: ' + (p.title || '') + (s.date ? ' (' + fmt(s.date) + ')' : '') + (doLink ? ' — veio pelo link do cliente' : ' — evento cadastrado no sistema') };
             if (s.optinNovidades) { lead.optin = true; lead.optinAt = s.optinAt || Date.now(); }
-            app.artistClients.unshift(lead); try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(lead); } catch (e) {} made++;
+            app.artistClients.unshift(lead); try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(lead); } catch (e) {} made++; novos.push(org + (city ? ' (' + city + ')' : ''));
         });
+        if (novos.length && app.perm && app.perm.admin) { try { const el = document.createElement('div'); el.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;max-width:360px;background:#111827;color:#fff;border-left:4px solid #F5B301;border-radius:12px;padding:12px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)';
+            el.innerHTML = '<b>📇 ' + novos.length + ' igreja(s) entraram no Banco de Leads</b><div style="margin-top:6px;max-height:220px;overflow:auto">' + novos.slice(0, 40).map(n => '• ' + String(n).replace(/</g, '&lt;')).join('<br>') + (novos.length > 40 ? '<br>… e mais ' + (novos.length - 40) : '') + '</div><div style="margin-top:8px;text-align:right"><button style="background:#F5B301;color:#111;border:0;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer" onclick="this.closest(\'div[style]\').parentNode.remove()">OK</button></div>';
+            const box = document.createElement('div'); box.appendChild(el); document.body.appendChild(box); } catch (e) {} }
         if (made) { try { app.saveWithFeedback(); } catch (e) { try { app.save(); } catch (x) {} } try { if (app.view === 'leads' || app.view === 'artist_hub') app.render(); } catch (e) {} }
     }
     window.__alphaLeadFromLink = sweep;
@@ -22477,6 +22483,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-30-leads-eventos-manuais', data: '2026-12-30', titulo: 'Igrejas de eventos cadastrados à mão no Banco de Leads', para: ['admin', 'colab'],
+            texto: 'Antes, só virava lead a igreja do evento criado pelo link do cliente. Agora toda igreja de evento de artista CONFIRMADO entra no Banco de Leads, mesmo quando o evento foi cadastrado à mão. Na primeira vez, o sistema mostra a lista das igrejas que entraram.'
+        },
         {
             id: '2026-12-30-contato-sincronizado', data: '2026-12-30', titulo: 'Nome do responsável corrigido em todo lugar', para: ['admin', 'colab'],
             texto: 'Corrigiu o nome do responsável do evento (pastor, secretária, produtor) na Ficha técnica ou nos dados do contrato? O sistema troca sozinho nos outros lugares também: ficha técnica, contrato, roadmap, Pendências e o lead da igreja.'
