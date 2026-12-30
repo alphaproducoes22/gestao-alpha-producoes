@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20261230-novart385-->
-    <script>window.ALPHA_BUILD = '20261230-novart385';</script>
+    <!--ALPHA_BUILD:20261230-synccontato386-->
+    <script>window.ALPHA_BUILD = '20261230-synccontato386';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -8349,6 +8349,7 @@ window.addEventListener('load', () => {
             + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">'
             + f('nome', soc ? 'Contratante (nome completo da pessoa)' : 'Contratante (igreja / empresa / pessoa)', cd.nome, soc ? 'Nome completo' : 'Ex: Primeira Igreja Batista do IPS', true)
             + f('doc', soc ? 'CPF (ou CNPJ)' : 'CNPJ (ou CPF)', cd.doc, 'Só os números já basta') + (art.id === 'art_nc_music' ? f('repNome', 'Representante legal (nome)', cd.repNome, 'Nome de quem assina pela igreja') + f('repCpf', 'CPF do representante legal', cd.repCpf, 'Só os números já basta') : '') + f('telefone', 'Telefone do contratante', cd.telefone || show.telefoneLocal, '(00) 00000-0000')
+            + (soc ? '' : f('contatoNome', 'Contato responsável pela contratação (nome)', cd.contatoNome || String(show.produtorLocal || '').replace(/\s*\(.*\)\s*$/, ''), 'Ex.: Pastor João Silva'))
             + f('endereco', soc ? 'Endereço residencial (com CEP)' : 'Endereço do contratante (com CEP)', cd.endereco, 'Rua, nº, bairro, cidade, CEP', true)
             + f('hora', 'Horário de início (Mothé: vem do Show; demais: digite)', cd.hora || autoHora(show), 'Ex: 21h') + f('duracao', 'Duração', cd.duracao || df.duracao, '05 (cinco) horas')
             + f('equipamentos', 'Equipamentos e serviços', cd.equipamentos || autoEquip(show, df) || '', '', true)
@@ -21103,6 +21104,50 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
     const t = setInterval(tenta, 5000);
 })();
 </script>
+<script id="alpha-sync-contato">
+/* ===== alpha-sync-contato (dez/2026): o nome do responsável (pastor, secretária, produtor) fica guardado em vários lugares
+   — Ficha técnica (Produtor Local), dados do contrato e lead da igreja. Corrigiu em um, o sistema troca nos outros também
+   (só onde estava o mesmo nome antigo, para não apagar um contato diferente). ===== */
+(function () {
+    'use strict';
+    const T = (v) => String(v == null ? '' : v).trim();
+    const base = (v) => T(v).replace(/\s*\(.*\)\s*$/, '');
+    const suf = (v) => (/\s*(\(.*\))\s*$/.exec(T(v)) || [])[1] || '';
+    const igual = (a, b) => base(a) && base(a).toLowerCase() === base(b).toLowerCase();
+    function trocar(s, par, antigo, novo) {
+        if (!s || !base(antigo) || igual(antigo, novo)) return;
+        const nb = base(novo); s.specs = s.specs || {}; const cd = s.contractData = s.contractData || {};
+        if (igual(s.specs.produtorLocal, antigo)) s.specs.produtorLocal = nb + (suf(novo) ? ' ' + suf(novo) : (suf(s.specs.produtorLocal) ? ' ' + suf(s.specs.produtorLocal) : ''));
+        if (igual(s.produtorLocal, antigo)) s.produtorLocal = nb + (suf(novo) ? ' ' + suf(novo) : (suf(s.produtorLocal) ? ' ' + suf(s.produtorLocal) : ''));
+        if (igual(cd.contatoNome, antigo)) cd.contatoNome = nb;
+        if (igual(cd.repNome, antigo)) cd.repNome = nb;
+        const app = window.app; const lead = par && ((app && app.artistClients) || []).find(c => c && c.id === 'cli_ev_' + par.id);
+        if (lead && igual(lead.contact, antigo)) { lead.contact = nb; try { window.saveArtistClientToCloud && window.saveArtistClientToCloud(lead); } catch (e) {} }
+    }
+    const atual = (s) => { const sp = s.specs || {}, cd = s.contractData || {}; return T(sp.produtorLocal) || T(s.produtorLocal) || (T(cd.contatoNome) ? T(cd.contatoNome) + (T(cd.contatoFuncao) ? ' (' + T(cd.contatoFuncao) + ')' : '') : ''); };
+    function install() {
+        const app = window.app; if (!app || !app.updateSpec || !app.ctSet || !app.renderSpecsTab) return setTimeout(install, 500);
+        if (app.__syncContato) return; app.__syncContato = true;
+        const oSpec = app.updateSpec;
+        app.updateSpec = function (f, v) {
+            if (f === 'produtorLocal') { const s = this.getActiveShow(); const par = this.getActiveParent && this.getActiveParent(); if (s) trocar(s, par, atual(s), v); }
+            return oSpec.apply(this, arguments);
+        };
+        const oCt = app.ctSet;
+        app.ctSet = function (field, value) {
+            if (field === 'contatoNome' || field === 'repNome') { const s = this.getActiveShow(); const par = this.getActiveParent && this.getActiveParent(); if (s) { const antigo = (s.contractData || {})[field] || (field === 'contatoNome' ? base(atual(s)) : ''); trocar(s, par, antigo, value); } }
+            return oCt.apply(this, arguments);
+        };
+        /* Ficha técnica: mostra o contato que veio do link do cliente (antes ficava vazio e não dava para corrigir) */
+        const oRen = app.renderSpecsTab;
+        app.renderSpecsTab = function (show) {
+            try { if (show) { show.specs = show.specs || {}; if (!T(show.specs.produtorLocal) && atual(show)) show.specs.produtorLocal = atual(show); if (!T(show.specs.telefoneLocal) && T(show.telefoneLocal)) show.specs.telefoneLocal = T(show.telefoneLocal); } } catch (e) {}
+            return oRen.apply(this, arguments);
+        };
+    }
+    install();
+})();
+</script>
 <style id="alpha-v5600-tema-elegante">
 /* ===== TEMA "ALPHA ELEGANTE" — menos cor, mais respiro, dourado só como detalhe ===== */
 :root {
@@ -22432,6 +22477,10 @@ aside nav button.btn-primary-alpha, aside nav .btn-primary-alpha { background: v
 
     /* ---------- LISTA DE NOVIDADES (adicione a nova sempre no topo) ---------- */
     const NOVIDADES = [
+        {
+            id: '2026-12-30-contato-sincronizado', data: '2026-12-30', titulo: 'Nome do responsável corrigido em todo lugar', para: ['admin', 'colab'],
+            texto: 'Corrigiu o nome do responsável do evento (pastor, secretária, produtor) na Ficha técnica ou nos dados do contrato? O sistema troca sozinho nos outros lugares também: ficha técnica, contrato, roadmap, Pendências e o lead da igreja.'
+        },
         {
             id: '2026-12-30-logo-juliane', data: '2026-12-30', titulo: 'Nova logo da Juliane Nogueira', para: ['admin', 'colab'],
             texto: 'A logo oficial da Juliane Nogueira (JN.) agora aparece em tudo: nos documentos, nos PDFs e no link de cadastro que o contratante preenche.'
