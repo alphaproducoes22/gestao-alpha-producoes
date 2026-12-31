@@ -160,7 +160,7 @@ function validate(key, v) {
     if (!tpEl) return; const pfis = /física/i.test(tpEl.value || '');
     const L = (k, t) => { const l = document.querySelector('label[for="i_' + k + '"]'); if (l) l.innerHTML = esc(t) + ' <span class="r">*</span>'; };
     L('nome', pfis ? 'Nome completo' : 'Razão social'); L('doc', pfis ? 'CPF' : 'CNPJ');
-    const dn = $('i_nome'); if (dn) dn.placeholder = pfis ? 'Nome completo de quem assina' : 'Nome da empresa ou igreja como está no CNPJ';
+    const dn = $('i_nome'); if (dn) dn.placeholder = pfis ? 'Nome completo de quem assina' : 'Nome oficial da empresa ou da igreja';
     const dd = $('i_doc'); if (dd) dd.placeholder = pfis ? '000.000.000-00' : '00.000.000/0000-00';
     ['repNome', 'repCpf'].forEach(k => { const el = $('i_' + k); if (!el) return; const lab = document.querySelector('label[for="i_' + k + '"]'); [el, lab].forEach(x => x && (x.style.display = pfis ? 'none' : '')); });
   }
@@ -188,6 +188,10 @@ function validate(key, v) {
       if (nd && pfis && nd.length !== 11) errs.push('CPF: informe os 11 números do CPF.');
       if (nd && !pfis && nd.length !== 14) errs.push('CNPJ: informe os 14 números do CNPJ.');
       if (pfis) { if (!out.repNome && out.nome) out.repNome = out.nome; if (!out.repCpf && out.doc) out.repCpf = out.doc; }
+    }
+    /* "pessoa física/jurídica" só serve para a tela: não vai junto (o sistema sabe pelo CPF/CNPJ) — senão o envio é recusado */
+    delete out.tipoPessoa; delete extra.tipoPessoa;
+    {
     }
     const e = $('err');
     if (errs.length) { e.innerHTML = errs.map(esc).join('<br>'); e.classList.remove('hide'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
