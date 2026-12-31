@@ -120,6 +120,15 @@ function validate(key, v) {
     fields.forEach(f => { if (CTK.indexOf(f.key) >= 0) { f.ct = true; if (first) { f.sec = 'Dados para o contrato'; first = false; } else delete f.sec; } });
     ['contatoNome', 'contatoFuncao', 'telefone', 'precisaContrato'].forEach(k => missing.add(k));
   }
+  /* contrato em nome de pessoa física ou jurídica: PJ pede razão social + CNPJ; PF pede nome completo + CPF */
+  if (missing.has('doc') || missing.has('nome')) {
+    const ni = fields.findIndex(f => f.key === 'nome'); const nf = fields[ni];
+    if (ni >= 0) {
+      const tp = { key: 'tipoPessoa', label: 'O contrato vai ser em nome de', req: true, type: 'select', opts: ['Pessoa jurídica (CNPJ)', 'Pessoa física (CPF)'] };
+      if (nf.ct) { tp.ct = true; if (nf.sec) { tp.sec = nf.sec; delete nf.sec; } } else if (nf.sec) { tp.sec = nf.sec; delete nf.sec; }
+      fields.splice(ni, 0, tp); missing.add('tipoPessoa');
+    }
+  }
   const known = d.known || {};
   const prev = d.data || {};
   const evLine = [brDate(pf.date), pf.city, pf.venue].filter(Boolean).join(' • ');
@@ -146,6 +155,16 @@ function validate(key, v) {
     if (f.type === 'select') { const OP = (f.opts || []).slice(); if (OP.indexOf('Prefeitura') >= 0 && OP.indexOf('Evento em Igreja') >= 0 && OP.indexOf('Show externo') < 0) OP.splice(OP.indexOf('Prefeitura'), 0, 'Show externo'); const OL = { 'Show externo': 'Show externo (praças, ruas — fora da igreja e não é de prefeitura)' }; return lab + '<select id="i_' + f.key + '" name="' + f.key + '"><option value="">Selecione…</option>' + OP.map(o => '<option value="' + esc(o) + '"' + (String(val || '') === o ? ' selected' : '') + '>' + esc(OL[o] || o) + '</option>').join('') + '</select>'; }
     return lab + '<input id="i_' + f.key + '" name="' + f.key + '" type="' + t + '" value="' + esc(val || '') + '" placeholder="' + esc(f.ph || '') + '" autocomplete="off">';
   }
+  const tpEl = $('i_tipoPessoa');
+  function tpAjusta() {
+    if (!tpEl) return; const pfis = /física/i.test(tpEl.value || '');
+    const L = (k, t) => { const l = document.querySelector('label[for="i_' + k + '"]'); if (l) l.innerHTML = esc(t) + ' <span class="r">*</span>'; };
+    L('nome', pfis ? 'Nome completo' : 'Razão social'); L('doc', pfis ? 'CPF' : 'CNPJ');
+    const dn = $('i_nome'); if (dn) dn.placeholder = pfis ? 'Nome completo de quem assina' : 'Nome da empresa ou igreja como está no CNPJ';
+    const dd = $('i_doc'); if (dd) dd.placeholder = pfis ? '000.000.000-00' : '00.000.000/0000-00';
+    ['repNome', 'repCpf'].forEach(k => { const el = $('i_' + k); if (!el) return; const lab = document.querySelector('label[for="i_' + k + '"]'); [el, lab].forEach(x => x && (x.style.display = pfis ? 'none' : '')); });
+  }
+  if (tpEl) { tpEl.addEventListener('change', tpAjusta); tpAjusta(); }
   const pc = $('i_precisaContrato');
   if (pc) pc.addEventListener('change', () => { document.querySelectorAll('.ctf').forEach(x => x.classList.toggle('hide', pc.value !== 'Sim')); });
   document.querySelectorAll('[data-fix]').forEach(b => b.addEventListener('click', () => {
@@ -158,11 +177,18 @@ function validate(key, v) {
     fields.forEach(f => {
       const el = $('i_' + f.key); if (!el) return;
       if (f.ct && semContrato) return;
+      if ((f.key === 'repNome' || f.key === 'repCpf') && tpEl && /física/i.test(tpEl.value || '')) return;   // pessoa física: ela mesma assina
       const v = String(el.value || '').trim();
       const isMissing = missing.has(f.key);
       if (isMissing && f.req && !v) errs.push('Preencha: ' + f.label);
       if (v) { const m = validate(f.key, v); if (m) errs.push(f.label + ': ' + m); if (f.kv) extra[f.key] = v.slice(0, 120); else out[f.key] = v.slice(0, 300); }
     });
+    if (tpEl && !(tpEl.closest('.ctf') && semContrato)) {
+      const pfis = /física/i.test(tpEl.value || ''); const nd = String(($('i_doc') || {}).value || '').replace(/\D/g, '');
+      if (nd && pfis && nd.length !== 11) errs.push('CPF: informe os 11 números do CPF.');
+      if (nd && !pfis && nd.length !== 14) errs.push('CNPJ: informe os 14 números do CNPJ.');
+      if (pfis) { if (!out.repNome && out.nome) out.repNome = out.nome; if (!out.repCpf && out.doc) out.repCpf = out.doc; }
+    }
     const e = $('err');
     if (errs.length) { e.innerHTML = errs.map(esc).join('<br>'); e.classList.remove('hide'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     e.classList.add('hide');
