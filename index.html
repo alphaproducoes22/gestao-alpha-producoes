@@ -24,8 +24,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-    <!--ALPHA_BUILD:20270101-contratopedido398-->
-    <script>window.ALPHA_BUILD = '20270101-contratopedido398';</script>
+    <!--ALPHA_BUILD:20270101-contratoespaco399-->
+    <script>window.ALPHA_BUILD = '20270101-contratoespaco399';</script>
     <style>html.a99-wait body{visibility:hidden!important}html.a99-wait #a99-home{visibility:visible!important}</style>
     <script>/* v9940: se este aparelho é de artista, esconde o sistema normal até a tela simples aparecer */ (function(){ try { if (localStorage.getItem('a99_art') === '1' || sessionStorage.getItem('alpha_viewas_art') === '1') { var h = document.documentElement; h.classList.add('a99-wait'); setTimeout(function(){ h.classList.remove('a99-wait'); }, 12000); } } catch (e) {} })();</script>
     <script>try { window.__alphaMergeOn = !!(localStorage.getItem('alpha_producoes_db_v42') || localStorage.getItem('alpha_producoes_db_v41')); } catch (e) { window.__alphaMergeOn = false; }</script>
@@ -21327,7 +21327,7 @@ const E = {'✅':'check','✔':'check','✓':'check','☑️':'check','📋':'cl
         const box = document.createElement('div'); box.id = 'ct-enviado';
         box.className = 'rounded-lg p-3 mb-3 flex flex-wrap items-center justify-between gap-2';
         box.style.cssText = 'border:1px solid ' + (ok ? 'var(--positivo,#16a34a)' : (pediu(s) ? '#F5B301' : 'rgba(0,0,0,.12)')) + ';background:' + (ok ? 'rgba(22,163,74,.07)' : (pediu(s) ? 'rgba(245,179,1,.10)' : 'transparent'));
-        box.innerHTML = '<div class="text-xs">' + (ok ? '<b class="status-pos">✅ Contrato enviado ao cliente' + esc(quando) + '</b>' + (sig ? '<div class="text-alpha-muted mt-0.5">Enviado pelo link de assinatura.</div>' : '') : (pediu(s) ? '<b class="status-warn">📝 O cliente pediu contrato</b><div class="text-alpha-muted mt-0.5">Gere, envie e marque aqui quando mandar.</div>' : '<b class="text-alpha-title">Contrato enviado ao cliente?</b>')) + '</div>'
+        box.innerHTML = '<div class="text-xs">' + (ok ? '<b class="status-pos">✅ Contrato enviado ao cliente' + (quando ? ' ' + esc(quando) : '') + '</b>' + (sig ? '<div class="text-alpha-muted mt-0.5">Enviado pelo link de assinatura.</div>' : '') : (pediu(s) ? '<b class="status-warn">📝 O cliente pediu contrato</b><div class="text-alpha-muted mt-0.5">Gere, envie e marque aqui quando mandar.</div>' : '<b class="text-alpha-title">Contrato enviado ao cliente?</b>')) + '</div>'
             + (sig ? '' : '<label class="flex items-center gap-2 text-xs font-bold text-alpha-title cursor-pointer"><input type="checkbox" ' + (cd.contratoEnviado ? 'checked' : '') + ' onchange="AlphaContratoPedido.marcar(this.checked)" style="width:18px;height:18px"> Contrato enviado</label>');
         const h = card.firstElementChild; if (h && h.nextSibling) card.insertBefore(box, h.nextSibling); else card.appendChild(box);
     }
